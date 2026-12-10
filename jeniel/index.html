@@ -1408,8 +1408,10 @@ function triggerDownload(href, filename){
 }
 function buildReportCanvas(){
   var o=overview(), d=dayOf(viewDate), z=d.curZones||{}, rows=d.rows||[];
-  var vs=vehicles(), cnt=o.byVid||{}, W=1080, pad=28, inner=W-pad*2, rowH=44;
-  var headH=118, sumH=336, zH=428, ctH=46+44+Math.max(1,rows.length)*rowH+46+26, footH=46;
+  var vs=vehicles(), cnt={}, W=1080, pad=28, inner=W-pad*2, rowH=44;
+  vs.forEach(function(v){cnt[v.id]=0});
+  pool().forEach(function(p){if(p.vehId)cnt[p.vehId]=(cnt[p.vehId]||0)+1});
+  var headH=118, sumH=336, zH=476, ctH=46+44+Math.max(1,rows.length)*rowH+46+26, footH=46;
   var H=headH+20+sumH+24+zH+24+ctH+footH;
   var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
   var x=cv.getContext('2d');
@@ -1507,16 +1509,17 @@ function buildReportCanvas(){
       x.fillStyle='#6b7785'; x.font='800 18px '+F; x.textAlign='left';
       x.fillText('plt',zx+zw-44,zy0+zh/2+8);
     }else{
-      x.fillText(label,zx+12,zy0+26);
-      rr(zx+10,zy0+zh-46,zw-48,36,5,'#fbfcfe','#c9d3de',1.5);
+      x.fillText(label,zx+12,zy0+24);
+      var ih=Math.min(34,zh-36);
+      rr(zx+10,zy0+zh-ih-7,zw-48,ih,5,'#fbfcfe','#c9d3de',1.5);
       x.fillStyle='#1f3550'; x.font='900 22px '+F; x.textAlign='right';
-      x.fillText(comma(num(val)),zx+zw-46,zy0+zh-20);
+      x.fillText(comma(num(val)),zx+zw-46,zy0+zh-15);
       x.fillStyle='#6b7785'; x.font='800 16px '+F; x.textAlign='left';
-      x.fillText('plt',zx+zw-34,zy0+zh-20);
+      x.fillText('plt',zx+zw-34,zy0+zh-15);
     }
   };
   drawZone(pad,zy,inner,56,'잔류 1존',z[1],true);
-  var g=8, colW=(inner-g*2)/3, gridY=zy+64, gridH=272;
+  var g=8, colW=(inner-g*2)/3, gridY=zy+64, gridH=320;
   drawZone(pad,gridY,colW,gridH,'잔류 3존',z[3],false);
   var mx=pad+colW+g, h2=92, hs=(gridH-h2-g*3)/3;
   drawZone(mx,gridY,colW,h2,'잔류 2존',z[2],false);
