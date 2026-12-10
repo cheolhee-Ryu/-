@@ -864,21 +864,39 @@ function zoneSum(){
 }
 
 /* 전체 요약 — 위 입력칸(입고수량·입고예정수량) 직접 수정 반영 */
+function routeZone(rid){
+  var n=routeName(rid)||'';
+  if(!n)return'etc';
+  if(/이천|청원|옥천|대전/.test(n))return'local';
+  if(/곤지암|안성|용인/.test(n))return'metro';
+  return'etc';
+}
 function overview(){
   var d=dayOf(viewDate), rc=routeCalc();
   var o={exp:0,got:0,loaded:0,space:0,waitCap:0,waitN:0,used:0,capAll:0,pallet:0,total:0,stock:0,inb:0,
-    poolN:0,poolCap:0,dockCap:0,dockWait:0,doneCars:0,loadingCars:0,totalCars:0,undockedCars:0};
+    poolN:0,poolCap:0,dockCap:0,dockWait:0,doneCars:0,loadingCars:0,totalCars:0,undockedCars:0,
+    metroPlt:0,localPlt:0,etcPlt:0};
   (d.rows||[]).forEach(function(r){o.exp+=num(r.expected);o.got+=num(r.arrived)});
   var dockRemCap=0, dockDone=0, dockLoading=0;
   for(var i=1;i<=S.settings.docks;i++)for(var k=0;k<S.settings.slots;k++){
     var s=d.slots[i][k]; if(!s||!s.routeId) continue;
     o.used++; o.capAll+=vehPlt(s.vehId);
-    dockRemCap+=slotRemPlt(s);
+    var remS=slotRemPlt(s);
+    dockRemCap+=remS;
     var st0=slotState(s);
     if(st0==='done') dockDone++;
-    else if(st0==='loading') dockLoading++;
+    else{
+      if(st0==='loading') dockLoading++;
+      var z0=routeZone(s.routeId);
+      if(z0==='metro')o.metroPlt+=remS; else if(z0==='local')o.localPlt+=remS; else o.etcPlt+=remS;
+    }
   }
-  (d.pool||[]).forEach(function(p){o.poolN++;o.poolCap+=vehPlt(p.vehId)});
+  (d.pool||[]).forEach(function(p){
+    var vp=vehPlt(p.vehId);
+    o.poolN++; o.poolCap+=vp;
+    var zp=routeZone(p.routeId);
+    if(zp==='metro')o.metroPlt+=vp; else if(zp==='local')o.localPlt+=vp; else o.etcPlt+=vp;
+  });
   var dockTotal=o.used+o.poolN;
   o.dockLinked=dockTotal>0;
   if(o.dockLinked){
@@ -1046,6 +1064,10 @@ function renderSum(o){
   (d.pool||[]).forEach(function(p){if(cnt[p.vehId]!=null)cnt[p.vehId]++});
   h+='<div class="r2"><div class="hd"><span>잔여 차량 대수</span>'
    +'<span class="tv">상차가능 수량 <b id="vCar">'+comma(o.carCap)+'</b> plt</span></div>';
+  h+='<div id="vRegion" style="display:flex;justify-content:flex-end;gap:10px;font-size:11.5px;font-weight:800;color:#1b4d89;margin:-2px 0 5px">'
+   +'<span>수도권 <b>'+comma(o.metroPlt)+'</b>p</span>'
+   +'<span>지방권 <b>'+comma(o.localPlt)+'</b>p</span>'
+   +(o.etcPlt>0?'<span style="color:#64748b">기타 <b>'+comma(o.etcPlt)+'</b>p</span>':'')+'</div>';
   vehicles().forEach(function(v){
     h+='<div class="vr"><span class="nm">'+esc(v.name)+'</span>'
      +'<input class="ni" type="number" inputmode="numeric" min="0" max="99" step="1" value="'+(cnt[v.id]?cnt[v.id]:'')+'" placeholder="0" data-carc="'+esc(v.id)+'" aria-label="'+esc(v.name)+' 대수">'
@@ -1163,6 +1185,9 @@ function renderSide(o){
   h+='<div style="border-top:1px dashed #cbd5e1;margin-top:5px;padding-top:5px">';
   h+='<div style="display:flex;justify-content:space-between;font-size:10px;font-weight:800;color:#9a5b00"><span>상차중('+comma(loadN)+'대)</span><b>'+comma(loadPlt)+'p</b></div>';
   h+='<div style="display:flex;justify-content:space-between;font-size:11px;font-weight:900;color:#1b4d89;margin-top:2px"><span>총 상차가능</span><b>'+comma(waitPlt+loadPlt)+'p</b></div>';
+  h+='<div style="display:flex;justify-content:space-between;font-size:10px;font-weight:800;color:#0f5132;margin-top:3px"><span>수도권</span><b>'+comma(o.metroPlt)+'p</b></div>';
+  h+='<div style="display:flex;justify-content:space-between;font-size:10px;font-weight:800;color:#7c2d12"><span>지방권</span><b>'+comma(o.localPlt)+'p</b></div>';
+  if(o.etcPlt>0) h+='<div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#64748b"><span>기타/미지정</span><b>'+comma(o.etcPlt)+'p</b></div>';
   h+='</div></div>';
   h+='<div class="lst"><div class="lh">등록된 차량<br>(미상차)</div>';
   var list=pool().slice(), order={};
@@ -1653,8 +1678,8 @@ function buildReportCanvas(){
   x.fillStyle='#fafcfe'; x.fillRect(pad+2,y1+131,inner-4,104);
   x.fillStyle='#31465c'; x.font='900 20px '+F; x.textAlign='left';
   x.fillText('잔여 차량 대수',pad+18,y1+158);
-  x.textAlign='right'; x.fillStyle='#4f5b69'; x.font='800 20px '+F;
-  x.fillText('상차가능 수량 '+comma(o.carCap)+' plt',pad+inner-18,y1+158);
+  x.textAlign='right'; x.fillStyle='#4f5b69'; x.font='800 18px '+F;
+  x.fillText('상차가능 '+comma(o.carCap)+'p  (수도권 '+comma(o.metroPlt)+'p · 지방권 '+comma(o.localPlt)+'p)',pad+inner-18,y1+158);
   vs.slice(0,2).forEach(function(v,idx){
     var ry=y1+188+idx*34, cval=cnt[v.id]||0;
     x.fillStyle='#1e2936'; x.font='900 22px '+F; x.textAlign='left';
