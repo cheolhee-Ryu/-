@@ -88,7 +88,8 @@ main{padding:8px 8px calc(16px + env(safe-area-inset-bottom));max-width:620px;ma
 .sum .vr .ni::placeholder{color:#b6bfc9;font-weight:700}
 .sum .vr .u{font-size:11px;font-weight:800;color:#4f5b69}
 .sum .vr .cap{width:76px;text-align:right;font-size:10px;font-weight:800;color:#6b7785;white-space:nowrap}
-.sum .vr .cap2{display:flex;align-items:center;gap:3px;margin-left:auto;font-size:10px;font-weight:800;color:#5b6674;white-space:nowrap}
+.sum .vr .cap2{display:flex;align-items:center;gap:3px;margin-left:8px;font-size:10px;font-weight:800;color:#5b6674;white-space:nowrap}
+.sum .vr .rt{margin-left:auto;font-size:12.5px;font-weight:900;color:#1b4d89;white-space:nowrap;text-align:right}
 .sum .vr .pi{width:38px;height:25px;border:1px solid #c9d3de;border-radius:4px;background:#fff;text-align:right;font-size:13px;font-weight:900;color:#2a3644;padding:0 4px;-moz-appearance:textfield}
 .sum .vr .pi::-webkit-outer-spin-button,.sum .vr .pi::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .sum .vr .pi:focus{outline:2px solid #7fa7d4;border-color:#7fa7d4}
@@ -1075,13 +1076,15 @@ function renderSum(o){
   h+='<div class="vr" style="margin-bottom:4px;padding-bottom:4px;border-bottom:1px dashed #dbe1e9"><span class="nm" style="color:#9a5b00">상차중</span>'
    +'<span class="ni" style="display:inline-flex;align-items:center;justify-content:center;background:#fff8eb;border-color:#f5d08a;color:#9a5b00;font-weight:900">'+comma(o.loadingCars)+'</span>'
    +'<span class="u">대</span>'
-   +'<span class="cap2" style="color:#9a5b00">잔여 가능 <b style="font-size:13px;margin:0 2px;color:#b45309">'+comma(o.loadPlt)+'</b><span>plt</span></span></div>';
+   +'<span class="cap2" style="color:#9a5b00">잔여 가능</span>'
+   +'<span class="rt" style="color:#b45309">'+comma(o.loadPlt)+'p</span></div>';
   vehicles().forEach(function(v){
     var vSum=(cnt[v.id]||0)*Math.round(num(v.plt));
     h+='<div class="vr"><span class="nm">'+esc(v.name)+'</span>'
      +'<input class="ni" type="number" inputmode="numeric" min="0" max="99" step="1" value="'+(cnt[v.id]?cnt[v.id]:'')+'" placeholder="0" data-carc="'+esc(v.id)+'" aria-label="'+esc(v.name)+' 대수">'
      +'<span class="u">대</span>'
-     +'<span class="cap2">1대당 <input class="pi" type="number" inputmode="numeric" min="0" max="99" step="1" value="'+comma(v.plt)+'" data-carplt="'+esc(v.id)+'" aria-label="'+esc(v.name)+' 1대당 팔레트"><span>plt</span><b style="margin-left:5px;color:#1b4d89;font-size:12px">· '+comma(vSum)+'p</b></span></div>';
+     +'<span class="cap2">1대당 <input class="pi" type="number" inputmode="numeric" min="0" max="99" step="1" value="'+comma(v.plt)+'" data-carplt="'+esc(v.id)+'" aria-label="'+esc(v.name)+' 1대당 팔레트"><span>plt</span></span>'
+     +'<span class="rt">'+comma(vSum)+'p</span></div>';
   });
   h+='</div>';
   /* 3단: 결론 */
