@@ -1126,12 +1126,13 @@ function cellHTML(dock,i,s){
   }else{
     last='<div class="s">'+bd+'</div>';
   }
-  var subLine=s.carNo
-    ? ('<div class="cn">'+esc(s.carNo)+'</div>'+(vehName(s.vehId)?'<div class="m">'+esc(vehName(s.vehId))+'</div>':''))
-    : ('<div class="m">'+esc(vehName(s.vehId)||'번호 미입력')+'</div>');
+  var cnHtml=s.carNo
+    ? ('<div class="cn">'+esc(s.carNo)+'</div>')
+    : ('<div class="cn" style="color:#94a3b8;font-weight:700">번호 미입력</div>');
+  var vhHtml=vehName(s.vehId)?'<div class="m">'+esc(vehName(s.vehId))+'</div>':'';
   return '<div class="cell '+cls+'" data-act="slot" data-d="'+dock+'" data-i="'+i+'">'
    +'<div class="r">'+esc(routeName(s.routeId)||'노선없음')+'</div>'
-   +subLine
+   +cnHtml+vhHtml
    +last+'</div>';
 }
 function renderGrid(){
