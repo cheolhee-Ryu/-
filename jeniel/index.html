@@ -56,7 +56,7 @@ main{padding:8px 8px calc(16px + env(safe-area-inset-bottom));max-width:620px;ma
 .sum .c0 .val{display:flex;align-items:baseline;justify-content:center;gap:2px;height:30px;margin-top:3px}
 .sum .c0 .val b{font-size:21px;font-weight:900;line-height:1;letter-spacing:-.8px;color:var(--navy)}
 .sum .c0 .val small{font-size:10px;font-weight:800;color:#6b7785}
-.sum .c0.dn .val b{color:var(--green)}
+.sum .c0.dn .c0i{color:var(--green)}
 .sum .c0.ld .val b{color:#b45309}
 .sum .c0.ud .val b{color:var(--red)}
 .sum .c0 .c0i{width:46px;height:26px;border:1.5px solid #9ab0c7;border-radius:4px;background:#fff;text-align:right;font-size:16px;font-weight:900;color:var(--navy);padding:0 4px;-moz-appearance:textfield}
@@ -856,9 +856,10 @@ function overview(){
   for(var i=1;i<=S.settings.docks;i++)for(var k=0;k<S.settings.slots;k++){
     var s=d.slots[i][k]; if(!s||!s.routeId) continue;
     o.used++; o.capAll+=vehPlt(s.vehId);
-    if(slotState(s)==='done') o.doneCars++; else o.loadingCars++;
+    if(slotState(s)!=='done') o.loadingCars++;
   }
   o.totalCars=Math.max(0,Math.round(num(d.totalCars)));
+  o.doneCars=Math.max(0,Math.round(num(d.doneCarsManual)));
   o.undockedCars=o.totalCars>0?(o.totalCars-o.doneCars-o.loadingCars):0;
   rc.forEach(function(m){
     o.space+=m.space; o.waitCap+=m.cap; o.waitN+=m.waitN; o.pallet+=m.need;
@@ -977,9 +978,10 @@ function renderSum(o){
      +'<span class="sb">'+hint+'</span></div>';
   }
   var tcVal=(d.totalCars!=null&&d.totalCars!==''&&num(d.totalCars)>0)?Math.round(num(d.totalCars)):'';
+  var dcVal=(d.doneCarsManual!=null&&d.doneCarsManual!==''&&num(d.doneCarsManual)>0)?Math.round(num(d.doneCarsManual)):'';
   var h='<div class="r0">'
    +'<div class="c0"><span class="lb">금일상차</span><div class="val"><input class="c0i" type="number" inputmode="numeric" min="0" max="999" step="1" value="'+tcVal+'" placeholder="0" data-totalcars="1" aria-label="금일상차 전체 대수"><small>대</small></div></div>'
-   +'<div class="c0 dn tap" data-act="tab" data-t="dock"><span class="lb">완료</span><div class="val"><b id="vDoneCars">'+comma(o.doneCars)+'</b><small>대</small></div></div>'
+   +'<div class="c0 dn"><span class="lb">완료</span><div class="val"><input class="c0i" type="number" inputmode="numeric" min="0" max="999" step="1" value="'+dcVal+'" placeholder="0" data-donecars="1" aria-label="완료 차량 대수"><small>대</small></div></div>'
    +'<div class="c0 ld tap" data-act="tab" data-t="dock"><span class="lb">상차중</span><div class="val"><b id="vLoadCars">'+comma(o.loadingCars)+'</b><small>대</small></div></div>'
    +'<div class="c0 ud"><span class="lb">미접안</span><div class="val"><b id="vUndockCars">'+comma(o.undockedCars)+'</b><small>대</small></div></div>'
    +'</div>';
@@ -2328,10 +2330,16 @@ document.addEventListener('click',function(e){
 
 document.addEventListener('input',function(e){
   var el=e.target;
-  /* 금일상차 전체 대수 */
+  /* 금일상차 · 완료 대수(수기) */
   if(el.matches&&el.matches('[data-totalcars]')){
     var dtc=dayOf(viewDate);
     dtc.totalCars=(String(el.value).trim()===''?0:Math.max(0,Math.min(999,Math.round(num(el.value)))));
+    save(); paint(null,el);
+    return;
+  }
+  if(el.matches&&el.matches('[data-donecars]')){
+    var ddc=dayOf(viewDate);
+    ddc.doneCarsManual=(String(el.value).trim()===''?0:Math.max(0,Math.min(999,Math.round(num(el.value)))));
     save(); paint(null,el);
     return;
   }
@@ -2413,7 +2421,7 @@ function paint(o,skip){
   o=o||overview();
   function setN(id,v){var e=document.getElementById(id);if(e)e.textContent=v}
   function setP(id,v){var e=document.getElementById(id);if(e)e.innerHTML=comma(v)+'<small>plt</small>'}
-  setN('vDoneCars',comma(o.doneCars)); setN('vLoadCars',comma(o.loadingCars)); setN('vUndockCars',comma(o.undockedCars));
+  setN('vLoadCars',comma(o.loadingCars)); setN('vUndockCars',comma(o.undockedCars));
   setP('vCur',o.curQ); setP('vExp',o.expQ); setP('vSum',o.pallet); setN('vCar',comma(o.carCap));
   setN('zSum',comma(zoneSum()));
   var vr=document.getElementById('vRem');
