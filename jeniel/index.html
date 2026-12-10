@@ -662,7 +662,7 @@ function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearT
 
 var DEF={
   docks:4,slots:10,targetPct:80,fillPct:100,pin:'0000',dockOrder:'desc',
-  vehicles:[{id:'v11',name:'11톤',plt:18},{id:'vc',name:'컨테이너',plt:20}],
+  vehicles:[{id:'v11',name:'11톤',plt:18},{id:'vc',name:'컨테이너',plt:22}],
   routes:[{id:'r1',name:'안성'},{id:'r2',name:'곤지암'},{id:'r3',name:'청원'},{id:'r4',name:'이천'},{id:'r5',name:'대전'},{id:'r6',name:'옥천'},{id:'r7',name:'용인'}]
 };
 var S={v:3,settings:clone(DEF),customers:[],days:{}};
@@ -670,7 +670,7 @@ var viewDate=todayStr(), ctx=null, flashRid='';
 var custQ='', custRoute='all', custSort='left';
 
 /* 당일 입고 관리 현황 표 기본 거래처 (핵심 = 주황, 보장 = 파랑) */
-var VER=5;
+var VER=6;
 var DEF_CUSTS=[
   {n:'(핵심)아디다스'},{n:'(핵심)아워박스'},{n:'(핵심)유니클로'},{n:'(핵심)자라'},
   {n:'(핵심)풍고'},{n:'(핵심)판토스'},{n:'(핵심)그리티'},
@@ -719,6 +719,10 @@ function migrate(){
       d.rows=defaultRows();d.remain={};d.capOv={};
       delete d.inQty;delete d.expQty;delete d.curQty;
     });
+  }
+  if(from<6){
+    var vc=(S.settings.vehicles||[]).filter(function(v){return v.id==='vc'})[0];
+    if(vc&&num(vc.plt)===20) vc.plt=22;
   }
   if(!S.settings.pin)S.settings.pin='0000';
   S.v=VER;
