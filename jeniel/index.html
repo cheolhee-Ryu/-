@@ -1408,7 +1408,7 @@ function triggerDownload(href, filename){
 }
 function buildReportCanvas(){
   var o=overview(), d=dayOf(viewDate), z=d.curZones||{}, rows=d.rows||[];
-  var vs=vehs(), cnt=poolCounts(), W=1080, pad=28, inner=W-pad*2, rowH=44;
+  var vs=vehicles(), cnt=o.byVid||{}, W=1080, pad=28, inner=W-pad*2, rowH=44;
   var headH=118, sumH=336, zH=428, ctH=46+44+Math.max(1,rows.length)*rowH+46+26, footH=46;
   var H=headH+20+sumH+24+zH+24+ctH+footH;
   var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
