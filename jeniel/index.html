@@ -1010,16 +1010,13 @@ function extraCarsList(rem){
   });
 }
 function extraCarsHTML(o){
-  var list=extraCarsList(o.remain);
-  if(!list.length) return '<span class="ok">추가배차 불필요 (0대)</span>';
-  return list.map(function(c){
-    return '<span class="ch">'+esc(c.name)+'<small>('+c.plt+'p)</small> <b>'+comma(c.cnt)+'</b>대</span>';
-  }).join('');
+  if(!(o.remain>0)) return '<span class="ok">추가배차 불필요 (0대)</span>';
+  var cnt=Math.ceil(o.remain/20);
+  return '<span class="ch">20p 기준 <b>'+comma(cnt)+'</b>대</span>';
 }
 function extraCarsText(o){
-  var list=extraCarsList(o.remain);
-  if(!list.length) return '추가배차 불필요 (0대)';
-  return list.map(function(c){return c.name+'('+c.plt+'p) '+comma(c.cnt)+'대'}).join('  /  ');
+  if(!(o.remain>0)) return '추가배차 불필요 (0대)';
+  return '20p 기준 '+comma(Math.ceil(o.remain/20))+'대';
 }
 function remEq(o){
   var rem=o.remain;
