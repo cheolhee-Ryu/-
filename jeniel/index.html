@@ -927,6 +927,9 @@ function overview(){
   o.total=o.space+o.waitCap;
   o.dockCap=dockRemCap;                               /* 도크 내 남은 상차 가능 파렛트 합계 */
   o.remain=o.pallet-o.carCap;                         /* 3단 잔류예상 = 합계 − 가능수량 */
+  var adjRaw=(d.adminAdj!=null&&String(d.adminAdj).trim()!=='')?parseFloat(String(d.adminAdj).replace(/[^0-9.\-]/g,'')):0;
+  o.adminAdj=isFinite(adjRaw)?Math.round(adjRaw):0;
+  o.remainAdj=o.remain+o.adminAdj;
   o.totalSlots=S.settings.docks*S.settings.slots;
   return o;
 }
@@ -1010,13 +1013,15 @@ function extraCarsList(rem){
   });
 }
 function extraCarsHTML(o){
-  if(!(o.remain>0)) return '<span class="ok">추가배차 불필요 (0대)</span>';
-  var cnt=Math.ceil(o.remain/20);
+  var v=(o.remainAdj!=null)?o.remainAdj:o.remain;
+  if(!(v>0)) return '<span class="ok">추가배차 불필요 (0대)</span>';
+  var cnt=Math.ceil(v/20);
   return '<span class="ch">20p 기준 <b>'+comma(cnt)+'</b>대</span>';
 }
 function extraCarsText(o){
-  if(!(o.remain>0)) return '추가배차 불필요 (0대)';
-  return '20p 기준 '+comma(Math.ceil(o.remain/20))+'대';
+  var v=(o.remainAdj!=null)?o.remainAdj:o.remain;
+  if(!(v>0)) return '추가배차 불필요 (0대)';
+  return '20p 기준 '+comma(Math.ceil(v/20))+'대';
 }
 function remEq(o){
   var rem=o.remain;
@@ -1067,24 +1072,32 @@ function renderSum(o){
    +'<span>수도권 <b>'+comma(o.metroPlt)+'</b>p</span>'
    +'<span>지방권 <b>'+comma(o.localPlt)+'</b>p</span>'
    +(o.etcPlt>0?'<span style="color:#64748b">기타 <b>'+comma(o.etcPlt)+'</b>p</span>':'')+'</div>';
-  vehicles().forEach(function(v){
-    h+='<div class="vr"><span class="nm">'+esc(v.name)+'</span>'
-     +'<input class="ni" type="number" inputmode="numeric" min="0" max="99" step="1" value="'+(cnt[v.id]?cnt[v.id]:'')+'" placeholder="0" data-carc="'+esc(v.id)+'" aria-label="'+esc(v.name)+' 대수">'
-     +'<span class="u">대</span>'
-     +'<span class="cap2">1대당 <input class="pi" type="number" inputmode="numeric" min="0" max="99" step="1" value="'+comma(v.plt)+'" data-carplt="'+esc(v.id)+'" aria-label="'+esc(v.name)+' 1대당 팔레트"><span>plt</span></span></div>';
-  });
-  h+='<div class="vr" style="margin-top:4px;padding-top:4px;border-top:1px dashed #dbe1e9"><span class="nm" style="color:#9a5b00">상차중</span>'
+  h+='<div class="vr" style="margin-bottom:4px;padding-bottom:4px;border-bottom:1px dashed #dbe1e9"><span class="nm" style="color:#9a5b00">상차중</span>'
    +'<span class="ni" style="display:inline-flex;align-items:center;justify-content:center;background:#fff8eb;border-color:#f5d08a;color:#9a5b00;font-weight:900">'+comma(o.loadingCars)+'</span>'
    +'<span class="u">대</span>'
    +'<span class="cap2" style="color:#9a5b00">잔여 가능 <b style="font-size:13px;margin:0 2px;color:#b45309">'+comma(o.loadPlt)+'</b><span>plt</span></span></div>';
+  vehicles().forEach(function(v){
+    var vSum=(cnt[v.id]||0)*Math.round(num(v.plt));
+    h+='<div class="vr"><span class="nm">'+esc(v.name)+'</span>'
+     +'<input class="ni" type="number" inputmode="numeric" min="0" max="99" step="1" value="'+(cnt[v.id]?cnt[v.id]:'')+'" placeholder="0" data-carc="'+esc(v.id)+'" aria-label="'+esc(v.name)+' 대수">'
+     +'<span class="u">대</span>'
+     +'<span class="cap2">1대당 <input class="pi" type="number" inputmode="numeric" min="0" max="99" step="1" value="'+comma(v.plt)+'" data-carplt="'+esc(v.id)+'" aria-label="'+esc(v.name)+' 1대당 팔레트"><span>plt</span><b style="margin-left:5px;color:#1b4d89;font-size:12px">· '+comma(vSum)+'p</b></span></div>';
+  });
   h+='</div>';
   /* 3단: 결론 */
-  var rem=o.remain;
+  var rem=o.remain, adjStr=(d.adminAdj!=null&&String(d.adminAdj).trim()!=='')?String(d.adminAdj):'';
   h+='<div class="r3 '+(rem>0?'over':'free')+'" id="remBox">'
    +'<div class="l1"><span class="t1">잔류예상수량</span><span class="cv"><b id="vRem">'+(rem>0?'+':'')+comma(rem)+'</b><small>plt</small></span></div>'
    +'<div class="cf" id="vRemEq">'+remEq(o)+'</div>'
    +'<div class="msg" id="vRemMsg"'+(rem<0?'':' hidden')+'>'+ineffMsg(o)+'</div></div>';
-  h+='<div class="r4'+(rem>0?'':' none')+'" id="extraBox">'
+  h+='<div style="border-top:1px solid #dbe1e9;padding:6px 9px;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px">'
+   +'<span style="font-size:12px;font-weight:900;color:#334155;white-space:nowrap">관리자 조정</span>'
+   +'<div style="display:flex;align-items:center;gap:5px;margin-left:auto">'
+   +'<input type="text" inputmode="text" data-adminadj="1" value="'+esc(adjStr)+'" placeholder="±plt (예: -16)" style="width:110px;height:28px;border:1.5px solid #cbd5e1;border-radius:6px;padding:0 8px;text-align:right;font-size:13px;font-weight:800;color:#111">'
+   +'<span style="font-size:11.5px;font-weight:800;color:#64748b">plt</span>'
+   +'<span id="vAdjAfter" style="font-size:11.5px;font-weight:900;color:#1b4d89">'+(o.adminAdj!==0?'→ '+(o.remainAdj>0?'+':'')+comma(o.remainAdj)+'p':'')+'</span>'
+   +'</div></div>';
+  h+='<div class="r4'+(o.remainAdj>0?'':' none')+'" id="extraBox">'
    +'<span class="t4">추가배차 필요</span>'
    +'<div class="chips" id="vExtra">'+extraCarsHTML(o)+'</div></div>';
   $('#sumBox').innerHTML=h;
@@ -1681,19 +1694,7 @@ function buildReportCanvas(){
   x.fillText('잔여 차량 대수',pad+18,y1+158);
   x.textAlign='right'; x.fillStyle='#4f5b69'; x.font='800 18px '+F;
   x.fillText('상차가능 '+comma(o.carCap)+'p  (수도권 '+comma(o.metroPlt)+'p · 지방권 '+comma(o.localPlt)+'p)',pad+inner-18,y1+158);
-  vs.slice(0,2).forEach(function(v,idx){
-    var ry=y1+188+idx*34, cval=cnt[v.id]||0;
-    x.fillStyle='#1e2936'; x.font='900 22px '+F; x.textAlign='left';
-    x.fillText(v.name,pad+18,ry);
-    rr(pad+140,ry-22,74,28,5,'#ffffff','#c9d3de',1.5);
-    x.fillStyle='#1f3550'; x.font='900 22px '+F; x.textAlign='right';
-    x.fillText(String(cval),pad+204,ry);
-    x.fillStyle='#4f5b69'; x.font='800 18px '+F; x.textAlign='left';
-    x.fillText('대',pad+222,ry);
-    x.fillStyle='#5b6674'; x.font='800 18px '+F; x.textAlign='right';
-    x.fillText('1대당  '+v.plt+' plt',pad+inner-18,ry);
-  });
-  var ryl=y1+256;
+  var ryl=y1+188;
   x.fillStyle='#9a5b00'; x.font='900 20px '+F; x.textAlign='left';
   x.fillText('상차중',pad+18,ryl);
   rr(pad+140,ryl-22,74,28,5,'#fff8eb','#f5d08a',1.5);
@@ -1703,6 +1704,18 @@ function buildReportCanvas(){
   x.fillText('대',pad+222,ryl);
   x.fillStyle='#9a5b00'; x.font='800 18px '+F; x.textAlign='right';
   x.fillText('잔여 가능  '+comma(o.loadPlt)+' plt',pad+inner-18,ryl);
+  vs.slice(0,2).forEach(function(v,idx){
+    var ry=y1+222+idx*34, cval=cnt[v.id]||0, vSum=cval*Math.round(num(v.plt));
+    x.fillStyle='#1e2936'; x.font='900 22px '+F; x.textAlign='left';
+    x.fillText(v.name,pad+18,ry);
+    rr(pad+140,ry-22,74,28,5,'#ffffff','#c9d3de',1.5);
+    x.fillStyle='#1f3550'; x.font='900 22px '+F; x.textAlign='right';
+    x.fillText(String(cval),pad+204,ry);
+    x.fillStyle='#4f5b69'; x.font='800 18px '+F; x.textAlign='left';
+    x.fillText('대',pad+222,ry);
+    x.fillStyle='#5b6674'; x.font='800 18px '+F; x.textAlign='right';
+    x.fillText('1대당 '+v.plt+'p · '+comma(vSum)+' plt',pad+inner-18,ry);
+  });
   /* 3단: 잔류예상수량 (노란 바탕 + 검은 글씨!) */
   x.fillStyle='#ffe033'; x.fillRect(pad+2,y1+268,inner-4,368-270);
   x.strokeStyle='#1f3550'; x.lineWidth=2.5; x.beginPath(); x.moveTo(pad,y1+268); x.lineTo(pad+inner,y1+268); x.stroke();
@@ -2485,6 +2498,12 @@ document.addEventListener('input',function(e){
     save(); paint(null,el);
     return;
   }
+  if(el.matches&&el.matches('[data-adminadj]')){
+    var dad=dayOf(viewDate);
+    dad.adminAdj=String(el.value||'').trim();
+    save(); paint(null,el);
+    return;
+  }
   /* 잔류존 1~9 팔레트 수량 (+ 계산 지원) */
   if(el.matches&&el.matches('[data-zone]')){
     var dz0=dayOf(viewDate); if(!dz0.curZones)dz0.curZones={};
@@ -2572,7 +2591,8 @@ function paint(o,skip){
   var eq=document.getElementById('vRemEq'); if(eq)eq.textContent=remEq(o);
   var mg=document.getElementById('vRemMsg');
   if(mg){mg.textContent=ineffMsg(o);if(o.remain<0)mg.removeAttribute('hidden');else mg.setAttribute('hidden','')}
-  var eb=document.getElementById('extraBox'); if(eb)eb.className='r4'+(o.remain>0?'':' none');
+  var adjEl=document.getElementById('vAdjAfter'); if(adjEl)adjEl.textContent=(o.adminAdj!==0?'→ '+(o.remainAdj>0?'+':'')+comma(o.remainAdj)+'p':'');
+  var eb=document.getElementById('extraBox'); if(eb)eb.className='r4'+(o.remainAdj>0?'':' none');
   var ex=document.getElementById('vExtra'); if(ex)ex.innerHTML=extraCarsHTML(o);
   setN('b1',comma(o.curQ)); setN('b2',comma(o.expQ)); setN('b3',comma(o.pallet));
   setN('b4',comma(o.carCap)); setN('b5',(o.remain>0?'+':'')+comma(o.remain));
