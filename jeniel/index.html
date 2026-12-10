@@ -174,8 +174,9 @@ table.gx td:first-child{border-left:0;text-align:center;vertical-align:middle;fo
 table.gx tbody tr:last-child td{border-bottom:0}
 .cell{width:100%;height:40px;padding:2px 2px 1px 3px;overflow:hidden;cursor:pointer;background:#fff}
 .cell .r{font-size:9.5px;font-weight:900;color:#16202e;line-height:1.12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell .cn{font-size:8px;font-weight:800;color:#1b4d89;line-height:1.12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cell .m{font-size:7.5px;font-weight:700;color:#7c8794;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cell .s{display:inline-block;margin-top:1px;padding:0 2px;border-radius:2px;font-size:8px;font-weight:900;line-height:1.35;background:#eef1f5;color:#5b6674;white-space:nowrap}
+.cell .s{display:inline-block;max-width:100%;margin-top:1px;padding:0 2px;border-radius:2px;font-size:7.2px;font-weight:900;line-height:1.35;background:#eef1f5;color:#5b6674;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.3px}
 .cell .s a{color:inherit;text-decoration:none;font-weight:900}
 .cell .callb{display:block;height:16px;line-height:16px;margin-top:1px;border-radius:2px;background:var(--red);color:#fff;text-align:center;font-size:8.5px;font-weight:900;text-decoration:none;letter-spacing:-.3px;white-space:nowrap;overflow:hidden}
 .cell .callb.off{background:#eeb9b5;color:#7d1b1b}
@@ -1091,20 +1092,21 @@ function cellHTML(dock,i,s){
   if(!s.routeId) return '<div class="cell em" data-act="slot" data-d="'+dock+'" data-i="'+i+'">＋</div>';
   var st=slotState(s), p=Math.round(num(s.prog)), rem=slotRemPlt(s);
   var cls=st==='done'?'dn':(p>=80?'ht':(p>0?'ld':'wt'));
-  var bd=st==='done'?'상차완료':(st==='loading'?('상차중 '+p+'% · 잔여 '+rem+'p'):('대기 · '+rem+'p'));
+  var bd=st==='done'?'상차완료':(st==='loading'?('상차중 '+p+'%·'+rem+'p'):('대기·'+rem+'p'));
   var mm=[]; if(vehName(s.vehId))mm.push(vehName(s.vehId)); if(s.driver)mm.push(s.driver);
   var last;
   if(st!=='done'&&p>=80){
     /* 80%가 되면 이 차가 아니라 같은 도크의 다음 차에게 연락한다 */
     var nx=nextSlotIn(dock,i), nt=nx?digits(nx.s.tel):'';
-    if(!nx) last='<div class="s">상차중 '+p+'% · 잔여 '+rem+'p</div>';
-    else if(nt) last='<a class="callb" href="tel:'+nt+'" data-act="eighty" data-d="'+dock+'" data-i="'+i+'">상차중 '+p+'% ('+rem+'p) ☎ 다음<'+(nx.i+1)+'></a>';
-    else last='<span class="callb off">상차중 '+p+'% ('+rem+'p) · 다음<'+(nx.i+1)+'></span>';
+    if(!nx) last='<div class="s">상차중 '+p+'%·'+rem+'p</div>';
+    else if(nt) last='<a class="callb" href="tel:'+nt+'" data-act="eighty" data-d="'+dock+'" data-i="'+i+'">상차중 '+p+'%('+rem+'p)☎<'+(nx.i+1)+'></a>';
+    else last='<span class="callb off">상차중 '+p+'%('+rem+'p)·<'+(nx.i+1)+'></span>';
   }else{
     last='<div class="s">'+bd+'</div>';
   }
   return '<div class="cell '+cls+'" data-act="slot" data-d="'+dock+'" data-i="'+i+'">'
    +'<div class="r">'+esc(routeName(s.routeId)||'노선없음')+'</div>'
+   +(s.carNo?'<div class="cn">'+esc(s.carNo)+'</div>':'')
    +'<div class="m">'+esc(mm.join(' ')||'기사 없음')+'</div>'
    +last+'</div>';
 }
@@ -1367,6 +1369,7 @@ function openSlot(d,i,kind){
    +(sl.calledAt?' · 호출 '+esc(sl.calledAt):'')
    +(sl.doneAt?' · 완료 '+esc(String(sl.doneAt).slice(5,16).replace('T',' ')):'')+'</div>';
   h+='<div class="fld"><label>노선</label><select data-fld="routeId">'+routeOpts(sl.routeId)+'</select></div>';
+  h+='<div class="fld"><label>차량번호</label><input type="text" data-fld="carNo" placeholder="예: 82바1234" value="'+esc(sl.carNo||'')+'"></div>';
   h+='<div class="fld"><label>차량 (숫자는 팔레트)</label><div class="vchips">'+vehicles().map(function(v){
     return '<button class="vbtn'+(v.id===sl.vehId?' on':'')+'" data-act="vpick" data-id="'+esc(v.id)+'">'+esc(v.name)+' <i>'+v.plt+'</i></button>';
   }).join('')+'</div></div>';
@@ -1392,12 +1395,12 @@ function updateSlotRemHint(){
 }
 function readSlot(){
   var sh=$('#sheet');
-  return {routeId:$('[data-fld="routeId"]',sh).value,vehId:ctx.veh||'',driver:$('[data-fld="driver"]',sh).value.trim(),
+  return {routeId:$('[data-fld="routeId"]',sh).value,carNo:$('[data-fld="carNo"]',sh).value.trim(),vehId:ctx.veh||'',driver:$('[data-fld="driver"]',sh).value.trim(),
     tel:$('[data-fld="tel"]',sh).value.trim(),prog:num($('#pv',sh).textContent)};
 }
 function putSlot(o,extra){
   var d=dayOf(viewDate), cur=d.slots[ctx.d][ctx.i];
-  cur.routeId=o.routeId;cur.vehId=o.vehId;cur.driver=o.driver;cur.tel=o.tel;cur.prog=o.prog;
+  cur.routeId=o.routeId;cur.carNo=o.carNo||'';cur.vehId=o.vehId;cur.driver=o.driver;cur.tel=o.tel;cur.prog=o.prog;
   if(extra)Object.keys(extra).forEach(function(k){cur[k]=extra[k]});
   save();return cur;
 }
@@ -1993,6 +1996,7 @@ function openPool(id){
   ctx={t:'pool',id:p.id,veh:p.vehId,fresh:fresh,obj:p};
   var h='';
   h+='<div class="fld"><label>노선</label><select data-fld="routeId">'+routeOpts(p.routeId)+'</select></div>';
+  h+='<div class="fld"><label>차량번호</label><input type="text" data-fld="carNo" placeholder="예: 82바1234" value="'+esc(p.carNo||'')+'"></div>';
   h+='<div class="fld"><label>차량 (숫자는 팔레트)</label><div class="vchips">'+vehicles().map(function(v){
     return '<button class="vbtn'+(v.id===p.vehId?' on':'')+'" data-act="vpick" data-id="'+esc(v.id)+'">'+esc(v.name)+' <i>'+v.plt+'</i></button>';
   }).join('')+'</div></div>';
@@ -2008,6 +2012,7 @@ function openPool(id){
 function readPool(){
   var sh=$('#sheet'), p=ctx.fresh?ctx.obj:poolById(ctx.id); if(!p) return null;
   p.routeId=$('[data-fld="routeId"]',sh).value;
+  p.carNo=$('[data-fld="carNo"]',sh).value.trim();
   p.vehId=ctx.veh||'';
   p.driver=$('[data-fld="driver"]',sh).value.trim();
   p.tel=$('[data-fld="tel"]',sh).value.trim();
@@ -2031,7 +2036,7 @@ function assignPool(dock){
     if(best) for(k=0;k<S.settings.slots;k++) if(!d.slots[best.d][k].routeId){target={d:best.d,i:k};break}
   }
   if(!target){toast('빈 칸이 없습니다 — 칸을 비우거나 도크 칸 수를 늘리세요');return}
-  d.slots[target.d][target.i]={routeId:p.routeId,vehId:p.vehId,driver:p.driver,tel:p.tel,prog:0,doneAt:'',calledAt:'',note:''};
+  d.slots[target.d][target.i]={routeId:p.routeId,carNo:p.carNo||'',vehId:p.vehId,driver:p.driver,tel:p.tel,prog:0,doneAt:'',calledAt:'',note:''};
   var a=pool();
   for(var q=0;q<a.length;q++) if(a[q].id===p.id){a.splice(q,1);break}
   save();closeSheet();render();toast('도크 '+target.d+' · '+(target.i+1)+'번 칸에 배정');
