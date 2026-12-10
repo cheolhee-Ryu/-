@@ -1137,12 +1137,16 @@ function renderSide(o){
      +'<button data-act="poolMinus" data-vid="'+esc(v.id)+'">−</button><b>'+c+'</b>'
      +'<button data-act="poolPlus" data-vid="'+esc(v.id)+'">＋</button></div>';
   });
-  var waitByVeh={}, waitN=0, waitPlt=0;
+  var waitByVeh={}, waitN=0, waitPlt=0, loadN=0, loadPlt=0;
   for(var di=1;di<=S.settings.docks;di++)for(var si=0;si<S.settings.slots;si++){
     var sl=d.slots[di][si];
-    if(sl&&sl.routeId&&slotState(sl)==='wait'){
+    if(!sl||!sl.routeId) continue;
+    var stw=slotState(sl);
+    if(stw==='wait'){
       waitN++; waitPlt+=vehPlt(sl.vehId);
       waitByVeh[sl.vehId||'']=(waitByVeh[sl.vehId||'']||0)+1;
+    }else if(stw==='loading'){
+      loadN++; loadPlt+=slotRemPlt(sl);
     }
   }
   (d.pool||[]).forEach(function(p){
@@ -1156,7 +1160,10 @@ function renderSide(o){
     var cnt=waitByVeh[v.id]||0;
     h+='<div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;color:#334155;line-height:1.4"><span>'+esc(v.name)+'</span><b>'+comma(cnt)+'대</b></div>';
   });
-  h+='</div>';
+  h+='<div style="border-top:1px dashed #cbd5e1;margin-top:5px;padding-top:5px">';
+  h+='<div style="display:flex;justify-content:space-between;font-size:10px;font-weight:800;color:#9a5b00"><span>상차중('+comma(loadN)+'대)</span><b>'+comma(loadPlt)+'p</b></div>';
+  h+='<div style="display:flex;justify-content:space-between;font-size:11px;font-weight:900;color:#1b4d89;margin-top:2px"><span>총 상차가능</span><b>'+comma(waitPlt+loadPlt)+'p</b></div>';
+  h+='</div></div>';
   h+='<div class="lst"><div class="lh">등록된 차량<br>(미상차)</div>';
   var list=pool().slice(), order={};
   routes().forEach(function(r,i){order[r.id]=i});
