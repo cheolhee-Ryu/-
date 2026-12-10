@@ -826,7 +826,14 @@ function ensureVehicle(name){name=String(name==null?'':name).trim();if(!name)ret
 function rowState(r){var e=num(r.expected),a=num(r.arrived);if(a<=0)return'none';if(e<=0)return'done';return a>=e?'done':'part'}
 function rowPlan(r){if(r.planned!==''&&r.planned!=null&&isFinite(parseFloat(r.planned)))return num(r.planned);return Math.max(0,num(r.expected)-num(r.arrived))}
 function slotState(s){if(s.doneAt)return'done';if(num(s.prog)>0)return'loading';return'wait'}
-function slotLabel(s){var st=slotState(s);return st==='done'?'완료':st==='loading'?Math.round(num(s.prog))+'%':'대기'}
+function slotLabel(s){var st=slotState(s);return st==='done'?'상차완료':st==='loading'?'상차중 '+Math.round(num(s.prog))+'%':'대기'}
+function slotRemPlt(s){
+  if(!s||!s.routeId)return 0;
+  var cap=vehPlt(s.vehId), st=slotState(s);
+  if(st==='done')return 0;
+  if(st==='loading')return Math.max(0,Math.round(cap*(100-Math.min(100,Math.max(0,num(s.prog))))/100));
+  return cap;
+}
 
 /* 미접안(아직 도크에 안 들어온) 차량 */
 function pool(){var d=dayOf(viewDate);if(!d.pool)d.pool=[];return d.pool}
@@ -861,9 +868,11 @@ function overview(){
   var o={exp:0,got:0,loaded:0,space:0,waitCap:0,waitN:0,used:0,capAll:0,pallet:0,total:0,stock:0,inb:0,
     poolN:0,poolCap:0,dockCap:0,dockWait:0,doneCars:0,loadingCars:0,totalCars:0,undockedCars:0};
   (d.rows||[]).forEach(function(r){o.exp+=num(r.expected);o.got+=num(r.arrived)});
+  var dockRemCap=0;
   for(var i=1;i<=S.settings.docks;i++)for(var k=0;k<S.settings.slots;k++){
     var s=d.slots[i][k]; if(!s||!s.routeId) continue;
     o.used++; o.capAll+=vehPlt(s.vehId);
+    dockRemCap+=slotRemPlt(s);
   }
   o.totalCars=Math.max(0,Math.round(num(d.totalCars)));
   o.doneCars=Math.max(0,Math.round(num(d.doneCarsManual)));
@@ -884,7 +893,7 @@ function overview(){
   o.pallet=o.curQ+o.expQ;                             /* 1단 합계 */
   o.carCap=o.poolCap;                                 /* 잔여 차량 가능수량 = 대수 × 1대당 plt */
   o.total=o.space+o.waitCap;
-  o.dockCap=o.total-o.poolCap;
+  o.dockCap=dockRemCap;                               /* 도크 내 남은 상차 가능 파렛트 합계 */
   o.remain=o.pallet-o.carCap;                         /* 3단 잔류예상 = 합계 − 가능수량 */
   o.totalSlots=S.settings.docks*S.settings.slots;
   return o;
@@ -949,7 +958,7 @@ function dockStat(i){
   var d=dayOf(viewDate), n=S.settings.slots, o={used:0,cap:0,hot:-1,hotPct:0,load:-1,loadPct:0,wait:0,done:0};
   for(var k=0;k<n;k++){
     var s=d.slots[i][k]; if(!s||!s.routeId)continue;
-    o.used++; o.cap+=vehPlt(s.vehId);
+    o.used++; o.cap+=slotRemPlt(s);
     if(s.doneAt){o.done++;continue}
     var p=num(s.prog);
     if(p>=80&&o.hot<0){o.hot=k;o.hotPct=p}
@@ -1069,17 +1078,17 @@ function nextSlotIn(dock,i){
 }
 function cellHTML(dock,i,s){
   if(!s.routeId) return '<div class="cell em" data-act="slot" data-d="'+dock+'" data-i="'+i+'">＋</div>';
-  var st=slotState(s), p=Math.round(num(s.prog)), tel=digits(s.tel);
+  var st=slotState(s), p=Math.round(num(s.prog)), rem=slotRemPlt(s);
   var cls=st==='done'?'dn':(p>=80?'ht':(p>0?'ld':'wt'));
-  var bd=st==='done'?'완료':(p>=80?(s.calledAt?'80%✓':'80%'):(p>0?p+'%':'대기'));
+  var bd=st==='done'?'상차완료':(st==='loading'?('상차중 '+p+'% · 잔여 '+rem+'p'):('대기 · '+rem+'p'));
   var mm=[]; if(vehName(s.vehId))mm.push(vehName(s.vehId)); if(s.driver)mm.push(s.driver);
   var last;
   if(st!=='done'&&p>=80){
     /* 80%가 되면 이 차가 아니라 같은 도크의 다음 차에게 연락한다 */
     var nx=nextSlotIn(dock,i), nt=nx?digits(nx.s.tel):'';
-    if(!nx) last='<div class="s">80% · 다음차 없음</div>';
-    else if(nt) last='<a class="callb" href="tel:'+nt+'" data-act="eighty" data-d="'+dock+'" data-i="'+i+'">80% ☎ 다음<'+(nx.i+1)+'></a>';
-    else last='<span class="callb off">80% · 다음<'+(nx.i+1)+'> 연락처</span>';
+    if(!nx) last='<div class="s">상차중 '+p+'% · 잔여 '+rem+'p</div>';
+    else if(nt) last='<a class="callb" href="tel:'+nt+'" data-act="eighty" data-d="'+dock+'" data-i="'+i+'">상차중 '+p+'% ('+rem+'p) ☎ 다음<'+(nx.i+1)+'></a>';
+    else last='<span class="callb off">상차중 '+p+'% ('+rem+'p) · 다음<'+(nx.i+1)+'></span>';
   }else{
     last='<div class="s">'+bd+'</div>';
   }
@@ -1353,14 +1362,22 @@ function openSlot(d,i,kind){
   h+='<div class="two"><div class="fld"><label>기사 이름</label><input type="text" data-fld="driver" value="'+esc(sl.driver)+'"></div>'
    +'<div class="fld"><label>기사 연락처</label><input type="tel" inputmode="tel" data-fld="tel" value="'+esc(sl.tel)+'"></div></div>';
   h+='<div class="fld"><label>상차 진행률</label><div class="pctl"><button class="pb" data-act="pset" data-v="-10">−10</button><b id="pv">'+Math.round(num(sl.prog))+'%</b><button class="pb" data-act="pset" data-v="10">+10</button></div>'
-   +'<input type="range" id="prg" min="0" max="100" step="10" value="'+Math.round(num(sl.prog))+'"></div>';
+   +'<input type="range" id="prg" min="0" max="100" step="10" value="'+Math.round(num(sl.prog))+'">'
+   +'<div id="slotRemHint" style="margin-top:5px;font-size:12px;font-weight:800;color:#1b4d89">나머지 가능 파렛트: <b>'+slotRemPlt(sl)+'</b> / '+vehPlt(sl.vehId)+' plt</div></div>';
   h+='<div class="acts2">'
    +'<button class="bDone'+(st==='done'?' on':'')+'" data-act="slotDone2">상차완료</button>'
    +'<button class="b80'+(st!=='done'&&Math.round(num(sl.prog))>=80?' on':'')+'" data-act="slot80">80%</button></div>';
   h+=msgBlock(kind,callTel,callNote);
   openSheet(wrap('도크 '+d+' · '+(i+1)+'번 칸',h,'<button class="ghost" data-act="slotClear">비우기</button><button class="dark wide" data-act="slotSave">저장</button>'));
   var prg=$('#prg');
-  if(prg) prg.addEventListener('input',function(){$('#pv').textContent=prg.value+'%'});
+  if(prg) prg.addEventListener('input',function(){$('#pv').textContent=prg.value+'%';updateSlotRemHint()});
+}
+function updateSlotRemHint(){
+  var el=document.getElementById('slotRemHint'), pv=document.getElementById('pv');
+  if(!el||!pv)return;
+  var cap=vehPlt(ctx.veh||''), pr=Math.min(100,Math.max(0,Math.round(num(pv.textContent))));
+  var rem=Math.max(0,Math.round(cap*(100-pr)/100));
+  el.innerHTML='나머지 가능 파렛트: <b>'+rem+'</b> / '+cap+' plt';
 }
 function readSlot(){
   var sh=$('#sheet');
@@ -2212,11 +2229,11 @@ document.addEventListener('click',function(e){
     return;
   }
   if(a==='call'){return}
-  if(a==='vpick'){ctx.veh=d.id;$$('#sheet .vbtn').forEach(function(b){b.classList.toggle('on',b.dataset.id===d.id)});return}
+  if(a==='vpick'){ctx.veh=d.id;$$('#sheet .vbtn').forEach(function(b){b.classList.toggle('on',b.dataset.id===d.id)});updateSlotRemHint();return}
   if(a==='pset'){
     var pv=$('#pv'),prg=$('#prg');
     var v=Math.min(100,Math.max(0,Math.round(num(pv.textContent))+parseInt(d.v,10)));
-    pv.textContent=v+'%'; if(prg)prg.value=v; return;
+    pv.textContent=v+'%'; if(prg)prg.value=v; updateSlotRemHint(); return;
   }
   if(a==='slotSave'||a==='eightySheet'||a==='slotDone'){
     var o=readSlot();
