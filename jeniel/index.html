@@ -1127,7 +1127,7 @@ function renderGrid(){
   return h+'</tbody></table>';
 }
 
-/* 오른쪽: 미접안차량 대수 · 등록된 차량(미상차) */
+/* 오른쪽: 미접안차량 대수 · 대기차량 합계 · 등록된 차량(미상차) */
 function renderSide(o){
   var d=dayOf(viewDate), h='<div class="hd">미접안차량</div>';
   h+='<div class="big"><b>'+o.poolN+'<small>대</small></b><span class="pl">'+comma(o.poolCap)+' plt</span></div>';
@@ -1137,6 +1137,26 @@ function renderSide(o){
      +'<button data-act="poolMinus" data-vid="'+esc(v.id)+'">−</button><b>'+c+'</b>'
      +'<button data-act="poolPlus" data-vid="'+esc(v.id)+'">＋</button></div>';
   });
+  var waitByVeh={}, waitN=0, waitPlt=0;
+  for(var di=1;di<=S.settings.docks;di++)for(var si=0;si<S.settings.slots;si++){
+    var sl=d.slots[di][si];
+    if(sl&&sl.routeId&&slotState(sl)==='wait'){
+      waitN++; waitPlt+=vehPlt(sl.vehId);
+      waitByVeh[sl.vehId||'']=(waitByVeh[sl.vehId||'']||0)+1;
+    }
+  }
+  (d.pool||[]).forEach(function(p){
+    waitN++; waitPlt+=vehPlt(p.vehId);
+    waitByVeh[p.vehId||'']=(waitByVeh[p.vehId||'']||0)+1;
+  });
+  h+='<div style="border-top:1px solid #e3e8ef;padding:6px 5px;background:#f4f8ff">';
+  h+='<div style="font-size:10px;font-weight:900;color:#1b4d89;margin-bottom:2px">대기차량 합계</div>';
+  h+='<div style="font-size:12px;font-weight:900;color:#111;margin-bottom:3px">'+comma(waitN)+'대 <span style="font-size:10px;color:#5b6674;font-weight:700">('+comma(waitPlt)+'p)</span></div>';
+  vehicles().forEach(function(v){
+    var cnt=waitByVeh[v.id]||0;
+    h+='<div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;color:#334155;line-height:1.4"><span>'+esc(v.name)+'</span><b>'+comma(cnt)+'대</b></div>';
+  });
+  h+='</div>';
   h+='<div class="lst"><div class="lh">등록된 차량<br>(미상차)</div>';
   var list=pool().slice(), order={};
   routes().forEach(function(r,i){order[r.id]=i});
