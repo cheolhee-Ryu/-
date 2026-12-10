@@ -868,21 +868,32 @@ function overview(){
   var o={exp:0,got:0,loaded:0,space:0,waitCap:0,waitN:0,used:0,capAll:0,pallet:0,total:0,stock:0,inb:0,
     poolN:0,poolCap:0,dockCap:0,dockWait:0,doneCars:0,loadingCars:0,totalCars:0,undockedCars:0};
   (d.rows||[]).forEach(function(r){o.exp+=num(r.expected);o.got+=num(r.arrived)});
-  var dockRemCap=0;
+  var dockRemCap=0, dockDone=0, dockLoading=0;
   for(var i=1;i<=S.settings.docks;i++)for(var k=0;k<S.settings.slots;k++){
     var s=d.slots[i][k]; if(!s||!s.routeId) continue;
     o.used++; o.capAll+=vehPlt(s.vehId);
     dockRemCap+=slotRemPlt(s);
+    var st0=slotState(s);
+    if(st0==='done') dockDone++;
+    else if(st0==='loading') dockLoading++;
   }
-  o.totalCars=Math.max(0,Math.round(num(d.totalCars)));
-  o.doneCars=Math.max(0,Math.round(num(d.doneCarsManual)));
-  o.loadingCars=Math.max(0,Math.round(num(d.loadingCarsManual)));
+  (d.pool||[]).forEach(function(p){o.poolN++;o.poolCap+=vehPlt(p.vehId)});
+  var dockTotal=o.used+o.poolN;
+  o.dockLinked=dockTotal>0;
+  if(o.dockLinked){
+    o.totalCars=dockTotal;
+    o.doneCars=dockDone;
+    o.loadingCars=dockLoading;
+  }else{
+    o.totalCars=Math.max(0,Math.round(num(d.totalCars)));
+    o.doneCars=Math.max(0,Math.round(num(d.doneCarsManual)));
+    o.loadingCars=Math.max(0,Math.round(num(d.loadingCarsManual)));
+  }
   o.undockedCars=o.totalCars>0?(o.totalCars-o.doneCars-o.loadingCars):0;
   rc.forEach(function(m){
     o.space+=m.space; o.waitCap+=m.cap; o.waitN+=m.waitN; o.pallet+=m.need;
     o.stock+=m.stock; o.inb+=m.inb; o.loaded+=m.loaded; o.dockWait+=m.dockWait;
   });
-  (d.pool||[]).forEach(function(p){o.poolN++;o.poolCap+=vehPlt(p.vehId)});
   o.expA=o.exp; o.inA=o.got;
   o.curAuto=zoneSum();                                /* 터미널 잔류 자동 = 잔류존 1~9 합계 */
   o.expAuto=o.expA;                                   /* 입고예정 자동 = 당일 입고표 PLT 합계 */
@@ -1013,9 +1024,9 @@ function renderSum(o){
      +'<span class="nb"><span class="vb" id="'+(k==='cur'?'vCur':'vExp')+'">'+comma(val)+'<small>plt</small></span></span>'
      +'<span class="sb">'+hint+'</span></div>';
   }
-  var tcVal=(d.totalCars!=null&&d.totalCars!==''&&num(d.totalCars)>0)?Math.round(num(d.totalCars)):'';
-  var dcVal=(d.doneCarsManual!=null&&d.doneCarsManual!==''&&num(d.doneCarsManual)>0)?Math.round(num(d.doneCarsManual)):'';
-  var lcVal=(d.loadingCarsManual!=null&&d.loadingCarsManual!==''&&num(d.loadingCarsManual)>0)?Math.round(num(d.loadingCarsManual)):'';
+  var tcVal=o.dockLinked?(o.totalCars||''):((d.totalCars!=null&&d.totalCars!==''&&num(d.totalCars)>0)?Math.round(num(d.totalCars)):'');
+  var dcVal=o.dockLinked?(o.doneCars||''):((d.doneCarsManual!=null&&d.doneCarsManual!==''&&num(d.doneCarsManual)>0)?Math.round(num(d.doneCarsManual)):'');
+  var lcVal=o.dockLinked?(o.loadingCars||''):((d.loadingCarsManual!=null&&d.loadingCarsManual!==''&&num(d.loadingCarsManual)>0)?Math.round(num(d.loadingCarsManual)):'');
   var h='<div class="r0">'
    +'<div class="c0"><span class="lb">금일상차</span><div class="val"><input class="c0i" type="number" inputmode="numeric" min="0" max="999" step="1" value="'+tcVal+'" placeholder="0" data-totalcars="1" aria-label="금일상차 전체 대수"><small>대</small></div></div>'
    +'<div class="c0 dn"><span class="lb">완료</span><div class="val"><input class="c0i" type="number" inputmode="numeric" min="0" max="999" step="1" value="'+dcVal+'" placeholder="0" data-donecars="1" aria-label="완료 차량 대수"><small>대</small></div></div>'
