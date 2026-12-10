@@ -2587,17 +2587,30 @@ if(!loadedOk){
   };
   setTimeout(retryLoad,retryMs[0]);
 }
-/* ── 뒤로가기로 앱이 꺼지지 않게 ── */
+/* ── 뒤로가기로 앱이 꺼지지 않게 (사용자 터치마다 방어선 재무장) ── */
 (function backGuard(){
-  var g=0;
-  function push(){try{history.pushState({bjguard:++g},'');}catch(e){}}
-  push();
+  var g=0, armed=false;
+  function push(force){
+    try{
+      if(force||!(history.state&&history.state.bjguard)){
+        history.pushState({bjguard:++g},'','#stay');
+        armed=true;
+      }
+    }catch(e){}
+  }
+  push(true);
+  ['pointerdown','keydown','input'].forEach(function(ev){
+    document.addEventListener(ev,function(){
+      if(!armed||!(history.state&&history.state.bjguard)) push(true);
+    },true);
+  });
   window.addEventListener('popstate',function(){
+    armed=false;
     var m=document.getElementById('modal');
     if(m&&!m.hidden){ closeSheet(); }
     else if(typeof TAB!=='undefined'&&TAB!=='board'){ tabGo('board'); }
     else { toast('뒤로가기로 닫히지 않습니다 · 화면 위 ← 로 나가 주세요'); }
-    push();
+    push(true);
   });
 })();
 window.addEventListener('pagehide',function(){try{if(JSON.stringify(S)!==bootSnap)save()}catch(e){}});
