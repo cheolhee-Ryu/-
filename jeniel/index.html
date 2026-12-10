@@ -105,6 +105,14 @@ main{padding:8px 8px calc(16px + env(safe-area-inset-bottom));max-width:620px;ma
 .sum .r3.over .cv b{color:var(--red)} .sum .r3.over .l1 .t1{color:#8f1f1f}
 .sum .r3.free{background:var(--greenbg);border-top-color:var(--green)}
 .sum .r3.free .cv b{color:var(--green)} .sum .r3.free .l1 .t1{color:#146031}
+.sum .r4{border-top:1px solid #dbe1e9;padding:7px 9px;background:#fff8eb;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sum .r4.none{background:#f7f9fc}
+.sum .r4 .t4{font-size:12px;font-weight:900;color:#8a5200;white-space:nowrap}
+.sum .r4.none .t4{color:#5b6674}
+.sum .r4 .chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
+.sum .r4 .ch{display:inline-flex;align-items:baseline;gap:3px;padding:3px 8px;border-radius:5px;background:#fff;border:1.5px solid #e6b86a;font-size:12px;font-weight:800;color:#5b4214}
+.sum .r4 .ch b{font-size:16px;font-weight:900;color:#b45309}
+.sum .r4 .ok{font-size:12.5px;font-weight:900;color:var(--green)}
 
 /* ── 당일 입고 관리 현황 표 ── */
 table.ct{width:100%;border-collapse:collapse;background:#fff;border:1px solid #7d8a7f;table-layout:fixed}
@@ -953,6 +961,25 @@ function dockStat(i){
 var flashDock=0, dockFlashT=0;
 
 /* 위 요약 3단 — 1단(3열) · 2단(잔여 차량 대수) · 3단(결론) */
+function extraCarsList(rem){
+  if(!(rem>0)) return [];
+  return vehicles().filter(function(v){return num(v.plt)>0}).map(function(v){
+    var p=Math.round(num(v.plt));
+    return {name:v.name,plt:p,cnt:Math.ceil(rem/p)};
+  });
+}
+function extraCarsHTML(o){
+  var list=extraCarsList(o.remain);
+  if(!list.length) return '<span class="ok">추가배차 불필요 (0대)</span>';
+  return list.map(function(c){
+    return '<span class="ch">'+esc(c.name)+'<small>('+c.plt+'p)</small> <b>'+comma(c.cnt)+'</b>대</span>';
+  }).join('');
+}
+function extraCarsText(o){
+  var list=extraCarsList(o.remain);
+  if(!list.length) return '추가배차 불필요 (0대)';
+  return list.map(function(c){return c.name+'('+c.plt+'p) '+comma(c.cnt)+'대'}).join('  /  ');
+}
 function remEq(o){
   var rem=o.remain;
   return comma(o.pallet)+' − '+comma(o.carCap)+' = '+comma(rem)+' plt'
@@ -1011,6 +1038,9 @@ function renderSum(o){
    +'<div class="l1"><span class="t1">잔류예상수량</span><span class="cv"><b id="vRem">'+(rem>0?'+':'')+comma(rem)+'</b><small>plt</small></span></div>'
    +'<div class="cf" id="vRemEq">'+remEq(o)+'</div>'
    +'<div class="msg" id="vRemMsg"'+(rem<0?'':' hidden')+'>'+ineffMsg(o)+'</div></div>';
+  h+='<div class="r4'+(rem>0?'':' none')+'" id="extraBox">'
+   +'<span class="t4">추가배차 필요</span>'
+   +'<div class="chips" id="vExtra">'+extraCarsHTML(o)+'</div></div>';
   $('#sumBox').innerHTML=h;
 }
 
@@ -1492,7 +1522,7 @@ function buildReportCanvas(){
   var vs=vehicles(), cnt={}, W=1080, pad=28, inner=W-pad*2, rowH=44;
   vs.forEach(function(v){cnt[v.id]=0});
   pool().forEach(function(p){if(p.vehId)cnt[p.vehId]=(cnt[p.vehId]||0)+1});
-  var headH=118, r0H=74, sumH=336+r0H, zH=476, ctH=46+44+Math.max(1,rows.length)*rowH+46+26, footH=46;
+  var headH=118, r0H=74, r4H=52, sumH=336+r0H+r4H, zH=476, ctH=46+44+Math.max(1,rows.length)*rowH+46+26, footH=46;
   var H=headH+20+sumH+24+zH+24+ctH+footH;
   var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
   var x=cv.getContext('2d');
@@ -1589,6 +1619,14 @@ function buildReportCanvas(){
   x.fillStyle='#222222'; x.font='800 20px '+F; x.textAlign='left';
   var msg=o.remain<0?(' · '+comma(-o.remain)+' 파렛트 비효율이 예상 됩니다.'):(o.remain>0?' · 잔류 예상':' · 딱 맞음');
   x.fillText(comma(o.pallet)+' − '+comma(o.carCap)+' = '+(o.remain>0?'+':'')+comma(o.remain)+' plt'+msg,pad+20,y1+318);
+  /* 4단: 추가배차 대수 */
+  var y4=y1+336;
+  x.fillStyle=o.remain>0?'#fff8eb':'#f7f9fc'; x.fillRect(pad+2,y4,inner-4,r4H-2);
+  x.strokeStyle='#dbe1e9'; x.lineWidth=1.5; x.beginPath(); x.moveTo(pad,y4); x.lineTo(pad+inner,y4); x.stroke();
+  x.fillStyle=o.remain>0?'#8a5200':'#5b6674'; x.font='900 20px '+F; x.textAlign='left';
+  x.fillText('추가배차 필요',pad+20,y4+33);
+  x.fillStyle=o.remain>0?'#b45309':'#1b7a3e'; x.font='900 22px '+F; x.textAlign='right';
+  x.fillText(extraCarsText(o),pad+inner-20,y4+33);
 
   /* 3. 잔류수량 확인 (1~9존 배치도 그대로) */
   y+=sumH+24;
@@ -2437,6 +2475,8 @@ function paint(o,skip){
   var eq=document.getElementById('vRemEq'); if(eq)eq.textContent=remEq(o);
   var mg=document.getElementById('vRemMsg');
   if(mg){mg.textContent=ineffMsg(o);if(o.remain<0)mg.removeAttribute('hidden');else mg.setAttribute('hidden','')}
+  var eb=document.getElementById('extraBox'); if(eb)eb.className='r4'+(o.remain>0?'':' none');
+  var ex=document.getElementById('vExtra'); if(ex)ex.innerHTML=extraCarsHTML(o);
   setN('b1',comma(o.curQ)); setN('b2',comma(o.expQ)); setN('b3',comma(o.pallet));
   setN('b4',comma(o.carCap)); setN('b5',(o.remain>0?'+':'')+comma(o.remain));
   setN('ctSum',comma(o.expAuto));
