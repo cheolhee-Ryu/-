@@ -165,6 +165,10 @@ table.gx tbody tr:last-child td{border-bottom:0}
 .cell:active{filter:brightness(.96)}
 .cell.em{display:flex;align-items:center;justify-content:center;color:#c9d2dc;font-size:11px;font-weight:900;background:#fcfdfe}
 .cell.em:active{background:#eef4fb}
+.cell.dragsrc{opacity:.35}
+.cell.dz{outline:2px dashed #2b6cb0;outline-offset:-2px;background:#eaf3fd}
+.dragghost{position:fixed;z-index:9999;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.28);border-radius:4px;opacity:.95;transform:translate(-50%,-50%) scale(1.06)}
+.gx.table td{overscroll-behavior:contain}
 
 /* ── 오른쪽: 미접안·미상차 ── */
 .side{background:#fff;border:1px solid var(--line2);min-width:0;overflow:hidden}
@@ -999,6 +1003,12 @@ function renderStrip(o){
 }
 
 /* 본문: 도크 ④③②① × 라인 표 */
+/* 같은 도크에서 이 칸 뒤에 있는 다음 차 (없으면 null) */
+function nextSlotIn(dock,i){
+  var arr=(dayOf(viewDate).slots||{})[dock]||[];
+  for(var k=i+1;k<arr.length;k++) if(arr[k]&&arr[k].routeId) return {i:k,s:arr[k]};
+  return null;
+}
 function cellHTML(dock,i,s){
   if(!s.routeId) return '<div class="cell em" data-act="slot" data-d="'+dock+'" data-i="'+i+'">＋</div>';
   var st=slotState(s), p=Math.round(num(s.prog)), tel=digits(s.tel);
@@ -1007,8 +1017,11 @@ function cellHTML(dock,i,s){
   var mm=[]; if(vehName(s.vehId))mm.push(vehName(s.vehId)); if(s.driver)mm.push(s.driver);
   var last;
   if(st!=='done'&&p>=80){
-    last=tel?'<a class="callb" href="tel:'+tel+'" data-act="eighty" data-d="'+dock+'" data-i="'+i+'">80% ☎ 전화</a>'
-            :'<span class="callb off">80% · 연락처</span>';
+    /* 80%가 되면 이 차가 아니라 같은 도크의 다음 차에게 연락한다 */
+    var nx=nextSlotIn(dock,i), nt=nx?digits(nx.s.tel):'';
+    if(!nx) last='<div class="s">80% · 다음차 없음</div>';
+    else if(nt) last='<a class="callb" href="tel:'+nt+'" data-act="eighty" data-d="'+dock+'" data-i="'+i+'">80% ☎ 다음<'+(nx.i+1)+'></a>';
+    else last='<span class="callb off">80% · 다음<'+(nx.i+1)+'> 연락처</span>';
   }else{
     last='<div class="s">'+bd+'</div>';
   }
@@ -1141,7 +1154,7 @@ function render(){
   var tp=$('#tip');
   if(tp){
     if(!o.used){tp.style.display='block';tp.innerHTML='칸을 누르면 노선·차량·기사가 들어갑니다 · 오른쪽 <b>＋미상차 등록</b>은 도크에 아직 안 들어온 차 · 빨간 <b>80%</b> 칸의 ☎는 기사 전화';}
-    else tp.style.display='none';
+    else tp.style.display='block',tp.innerHTML='칸을 길게 끌어 다른 칸에 놓으면 차가 옮겨집니다 · 칸을 누르면 노선·차량·기사가 들어갑니다';
   }
   renderCur(); renderS3(); renderS4(); renderS5();
   applyTab();
@@ -1238,16 +1251,17 @@ var MSG={
   eighty:'처인서브 상차팀입니다. 20분뒤 도크에 차량 접안해주시기 바랍니다.'
 };
 /* 피클이 읽어 갈 전화 요청 (localStorage pending_call) */
-function setPending(kind,sl){
-  var t={kind:(kind==='done'?'상차완료':'80%'),dock:ctx?ctx.d:0,slot:(ctx?ctx.i+1:0),
+function setPending(kind,sl,dockNo,slotNo){
+  var t={kind:(kind==='done'?'상차완료':'80%'),dock:(dockNo!=null?dockNo:(ctx?ctx.d:0)),slot:(slotNo!=null?slotNo:(ctx?ctx.i+1:0)),
     route:routeName(sl&&sl.routeId||'')||'',driver:(sl&&sl.driver)||'',phone:digits(sl&&sl.tel||''),
     script:MSG[kind==='done'?'done':'eighty'],at:nowISO()};
   try{localStorage.setItem('pending_call',JSON.stringify(t))}catch(e){}
   return t;
 }
-function msgBlock(kind,tel){
+function msgBlock(kind,tel,note){
   var t=MSG[kind]||MSG.eighty;
   var h='<div class="msgbox"><div class="mt">'+(kind==='done'?'상차완료 안내 문자':'80% 접안 안내 문자')+'</div>'
+   +(note?'<div class="mt" style="padding-top:0">'+esc(note)+'</div>':'')
    +'<div class="mp">'+esc(t)+'</div></div>';
   h+='<div class="twob">'
    +'<button data-act="telGo">전화 걸기</button>'
@@ -1262,6 +1276,14 @@ function openSlot(d,i,kind){
   var d0=dayOf(viewDate), sl=d0.slots[d][i], st=slotState(sl);
   kind=kind||(st==='done'?'done':'eighty');
   ctx={t:'slot',d:d,i:i,veh:sl.vehId,msg:kind};
+  var nxt=(kind==='eighty')?nextSlotIn(d,i):null;
+  ctx.nextI=nxt?nxt.i:null;
+  var callTel=sl.tel, callNote='';
+  if(kind==='eighty'){
+    if(nxt){callTel=nxt.s.tel;
+      callNote='연락 대상 → 도크 '+d+' · '+(nxt.i+1)+'번 칸 '+(routeName(nxt.s.routeId)||'노선없음')+(nxt.s.driver?' · '+nxt.s.driver:'');}
+    else{callTel='';callNote='이 도크에 다음 차가 없습니다 — 대기 차를 먼저 넣어 주세요';}
+  }
   var h='';
   h+='<div class="stline">지금 상태 <b>'+slotLabel(sl)+'</b>'
    +(sl.calledAt?' · 호출 '+esc(sl.calledAt):'')
@@ -1277,7 +1299,7 @@ function openSlot(d,i,kind){
   h+='<div class="acts2">'
    +'<button class="bDone'+(st==='done'?' on':'')+'" data-act="slotDone2">상차완료</button>'
    +'<button class="b80'+(st!=='done'&&Math.round(num(sl.prog))>=80?' on':'')+'" data-act="slot80">80%</button></div>';
-  h+=msgBlock(kind,sl.tel);
+  h+=msgBlock(kind,callTel,callNote);
   openSheet(wrap('도크 '+d+' · '+(i+1)+'번 칸',h,'<button class="ghost" data-act="slotClear">비우기</button><button class="dark wide" data-act="slotSave">저장</button>'));
   var prg=$('#prg');
   if(prg) prg.addEventListener('input',function(){$('#pv').textContent=prg.value+'%'});
@@ -1911,6 +1933,83 @@ function askConfirm(msg,cb,okLabel){
     '<button data-act="askNo">취소</button><button class="dark wide" data-act="askYes">'+(okLabel||'확인')+'</button>'));
 }
 
+/* ══════════ 도크 칸 끌어서 옮기기 (터치·마우스) ══════════ */
+var dragSt=null, dragGhost=null, dragTgt=null, dragJustMoved=0;
+function slotOfCell(c){
+  if(!c)return null;
+  var d=parseInt(c.dataset.d,10), i=parseInt(c.dataset.i,10);
+  if(!(d>=1)||!(i>=0))return null;
+  var arr=dayOf(viewDate).slots[d]; return arr&&arr[i]?{d:d,i:i,s:arr[i]}:null;
+}
+function clearDragMarks(){
+  $$('.cell.dz').forEach(function(c){c.classList.remove('dz')});
+  $$('.cell.dragsrc').forEach(function(c){c.classList.remove('dragsrc')});
+  if(dragGhost&&dragGhost.parentNode)dragGhost.parentNode.removeChild(dragGhost);
+  dragGhost=null; dragTgt=null;
+}
+function moveSlot(from,to){
+  if(!from||!to)return false;
+  if(from.d===to.d&&from.i===to.i)return false;
+  var d=dayOf(viewDate), a=d.slots[from.d], b=d.slots[to.d];
+  if(!a||!b)return false;
+  var src=a[from.i], dst=b[to.i];
+  if(!src||!src.routeId)return false;
+  var empty=!dst||!dst.routeId;
+  a[from.i]=empty?blankSlot():dst;
+  b[to.i]=src;
+  save(); render();
+  toast(empty?('도크 '+to.d+' · '+(to.i+1)+'번 칸으로 옮겼습니다')
+              :('도크 '+to.d+' · '+(to.i+1)+'번 칸과 자리를 바꿨습니다'));
+  return true;
+}
+document.addEventListener('pointerdown',function(e){
+  if(e.button!=null&&e.button!==0)return;
+  var el=e.target;
+  if(el&&el.closest&&el.closest('a,button,input,select,textarea'))return;
+  var c=el&&el.closest?el.closest('.cell[data-d]'):null;
+  if(!c)return;
+  var hit=slotOfCell(c);
+  if(!hit||!hit.s.routeId)return;   /* 빈 칸은 끌지 않는다 */
+  dragSt={x:e.clientX,y:e.clientY,d:hit.d,i:hit.i,el:c,on:false,pid:e.pointerId};
+},true);
+document.addEventListener('pointermove',function(e){
+  if(!dragSt||dragSt.pid!==e.pointerId)return;
+  var dx=e.clientX-dragSt.x, dy=e.clientY-dragSt.y;
+  if(!dragSt.on){
+    if(Math.abs(dx)<9&&Math.abs(dy)<9)return;
+    dragSt.on=true;
+    dragSt.el.classList.add('dragsrc');
+    var r=dragSt.el.getBoundingClientRect();
+    dragGhost=dragSt.el.cloneNode(true);
+    dragGhost.classList.add('dragghost');
+    dragGhost.style.width=r.width+'px'; dragGhost.style.height=r.height+'px';
+    dragGhost.style.left=(e.clientX)+'px'; dragGhost.style.top=(e.clientY)+'px';
+    document.body.appendChild(dragGhost);
+    try{navigator.vibrate&&navigator.vibrate(12)}catch(ev){}
+  }
+  if(dragGhost){dragGhost.style.left=e.clientX+'px';dragGhost.style.top=e.clientY+'px'}
+  var under=document.elementFromPoint(e.clientX,e.clientY);
+  var tc=under&&under.closest?under.closest('.cell[data-d]'):null;
+  if(tc!==dragTgt){
+    $$('.cell.dz').forEach(function(x){x.classList.remove('dz')});
+    dragTgt=tc;
+    if(tc)tc.classList.add('dz');
+  }
+  e.preventDefault();
+},true);
+document.addEventListener('pointerup',function(e){
+  if(!dragSt||dragSt.pid!==e.pointerId)return;
+  var was=dragSt.on, from={d:dragSt.d,i:dragSt.i};
+  var under=document.elementFromPoint(e.clientX,e.clientY);
+  var tc=under&&under.closest?under.closest('.cell[data-d]'):null;
+  var to=tc?{d:parseInt(tc.dataset.d,10),i:parseInt(tc.dataset.i,10)}:null;
+  clearDragMarks(); dragSt=null;
+  if(!was)return;
+  dragJustMoved=Date.now();
+  if(to)moveSlot(from,to);
+},true);
+document.addEventListener('pointercancel',function(){clearDragMarks();dragSt=null},true);
+
 /* ══════════ 이벤트 ══════════ */
 document.addEventListener('click',function(e){
   var el=e.target.closest('[data-act]'); if(!el)return;
@@ -1985,7 +2084,7 @@ document.addEventListener('click',function(e){
     try{location.href='tel:'+digits(pc.tel)}catch(errp){}
     return;
   }
-  if(a==='slot'){openSlot(parseInt(d.d,10),parseInt(d.i,10));return}
+  if(a==='slot'){if(Date.now()-dragJustMoved<600)return;openSlot(parseInt(d.d,10),parseInt(d.i,10));return}
   if(a==='slotDone2'){
     var oD=readSlot(); oD.prog=100;
     putSlot(oD,{doneAt:nowISO()});
@@ -1998,29 +2097,34 @@ document.addEventListener('click',function(e){
   if(a==='slot80'){
     var o8=readSlot(); o8.prog=Math.max(80,num(o8.prog));
     putSlot(o8,{calledAt:nowHM()});
-    var dd8=ctx.d, ii8=ctx.i;
-    setPending('eighty',o8);
+    var dd8=ctx.d, ii8=ctx.i, nx8=nextSlotIn(dd8,ii8);
+    setPending('eighty',nx8?nx8.s:null,dd8,nx8?(nx8.i+1):0);
     render(); openSlot(dd8,ii8,'eighty');
-    toast('80% 기록 · 문자·전화를 보낼 수 있습니다');
+    toast(nx8?('80% 기록 · 다음 '+(nx8.i+1)+'번 칸 차에 연락'):'80% 기록 · 이 도크에 다음 차가 없습니다');
     return;
   }
   if(a==='telGo'||a==='smsGo'){
-    var sv=readSlot(), ph=digits(sv.tel);
+    var sv=readSlot(), kk=ctx.msg||'eighty', ph=digits(sv.tel);
+    if(kk==='eighty'&&ctx.nextI!=null){
+      var nsl=(dayOf(viewDate).slots[ctx.d]||[])[ctx.nextI];
+      ph=digits(nsl&&nsl.tel||'');
+      if(!ph){toast('다음 차 기사 연락처를 먼저 넣어 주세요');return}
+    }
     if(!ph){toast('기사 연락처를 먼저 넣어 주세요');return}
     putSlot(sv);
-    var kk=ctx.msg||'eighty';
     if(a==='telGo'){try{location.href='tel:'+ph}catch(e1){}}
     else{try{location.href='sms:'+ph+'?body='+encodeURIComponent(MSG[kk])}catch(e2){}}
     return;
   }
   if(a==='eighty'){
     var dd=parseInt(d.d,10),ii=parseInt(d.i,10),day=dayOf(viewDate),sl=day.slots[dd][ii];
-    if(!digits(sl.tel)){toast('연락처를 먼저 넣어 주세요');return}
+    var nxE=nextSlotIn(dd,ii), ntel=nxE?digits(nxE.s.tel):'';
+    if(!ntel){toast(nxE?'다음 차 연락처가 없습니다':'이 도크에 다음 차가 없습니다');return}
     sl.prog=Math.max(80,num(sl.prog));sl.calledAt=nowHM();save();
-    flashRid=sl.routeId; flashDock=dd; render();
+    flashRid=nxE.s.routeId; flashDock=dd; render();
     clearTimeout(dockFlashT); dockFlashT=setTimeout(function(){flashDock=0;
       if($('#gridx'))$('#gridx').innerHTML=renderGrid()},1600);
-    toast('80% 기록 · '+telFmt(sl.tel)+' 전화');
+    toast('80% 기록 · 다음 '+(nxE.i+1)+'번 칸 '+telFmt(ntel)+' 전화');
     return;
   }
   if(a==='call'){return}
