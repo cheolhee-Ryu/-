@@ -579,6 +579,7 @@ input[type=range]{width:100%;height:42px;accent-color:#1f3550}
     <button data-act="clearDay">초기화</button>
     <button data-act="saveNow" class="dark">저장</button>
   </div>
+  <div class="savetag no-print" id="saveTag" style="font-size:12px;color:#8a8a8a;text-align:right;margin-top:4px"></div>
   <div class="acts no-print" style="margin-top:6px">
     <button data-act="print">PDF로</button>
     <button data-act="img">이미지</button>
@@ -641,7 +642,7 @@ var TPL={doc:"UEsDBBQAAAAIAGBpil1Gx01IlQAAAM0AAAAQAAAAZG9jUHJvcHMvYXBwLnhtbE3PTQ
 'use strict';
 
 /* ══════════ 기초 ══════════ */
-var LS='jeniel-dock.v1', WEEK=['일','월','화','수','목','금','토'];
+var LS='jeniel-dock.v1', LSB='jeniel-dock.v1.bak', WEEK=['일','월','화','수','목','금','토'];
 function $(s,r){return (r||document).querySelector(s)}
 function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
 function pad2(n){return (n<10?'0':'')+n}
@@ -691,10 +692,19 @@ function newCustRow(name){
 }
 function custById(id){return (dayOf(viewDate).rows||[]).filter(function(r){return r.id===id})[0]||null}
 
+/* 저장된 값을 읽는다. 본 사본이 깨졌으면 백업 사본을 쓴다. 읽은 자료가 있으면 true. */
+function readRaw(){
+  var raw=null,bak=null;
+  try{raw=localStorage.getItem(LS)}catch(e){}
+  try{bak=localStorage.getItem(LSB)}catch(e){}
+  if(raw){try{var t=JSON.parse(raw);if(t&&t.settings)return raw}catch(e){}}
+  if(bak){try{var b=JSON.parse(bak);if(b&&b.settings)return bak}catch(e){}}
+  return null;
+}
 function load(){
-  var raw=null;try{raw=localStorage.getItem(LS)}catch(e){}
+  var raw=readRaw();
   if(raw){try{S=JSON.parse(raw)}catch(e){S=null}}
-  if(!S||!S.settings) S={v:3,settings:clone(DEF),customers:[],days:{}};
+  if(!S||!S.settings) S={v:VER,settings:clone(DEF),customers:[],days:{}};
   var st=S.settings;
   st.docks=Math.max(1,Math.min(8,Math.round(num(st.docks)||4)));
   st.slots=Math.max(1,Math.min(30,Math.round(num(st.slots)||10)));
@@ -706,7 +716,8 @@ function load(){
   if(!st.routes||!st.routes.length) st.routes=clone(DEF.routes);
   if(!S.customers) S.customers=[];
   if(!S.days) S.days={};
-  if(num(S.v)<VER) migrate();
+  if(raw&&num(S.v)<VER) migrate();   /* 읽어온 자료가 있을 때만 변환 */
+  return !!raw;
 }
 /* 예전 예시 거래처(설명용 17곳)를 지우고 실제 당일 입고표 15행으로 바꿔 준다.
    도크 칸·미접안 차량은 그대로 둔다. PIN은 기본 켜짐(0000)으로 맞춘다. */
@@ -728,7 +739,23 @@ function migrate(){
   S.v=VER;
   try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
 }
-function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('저장 실패 — 저장 공간 확인')}}
+var lastSaved=0;
+function save(){
+  try{
+    var t=JSON.stringify(S);
+    localStorage.setItem(LS,t);
+    try{localStorage.setItem(LSB,t)}catch(e){}
+    lastSaved=Date.now();
+    paintSaveTag();
+  }catch(e){toast('저장 실패 — 저장 공간 확인')}
+}
+function paintSaveTag(){
+  var el=document.getElementById('saveTag'); if(!el)return;
+  if(!lastSaved){el.textContent='';return}
+  var d=new Date(lastSaved);
+  var hh=('0'+d.getHours()).slice(-2), mm=('0'+d.getMinutes()).slice(-2);
+  el.textContent='저장됨 '+hh+':'+mm+' · 자동 저장 켜짐';
+}
 
 function blankSlot(){return {routeId:'',vehId:'',driver:'',tel:'',prog:0,doneAt:'',calledAt:'',note:''}}
 function shape(d){
@@ -2297,6 +2324,18 @@ function showLock(){
   pin.onkeydown=function(ev){if(ev.key==='Enter')$('#pinGo').click()};
 }
 
+var inputSaveT=null;
+document.addEventListener('input',function(e){
+  var el=e.target;
+  if(!el||!el.matches||!el.matches('[data-zone],[data-cplt]'))return;
+  clearTimeout(inputSaveT);
+  inputSaveT=setTimeout(function(){
+    var v=evalPlus(el.value);
+    if(el.matches('[data-zone]')){v=Math.min(9999,v);var dz=dayOf(viewDate);if(!dz.curZones)dz.curZones={};dz.curZones[el.dataset.zone]=v}
+    else{var rc=custById(el.dataset.cplt);if(rc)rc.expected=v}
+    save();
+  },400);
+});
 document.addEventListener('change',function(e){
   var el=e.target;
   if(el.matches&&el.matches('[data-zone],[data-cplt]')){
@@ -2316,13 +2355,30 @@ document.addEventListener('keydown',function(e){
   }
 });
 
-load();
+var loadedOk=load();
 viewDate=todayStr();
-var hadToday=!!S.days[viewDate];
 dayOf(viewDate);   /* 처음 열 때 당일 입고 관리 현황 표(15행)를 만든다 */
-if(!hadToday)save();   /* 새 날만 저장 — 이미 있는 값은 그대로 둔다 */
 render();
 if(S.settings.pin)showLock();
+var bootSnap=JSON.stringify(S);
+/* 처음에는 저장하지 않는다 — 저장된 자료를 덮어쓰지 않기 위해서.
+   저장소가 늦게 붙는 곳(미니앱)에서는 비어 있을 때 몇 번 더 읽어 보고, 읽히면 그 값으로 바꾼다. */
+if(!loadedOk){
+  var retryMs=[200,500,1000,2000,3500], ri=0;
+  var retryLoad=function(){
+    if(loadedOk)return;
+    if(JSON.stringify(S)!==bootSnap)return;   /* 이미 입력한 게 있으면 그대로 둔다 */
+    if(load()){
+      loadedOk=true; dayOf(viewDate); render(); paintSaveTag();
+      toast('저장된 자료를 불러왔습니다');
+      return;
+    }
+    if(++ri<retryMs.length) setTimeout(retryLoad,retryMs[ri]);
+  };
+  setTimeout(retryLoad,retryMs[0]);
+}
+window.addEventListener('pagehide',function(){try{if(JSON.stringify(S)!==bootSnap)save()}catch(e){}});
+document.addEventListener('visibilitychange',function(){try{if(document.visibilityState==='hidden'&&JSON.stringify(S)!==bootSnap)save()}catch(e){}});
 
 window.__dm={state:function(){return S},save:save,render:render,overview:overview,routeCalc:routeCalc,custTotals:custTotals,paint:function(){paint()},
   date:function(d){viewDate=d||todayStr();render()},setState:function(o){S=o;save();render()}};
