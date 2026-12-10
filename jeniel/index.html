@@ -1100,10 +1100,9 @@ function renderSum(o){
    +'<div class="msg" id="vRemMsg"'+(rem<0?'':' hidden')+'>'+ineffMsg(o)+'</div></div>';
   h+='<div style="border-top:1px solid #dbe1e9;padding:6px 9px;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px">'
    +'<span style="font-size:12px;font-weight:900;color:#334155;white-space:nowrap">관리자 조정</span>'
-   +'<div style="display:flex;align-items:center;gap:5px;margin-left:auto">'
-   +'<input type="text" inputmode="text" data-adminadj="1" value="'+esc(adjStr)+'" placeholder="±plt (예: -16)" style="width:110px;height:28px;border:1.5px solid #cbd5e1;border-radius:6px;padding:0 8px;text-align:right;font-size:13px;font-weight:800;color:#111">'
-   +'<span style="font-size:11.5px;font-weight:800;color:#64748b">plt</span>'
-   +'<span id="vAdjAfter" style="font-size:11.5px;font-weight:900;color:#1b4d89">'+(o.adminAdj!==0?'→ '+(o.remainAdj>0?'+':'')+comma(o.remainAdj)+'p':'')+'</span>'
+   +'<div style="display:flex;align-items:center;gap:4px;margin-left:auto">'
+   +'<input type="text" inputmode="text" data-adminadj="1" value="'+esc(adjStr)+'" placeholder="±0" style="width:88px;height:28px;border:1.5px solid #cbd5e1;border-radius:6px;padding:0 8px;text-align:right;font-size:14px;font-weight:900;color:#111">'
+   +'<span style="font-size:12px;font-weight:800;color:#64748b">plt</span>'
    +'</div></div>';
   h+='<div class="r4'+(o.remainAdj>0?'':' none')+'" id="extraBox">'
    +'<span class="t4">추가배차 필요</span>'
@@ -2599,7 +2598,6 @@ function paint(o,skip){
   var eq=document.getElementById('vRemEq'); if(eq)eq.textContent=remEq(o);
   var mg=document.getElementById('vRemMsg');
   if(mg){mg.textContent=ineffMsg(o);if(o.remain<0)mg.removeAttribute('hidden');else mg.setAttribute('hidden','')}
-  var adjEl=document.getElementById('vAdjAfter'); if(adjEl)adjEl.textContent=(o.adminAdj!==0?'→ '+(o.remainAdj>0?'+':'')+comma(o.remainAdj)+'p':'');
   var eb=document.getElementById('extraBox'); if(eb)eb.className='r4'+(o.remainAdj>0?'':' none');
   var ex=document.getElementById('vExtra'); if(ex)ex.innerHTML=extraCarsHTML(o);
   setN('b1',comma(o.curQ)); setN('b2',comma(o.expQ)); setN('b3',comma(o.pallet));
