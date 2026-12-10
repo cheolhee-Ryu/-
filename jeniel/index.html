@@ -1407,91 +1407,173 @@ function triggerDownload(href, filename){
   setTimeout(function(){if(a.parentNode)a.parentNode.removeChild(a)},1000);
 }
 function buildReportCanvas(){
-  var o=overview(), rc=routeCalc(), d=dayOf(viewDate);
-  var W=1240,padX=44,rowH=56;
-  var blocks=[];
-  blocks.push({title:'요약',head:['항목','값'],align:['l','r'],rows:[
-    ['터미널 잔류 수량',comma(o.curQ)],['입고예정 수량',comma(o.expQ)],['합계',comma(o.pallet)],
-    ['상차가능 수량 ('+o.poolN+'대)',comma(o.carCap)]],
-    foot:['잔류 예상',(o.remain>0?'+':'')+comma(o.remain)+(o.remain<0?' (비효율 '+comma(-o.remain)+' 예상)':'')],
-    footBg:'#ffe033',footBig:true});
-  var z=d.curZones||{}, zRows=[];
-  for(var zi=1;zi<=9;zi+=3){
-    zRows.push([
-      '잔류 '+zi+'존: '+comma(num(z[zi]))+' plt',
-      '잔류 '+(zi+1)+'존: '+comma(num(z[zi+1]))+' plt',
-      '잔류 '+(zi+2)+'존: '+comma(num(z[zi+2]))+' plt'
-    ]);
-  }
-  blocks.push({title:'터미널 잔류수량 (총 '+comma(o.curQ)+' plt)',head:['1·4·7존','2·5·8존','3·6·9존'],align:['l','l','l'],
-    rows:zRows,foot:null,w:[1,1,1]});
-  var dk=[];
-  for(var i=1;i<=S.settings.docks;i++)for(var k=0;k<S.settings.slots;k++){
-    var s=d.slots[i][k]; if(!s.routeId)continue;
-    dk.push([i+'-'+(k+1),routeName(s.routeId),vehName(s.vehId),String(vehPlt(s.vehId)),s.driver,telFmt(s.tel),slotLabel(s)]);
-  }
-  if(dk.length){
-    blocks.push({title:'도크 운영 ('+o.used+'/'+o.totalSlots+'칸 · 수용 '+comma(o.capAll)+')',head:['도크','노선','차량','팔레트','기사','연락처','진행'],align:['c','l','l','r','l','l','r'],rows:dk,foot:null,
-      w:[0.5,0.9,0.85,0.7,0.9,1.45,0.6]});
-  }
-  blocks.push({title:'당일 입고 관리 현황 표',head:['입고예정','PLT 수','비고'],align:['l','r','l'],
-    rows:(d.rows||[]).map(function(r){return [r.name,comma(r.expected),r.note||'']}),
-    foot:['합계',comma(o.expAuto),''],w:[1.8,0.65,1.65]});
-  if(o.used){
-    blocks.push({title:'남은 차량 · 잔여 공간',head:['노선','남은 수용','잔여 공간','남은 물량','남는 칸'],align:['l','r','r','r','r'],
-      rows:rc.map(function(m){return [routeName(m.rid)||'미지정',comma(m.cap),comma(m.space),comma(m.need),(m.left>0?'+':'')+comma(m.left)]}),foot:null,w:[1.4,1,1,1,1]});
-  }
-
-  var H=190; blocks.forEach(function(b){H+=34+44+rowH*b.rows.length+(b.foot?(b.footBig?rowH+18:rowH):0)+26});
-  H+=70;
-  var cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  var o=overview(), d=dayOf(viewDate), z=d.curZones||{}, rows=d.rows||[];
+  var vs=vehs(), cnt=poolCounts(), W=1080, pad=28, inner=W-pad*2, rowH=44;
+  var headH=118, sumH=336, zH=428, ctH=46+44+Math.max(1,rows.length)*rowH+46+26, footH=46;
+  var H=headH+20+sumH+24+zH+24+ctH+footH;
+  var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
   var x=cv.getContext('2d');
-  x.fillStyle='#fff';x.fillRect(0,0,W,H);
-  x.fillStyle='#1f3550';x.fillRect(0,0,W,9);
-  x.fillStyle='#16202e';x.font='900 42px "Noto Sans KR","Malgun Gothic",sans-serif';
-  x.fillText('제니엘 시스템 상차 관리',padX,86);
-  x.fillStyle='#6b7785';x.font='800 24px "Noto Sans KR","Malgun Gothic",sans-serif';
-  x.fillText(dayLabel(viewDate)+' · 관리자용 · '+nowHM(),padX,126);
-  var y=190;
-  blocks.forEach(function(b){
-    x.fillStyle='#1f3550';x.font='900 28px "Noto Sans KR","Malgun Gothic",sans-serif';
-    x.textAlign='left';x.fillText(b.title,padX,y+22);
-    y+=34;
-    var cols=b.head.length, weights=b.w||b.head.map(function(hh,i){return (i===0?1.9:1)});
-    var tot=weights.reduce(function(a2,b2){return a2+b2},0), inner=W-padX*2, acc=padX, xs=[];
-    weights.forEach(function(w){xs.push(acc);acc+=inner*w/tot});
-    var rightX=function(i){return (i===cols-1)?W-padX:(xs[i+1]-18)};
-    var leftX=function(i){return i===0?xs[i]+4:xs[i]+12};
-    x.fillStyle='#eef2f7';x.fillRect(0,y,W,44);
-    x.fillStyle='#3d4a58';x.font='900 22px "Noto Sans KR","Malgun Gothic",sans-serif';
-    b.head.forEach(function(hh,i){
-      x.textAlign=b.align[i]==='r'?'right':(b.align[i]==='c'?'center':'left');
-      var px=b.align[i]==='r'?rightX(i):(b.align[i]==='c'?xs[i]+(rightX(i)-xs[i])/2:leftX(i));
-      x.fillText(hh,px,y+30);
-    });
-    y+=44;
-    var draw=function(cells,bold,shade,big){
-      var rh=big?rowH+18:rowH;
-      if(shade){x.fillStyle=shade;x.fillRect(0,y,W,rh)}
-      x.strokeStyle=big?'#d4a900':'#e6ebf1';x.beginPath();x.moveTo(padX,y+rh);x.lineTo(W-padX,y+rh);x.stroke();
-      cells.forEach(function(cc,i){
-        x.textAlign=b.align[i]==='r'?'right':(b.align[i]==='c'?'center':'left');
-        var px=b.align[i]==='r'?rightX(i):(b.align[i]==='c'?xs[i]+(rightX(i)-xs[i])/2:leftX(i));
-        x.fillStyle=big?'#111111':(bold?'#16202e':'#243140');
-        var fs=big?36:(bold?'900 ':'700 ');
-        x.font=big?('900 36px "Noto Sans KR","Malgun Gothic",sans-serif'):((bold?'900 ':'700 ')+((b.align[i]==='r'||i===0)?27:24)+'px "Noto Sans KR","Malgun Gothic",sans-serif');
-        var s2=String(cc), maxW=rightX(i)-leftX(i)-4;
-        while(x.measureText(s2).width>maxW&&s2.length>3){s2=s2.slice(0,-2)}
-        x.fillText(s2,px,y+rh-(big?22:20));
-      });
-      y+=rh;
-    };
-    b.rows.forEach(function(r,i){draw(r,false,(i%2)?'#fafbfd':null,false)});
-    if(b.foot) draw(b.foot,true,b.footBg||'#eef2f7',!!b.footBig);
-    y+=26;
+  var F='"Noto Sans KR","Malgun Gothic",sans-serif';
+  var rr=function(rx,ry,rw,rh,r,fill,stroke,lw){
+    x.beginPath();
+    x.moveTo(rx+r,ry); x.arcTo(rx+rw,ry,rx+rw,ry+rh,r); x.arcTo(rx+rw,ry+rh,rx,ry+rh,r);
+    x.arcTo(rx,ry+rh,rx,ry,r); x.arcTo(rx,ry,rx+rw,ry,r); x.closePath();
+    if(fill){x.fillStyle=fill;x.fill()}
+    if(stroke){x.strokeStyle=stroke;x.lineWidth=lw||2;x.stroke()}
+  };
+  x.fillStyle='#f1f4f8'; x.fillRect(0,0,W,H);
+
+  /* 1. 네이비 헤더 */
+  x.fillStyle='#1f3550'; x.fillRect(0,0,W,headH);
+  x.fillStyle='#ffffff'; x.font='900 34px '+F; x.textAlign='left';
+  x.fillText('제니엘 시스템 상차 관리',pad,50);
+  rr(pad+374,22,88,32,6,null,'rgba(255,255,255,0.45)',1.5);
+  x.fillStyle='#cfe0f2'; x.font='800 18px '+F; x.textAlign='center';
+  x.fillText('관리자용',pad+418,44);
+  x.fillStyle='#e6eff9'; x.font='800 20px '+F; x.textAlign='right';
+  x.fillText('개발자 류철희',W-pad,48);
+  x.fillStyle='#c2d0e0'; x.font='800 22px '+F; x.textAlign='left';
+  x.fillText(dayLabel(viewDate)+' · '+nowHM()+' 출력',pad,94);
+
+  /* 2. 상단 3단 계산 보드 */
+  var y=headH+20;
+  rr(pad,y,inner,sumH,10,'#ffffff','#1f3550',3);
+  var cw=inner/3;
+  var c1=[
+    {lb:'터미널 잔류 수량',v:comma(o.curQ),sb:'잔류존 1~9존 합계',tot:false},
+    {lb:'입고예정 수량',v:comma(o.expQ),sb:'당일 입고 표 PLT 합계',tot:false},
+    {lb:'합계',v:comma(o.pallet),sb:'터미널 잔류 + 입고예정',tot:true}
+  ];
+  c1.forEach(function(it,i){
+    var cx=pad+cw*i;
+    if(it.tot){x.fillStyle='#f4f7fb';x.fillRect(cx+2,y+2,cw-4,128)}
+    if(i>0){x.strokeStyle='#dbe1e9';x.lineWidth=1.5;x.beginPath();x.moveTo(cx,y);x.lineTo(cx,y+130);x.stroke()}
+    x.fillStyle='#3d4a58'; x.font='900 20px '+F; x.textAlign='left';
+    x.fillText(it.lb,cx+16,y+30);
+    rr(cx+14,y+40,cw-28,60,6,it.tot?'#eaf1fa':'#fbfcfe',it.tot?'#a8bdd6':'#c9d3de',1.5);
+    x.fillStyle='#1f3550'; x.font='900 40px '+F; x.textAlign='left';
+    x.fillText(it.v,cx+26,y+83);
+    var nw=x.measureText(it.v).width;
+    x.fillStyle='#6b7785'; x.font='800 18px '+F;
+    x.fillText('plt',cx+32+nw,y+83);
+    x.fillStyle='#83909e'; x.font='700 15px '+F;
+    x.fillText(it.sb,cx+16,y+120);
   });
-  x.textAlign='left';x.fillStyle='#6b7785';x.font='700 20px "Noto Sans KR","Malgun Gothic",sans-serif';
-  x.fillText('제니엘 시스템 상차 관리 · 개발: 류철희 · 출력 '+ymd(new Date())+' '+nowHM()+' · 자료는 이 기기에만 저장',padX,H-28);
+  x.strokeStyle='#dbe1e9'; x.lineWidth=1.5; x.beginPath(); x.moveTo(pad,y+130); x.lineTo(pad+inner,y+130); x.stroke();
+  x.fillStyle='#fafcfe'; x.fillRect(pad+2,y+131,inner-4,104);
+  x.fillStyle='#31465c'; x.font='900 20px '+F; x.textAlign='left';
+  x.fillText('잔여 차량 대수',pad+18,y+158);
+  x.textAlign='right'; x.fillStyle='#4f5b69'; x.font='800 20px '+F;
+  x.fillText('상차가능 수량 '+comma(o.carCap)+' plt',pad+inner-18,y+158);
+  vs.slice(0,2).forEach(function(v,idx){
+    var ry=y+188+idx*34, cval=cnt[v.id]||0;
+    x.fillStyle='#1e2936'; x.font='900 22px '+F; x.textAlign='left';
+    x.fillText(v.name,pad+18,ry);
+    rr(pad+140,ry-22,74,28,5,'#ffffff','#c9d3de',1.5);
+    x.fillStyle='#1f3550'; x.font='900 22px '+F; x.textAlign='right';
+    x.fillText(String(cval),pad+204,ry);
+    x.fillStyle='#4f5b69'; x.font='800 18px '+F; x.textAlign='left';
+    x.fillText('대',pad+222,ry);
+    x.fillStyle='#5b6674'; x.font='800 18px '+F; x.textAlign='right';
+    x.fillText('1대당  '+v.plt+' plt',pad+inner-18,ry);
+  });
+  /* 3단: 잔류예상수량 (노란 바탕 + 검은 글씨!) */
+  x.fillStyle='#ffe033'; x.fillRect(pad+2,y+236,inner-4,sumH-238);
+  x.strokeStyle='#1f3550'; x.lineWidth=2.5; x.beginPath(); x.moveTo(pad,y+236); x.lineTo(pad+inner,y+236); x.stroke();
+  x.fillStyle='#111111'; x.font='900 28px '+F; x.textAlign='left';
+  x.fillText('잔류예상수량',pad+20,y+276);
+  x.font='900 48px '+F; x.textAlign='right';
+  var rtxt=(o.remain>0?'+':'')+comma(o.remain)+' plt';
+  x.fillText(rtxt,pad+inner-20,y+284);
+  x.fillStyle='#222222'; x.font='800 20px '+F; x.textAlign='left';
+  var msg=o.remain<0?(' · '+comma(-o.remain)+' 파렛트 비효율이 예상 됩니다.'):(o.remain>0?' · 잔류 예상':' · 딱 맞음');
+  x.fillText(comma(o.pallet)+' − '+comma(o.carCap)+' = '+(o.remain>0?'+':'')+comma(o.remain)+' plt'+msg,pad+20,y+318);
+
+  /* 3. 잔류수량 확인 (1~9존 배치도 그대로) */
+  y+=sumH+24;
+  x.fillStyle='#16202e'; x.font='900 24px '+F; x.textAlign='left';
+  x.fillText('잔류수량 확인',pad,y+24);
+  x.fillStyle='#6b7785'; x.font='800 19px '+F; x.textAlign='right';
+  x.fillText('터미널 잔류존 1~9',pad+inner,y+24);
+  var zy=y+36;
+  var drawZone=function(zx,zy0,zw,zh,label,val,horiz){
+    rr(zx,zy0,zw,zh,8,'#ffffff','#1f3550',2.2);
+    x.fillStyle='#1f3550'; x.font='900 '+(horiz?24:19)+'px '+F; x.textAlign='left';
+    if(horiz){
+      x.fillText(label,zx+16,zy0+zh/2+8);
+      rr(zx+zw-196,zy0+9,144,zh-18,6,'#fbfcfe','#c9d3de',1.5);
+      x.fillStyle='#1f3550'; x.font='900 26px '+F; x.textAlign='right';
+      x.fillText(comma(num(val)),zx+zw-64,zy0+zh/2+9);
+      x.fillStyle='#6b7785'; x.font='800 18px '+F; x.textAlign='left';
+      x.fillText('plt',zx+zw-44,zy0+zh/2+8);
+    }else{
+      x.fillText(label,zx+12,zy0+26);
+      rr(zx+10,zy0+zh-46,zw-48,36,5,'#fbfcfe','#c9d3de',1.5);
+      x.fillStyle='#1f3550'; x.font='900 22px '+F; x.textAlign='right';
+      x.fillText(comma(num(val)),zx+zw-46,zy0+zh-20);
+      x.fillStyle='#6b7785'; x.font='800 16px '+F; x.textAlign='left';
+      x.fillText('plt',zx+zw-34,zy0+zh-20);
+    }
+  };
+  drawZone(pad,zy,inner,56,'잔류 1존',z[1],true);
+  var g=8, colW=(inner-g*2)/3, gridY=zy+64, gridH=272;
+  drawZone(pad,gridY,colW,gridH,'잔류 3존',z[3],false);
+  var mx=pad+colW+g, h2=92, hs=(gridH-h2-g*3)/3;
+  drawZone(mx,gridY,colW,h2,'잔류 2존',z[2],false);
+  drawZone(mx,gridY+h2+g,colW,hs,'④ 잔류 4존',z[4],false);
+  drawZone(mx,gridY+h2+g*2+hs,colW,hs,'⑤ 잔류 5존',z[5],false);
+  drawZone(mx,gridY+h2+g*3+hs*2,colW,hs,'⑥ 잔류 6존',z[6],false);
+  var rx=pad+(colW+g)*2, rs=(gridH-g*2)/3;
+  drawZone(rx,gridY,colW,rs,'⑦ 잔류 7존',z[7],false);
+  drawZone(rx,gridY+rs+g,colW,rs,'⑧ 잔류 8존',z[8],false);
+  drawZone(rx,gridY+rs*2+g*2,colW,rs,'⑨ 잔류 9존',z[9],false);
+  var zty=gridY+gridH+10;
+  rr(pad,zty,inner,46,8,'#ffffff','#1f3550',2.2);
+  x.fillStyle='#31465c'; x.font='900 21px '+F; x.textAlign='left';
+  x.fillText('총 잔류 합계  '+comma(o.curQ)+' plt',pad+16,zty+30);
+  x.fillStyle='#8a97a6'; x.font='800 18px '+F; x.textAlign='right';
+  x.fillText('9개 존',pad+inner-16,zty+30);
+
+  /* 4. 당일 입고 관리 현황 표 (색상 그대로) */
+  y+=zH+24;
+  x.fillStyle='#16202e'; x.font='900 24px '+F; x.textAlign='left';
+  x.fillText('당일 입고 관리 현황 표',pad,y+24);
+  x.fillStyle='#6b7785'; x.font='800 19px '+F; x.textAlign='right';
+  x.fillText(rows.length+'곳 · 총 '+comma(o.expQ)+' plt',pad+inner,y+24);
+  var ty=y+36, c1w=inner*0.44, c2w=inner*0.18, c3w=inner-c1w-c2w;
+  x.fillStyle='#8e9c90'; x.fillRect(pad,ty,inner,44);
+  x.fillStyle='#16241a'; x.font='900 20px '+F; x.textAlign='center';
+  x.fillText('입고예정',pad+c1w/2,ty+29);
+  x.fillText('PLT 수',pad+c1w+c2w/2,ty+29);
+  x.fillText('비고',pad+c1w+c2w+c3w/2,ty+29);
+  ty+=44;
+  rows.forEach(function(r){
+    var k=custKind(r.name), bg=k==='k1'?'#f7d9b4':(k==='k2'?'#aed3e8':'#ffffff');
+    var tc=k==='k1'?'#a02718':(k==='k2'?'#0f3b54':'#16202e');
+    x.fillStyle=bg; x.fillRect(pad,ty,inner,rowH);
+    x.strokeStyle='#b9c4bb'; x.lineWidth=1;
+    x.strokeRect(pad,ty,inner,rowH);
+    x.beginPath(); x.moveTo(pad+c1w,ty); x.lineTo(pad+c1w,ty+rowH);
+    x.moveTo(pad+c1w+c2w,ty); x.lineTo(pad+c1w+c2w,ty+rowH); x.stroke();
+    x.fillStyle=tc; x.font='900 21px '+F; x.textAlign='left';
+    x.fillText(String(r.name||''),pad+14,ty+29);
+    x.fillStyle=tc; x.font='900 23px '+F; x.textAlign='right';
+    x.fillText(comma(num(r.expected)),pad+c1w+c2w-14,ty+30);
+    x.fillStyle='#46525f'; x.font='700 19px '+F; x.textAlign='left';
+    x.fillText(String(r.note||''),pad+c1w+c2w+14,ty+29);
+    ty+=rowH;
+  });
+  x.fillStyle='#eef2ea'; x.fillRect(pad,ty,inner,46);
+  x.strokeStyle='#6d7a70'; x.lineWidth=2; x.strokeRect(pad,ty,inner,46);
+  x.fillStyle='#16241a'; x.font='900 22px '+F; x.textAlign='center';
+  x.fillText('합계',pad+c1w/2,ty+30);
+  x.fillStyle='#1f3550'; x.font='900 24px '+F; x.textAlign='right';
+  x.fillText(comma(o.expAuto),pad+c1w+c2w-14,ty+31);
+  x.fillStyle='#31465c'; x.font='900 20px '+F; x.textAlign='left';
+  x.fillText('총 '+comma(o.expAuto)+' plt',pad+c1w+c2w+14,ty+30);
+
+  x.fillStyle='#6b7785'; x.font='700 17px '+F; x.textAlign='center';
+  x.fillText('제니엘 시스템 상차 관리 · 개발: 류철희 · '+ymd(new Date())+' '+nowHM(),W/2,H-18);
   return cv;
 }
 function canvasToPdfDataUrl(cv){
