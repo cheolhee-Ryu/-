@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>택배 현장 외국인 근로자 안전·노무 관리 가이드 — 관리자 교육·발표용</title>
+<style>
+/* ============ 기본 ============ */
+*{box-sizing:border-box}
+:root{
+  --navy:#0a1729; --navy2:#10243c; --navy3:#17314f;
+  --ink:#16232f; --gray:#5f7285; --line:#dee5ee; --paper:#f4f7fa;
+  --orange:#ff6b1a; --amber:#ffc32b; --blue:#2f7fd8; --green:#1f9d68; --red:#dd4b3e;
+  --white:#fff;
+}
+html,body{margin:0;padding:0;background:#08111d;color:var(--ink);
+  font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  -webkit-text-size-adjust:100%;word-break:keep-all;line-height:1.5}
+body{overflow:hidden}
+h1,h2,h3,p,ul,ol{margin:0}
+ul,ol{padding:0;list-style:none}
+b,strong{font-weight:700}
+table{border-collapse:collapse;width:100%}
+
+/* ============ 무대 ============ */
+#wrap{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden}
+#stage{width:1280px;height:720px;position:relative;transform-origin:center center;
+  box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.slide{position:absolute;inset:0;width:1280px;height:720px;background:var(--white);
+  display:none;flex-direction:column;overflow:hidden;font-size:20px;padding:34px 46px 20px}
+.slide.is-active{display:flex}
+
+/* ============ 공통 요소 ============ */
+.eyebrow{font-size:.68em;font-weight:700;letter-spacing:.16em;color:var(--orange);
+  text-transform:uppercase;display:flex;align-items:center;gap:.7em}
+.eyebrow::after{content:"";flex:1;height:1px;background:var(--line)}
+h2.title{font-size:1.5em;font-weight:700;line-height:1.3;letter-spacing:-.02em;margin:.32em 0 .1em;color:var(--navy)}
+h2.title em{font-style:normal;color:var(--orange)}
+.lead{font-size:.86em;color:var(--gray);margin-top:.25em}
+.body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:.7em;margin-top:.85em;min-height:0}
+.foot{display:flex;justify-content:space-between;align-items:flex-end;gap:1em;
+  font-size:.63em;color:#93a3b4;border-top:1px solid var(--line);padding-top:.5em;margin-top:.6em;line-height:1.4}
+.foot .src{max-width:82%}
+.foot .pg{font-weight:700;letter-spacing:.06em;color:#b0bdcb;white-space:nowrap}
+
+.card{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:.85em 1em}
+.card.dark{background:var(--navy2);border-color:#25405f;color:#eaf1f8}
+.card.accent{border-left:4px solid var(--orange)}
+.tag{display:inline-block;font-size:.66em;font-weight:700;padding:.18em .6em;border-radius:99px;
+  background:#fff2e8;color:#c04a06;border:1px solid #ffd7bf;letter-spacing:.02em;vertical-align:middle}
+.tag.b{background:#eaf3fd;color:#1c5fa8;border-color:#c6ddf7}
+.tag.g{background:#e8f6ef;color:#137a4f;border-color:#c2e8d6}
+.tag.r{background:#fdecea;color:#b3342a;border-color:#f8cdc8}
+.tag.k{background:#eef1f5;color:#3d4c5c;border-color:#dbe2ea}
+.num{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;
+  background:var(--orange);color:#fff;font-size:.72em;font-weight:700;flex:none}
+
+/* 표 */
+.tw{overflow-x:auto;flex:none}
+table.t{font-size:.76em;table-layout:fixed}
+table.t th{background:var(--navy2);color:#fff;font-weight:700;font-size:.94em;text-align:left;
+  padding:.62em .7em;border-right:1px solid #26405c;letter-spacing:.01em}
+table.t th:last-child{border-right:0}
+table.t td{padding:.5em .7em;border-bottom:1px solid var(--line);border-right:1px solid #eef2f7;vertical-align:top;line-height:1.45}
+table.t td:last-child{border-right:0}
+table.t tr:nth-child(even) td{background:#fafcfe}
+table.t td.k{font-weight:700;color:var(--navy);background:#f1f5f9!important}
+table.t .ok{color:#137a4f;font-weight:700}
+table.t .no{color:#b3342a;font-weight:700}
+table.t .part{color:#b06a00;font-weight:700}
+table.t small{font-size:.92em;color:var(--gray);font-weight:400}
+
+/* 경고/요약 박스 */
+.strip{background:linear-gradient(90deg,#0a1729,#17314f);color:#fff;border-radius:8px;
+  padding:.7em 1em;display:flex;align-items:center;gap:1em;font-size:.8em}
+.strip .k{font-weight:700;color:var(--amber);white-space:nowrap;letter-spacing:.04em;font-size:.92em}
+.warn{background:#fff8f4;border:1px solid #ffd3bb;border-left:4px solid var(--orange);border-radius:6px;padding:.7em .9em;font-size:.78em}
+.warn b{color:#c04a06}
+.quote{font-size:.74em;color:var(--gray);padding-left:.8em;border-left:2px solid var(--line)}
+
+/* ============ 표지 ============ */
+.cover{background:
+   radial-gradient(1200px 600px at 78% 8%,rgba(255,107,26,.20),transparent 62%),
+   radial-gradient(900px 500px at 12% 92%,rgba(47,127,216,.20),transparent 60%),
+   linear-gradient(160deg,#08111d 0%,#0d2137 55%,#122c47 100%);
+  color:#fff;padding:0}
+.cover .grid{position:absolute;inset:0;opacity:.16;
+  background-image:linear-gradient(#7fa7cd 1px,transparent 1px),linear-gradient(90deg,#7fa7cd 1px,transparent 1px);
+  background-size:56px 56px;mask-image:linear-gradient(180deg,#000,transparent 78%)}
+.cover .inner{position:relative;padding:56px 64px;display:flex;flex-direction:column;height:100%}
+.cover .brand{display:flex;align-items:center;gap:.8em;font-size:.76em;letter-spacing:.14em;color:#a8c0d8;font-weight:700}
+.cover .brand .dot{width:8px;height:8px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 5px rgba(255,107,26,.18)}
+.cover h1{font-size:2.25em;line-height:1.22;letter-spacing:-.03em;font-weight:700;margin-top:.9em}
+.cover .hero{margin:auto 0}
+.cover .hero::before{content:"";display:block;width:56px;height:4px;background:var(--orange);margin-bottom:1.1em;border-radius:2px}
+.cover h1 span{color:var(--amber)}
+.cover .sub{font-size:.95em;color:#b7cadd;margin-top:.9em;line-height:1.6;max-width:34em}
+.cover .chips{display:flex;gap:.5em;flex-wrap:wrap;margin-top:1.5em}
+.cover .chip{font-size:.72em;padding:.42em .9em;border-radius:99px;border:1px solid rgba(255,255,255,.24);
+  background:rgba(255,255,255,.06);color:#dce8f4;letter-spacing:.02em}
+.cover .chip.hot{border-color:rgba(255,107,26,.6);background:rgba(255,107,26,.16);color:#ffcaa8}
+.cover .bottom{display:flex;justify-content:space-between;align-items:flex-end;
+  border-top:1px solid rgba(255,255,255,.16);padding-top:1em;font-size:.72em;color:#9fb6cc;line-height:1.6}
+.cover .bottom b{color:#e8f0f8;font-weight:700}
+
+/* ============ 목록/카드 묶음 ============ */
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:.7em}
+.cards2{display:grid;grid-template-columns:1fr 1fr;gap:.8em}
+.cards4{display:grid;grid-template-columns:repeat(4,1fr);gap:.6em}
+.cols{display:grid;grid-template-columns:1.15fr .85fr;gap:.9em}
+.box-h{display:flex;align-items:center;gap:.5em;font-size:.9em;font-weight:700;color:var(--navy);margin-bottom:.5em}
+.box-h .n{display:inline-grid;place-items:center;min-width:1.6em;height:1.6em;border-radius:5px;background:var(--navy2);color:#fff;font-size:.8em}
+
+.list{display:flex;flex-direction:column;gap:.42em;font-size:.79em;line-height:1.5}
+.list li{display:flex;gap:.55em;align-items:flex-start}
+.list li .b{color:var(--orange);font-weight:700;flex:none;min-width:1.05em}
+.list.tight{font-size:.75em;gap:.34em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:.34em .8em;font-size:.79em;line-height:1.5}
+.kv dt{color:#7d8fa2;font-weight:700;white-space:nowrap}
+.kv dd{margin:0}
+
+.big-num{font-size:1.7em;font-weight:700;color:var(--orange);line-height:1.1;letter-spacing:-.02em}
+.unit{font-size:.62em;color:var(--gray);font-weight:700;margin-left:.2em}
+
+.stepbox{position:relative;padding-left:1.6em}
+.stepbox::before{content:"";position:absolute;left:.52em;top:1.5em;bottom:.4em;width:2px;background:var(--line)}
+.stepbox .st{position:relative;margin-bottom:.55em}
+.stepbox .st .num{position:absolute;left:-1.6em;top:.1em}
+
+.chk{display:flex;gap:.45em;align-items:flex-start;font-size:.86em;line-height:1.45;margin-bottom:.42em}
+
+/* 타임라인 */
+.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:.7em}
+.tl-i{border-top:3px solid #e3eaf2;padding-top:.55em;position:relative}
+.tl-i::before{content:"";position:absolute;top:-7px;left:0;width:11px;height:11px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 3px #fff}
+.tl-i:last-child::before{background:var(--navy2)}
+.tl-d{font-size:.86em;font-weight:700;color:var(--navy);letter-spacing:-.01em}
+.tl-d span{font-size:.8em;color:var(--orange);margin-left:.3em}
+.tl-t{font-size:.72em;color:#5f7285;line-height:1.45;margin-top:.2em}
+.chk i{flex:none;width:.95em;height:.95em;border:1.6px solid #9fb0c2;border-radius:2px;margin-top:.22em;background:#fff}
+
+/* ============ 화면 UI ============ */
+#bar{position:fixed;left:0;top:0;height:3px;background:linear-gradient(90deg,var(--orange),var(--amber));width:0;z-index:60;transition:width .25s}
+#ui{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;
+  padding:12px 16px;z-index:55;pointer-events:none}
+#ui .side{display:flex;gap:8px;pointer-events:auto}
+.btn{appearance:none;border:1px solid rgba(255,255,255,.22);background:rgba(16,36,60,.86);color:#dbe7f3;
+  font-size:13px;font-weight:700;padding:9px 14px;border-radius:9px;cursor:pointer;font-family:inherit;
+  backdrop-filter:blur(6px);letter-spacing:.02em}
+.btn:hover{background:#1b3a5c;color:#fff}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.pri{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.pri:hover{background:#e85d10}
+#count{font-size:12px;color:#9fb3c7;letter-spacing:.1em;font-weight:700;
+  background:rgba(8,17,29,.7);padding:7px 12px;border-radius:9px;pointer-events:auto}
+
+#toc{position:fixed;inset:0;background:rgba(5,10,18,.955);z-index:70;display:none;padding:5vh 6vw;overflow:auto;backdrop-filter:blur(8px)}
+#toc.on{display:block}
+#toc h3{color:#fff;font-size:15px;letter-spacing:.18em;margin-bottom:16px;font-weight:700}
+#toc ol{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-width:900px}
+#toc li button{width:100%;text-align:left;display:flex;gap:12px;align-items:baseline;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#cfe0ef;
+  padding:12px 14px;border-radius:9px;cursor:pointer;font-family:inherit;font-size:13.5px;line-height:1.4}
+#toc li button:hover{background:rgba(255,107,26,.18);border-color:rgba(255,107,26,.5);color:#fff}
+#toc li button b{color:var(--amber);font-size:12px;flex:none;letter-spacing:.06em}
+#toc .hint{margin-top:18px;color:#8098ae;font-size:12px}
+
+/* ============ 모바일 ============ */
+@media (max-width:880px){
+  body{overflow-y:auto;overflow-x:hidden;background:#eef2f6}
+  #wrap{position:static;display:block;overflow:visible;min-height:100svh;padding:0}
+  #stage{width:100%;height:auto;transform:none!important;box-shadow:none;position:relative}
+  .slide{position:static;width:100%;height:auto;min-height:calc(100svh - 58px);
+    font-size:clamp(13.5px,3.45vw,17px);padding:18px 15px 96px;display:none}
+  .slide.is-active{display:flex}
+  h2.title{font-size:1.34em}
+  .cover .inner{padding:30px 22px;min-height:calc(100svh - 58px)}
+  .cover h1{font-size:1.75em;margin-top:.6em}
+  .cover .hero{margin:1.6em 0 auto}
+  .tl{grid-template-columns:1fr 1fr}
+  .cover .sub{font-size:.85em}
+  .cols,.cards2,.cards3,.cards4{grid-template-columns:1fr}
+  .cards4{gap:.45em}
+  table.t{font-size:.72em;min-width:0}
+  table.t th,table.t td{padding:.42em .5em}
+  .body{gap:.6em}
+  .foot{font-size:.62em;flex-direction:column;gap:.3em}
+  .foot .pg{align-self:flex-end}
+  .strip{flex-direction:column;align-items:flex-start;gap:.3em}
+  #ui{bottom:0;background:linear-gradient(0deg,rgba(8,17,29,.96),rgba(8,17,29,.72) 70%,transparent);padding:10px 12px}
+  .btn{padding:9px 12px;font-size:12.5px}
+  #toc{padding:4vh 4vw}
+  #toc ol{grid-template-columns:1fr}
+}
+
+/* ============ 인쇄 / PDF ============ */
+@page{size:1280px 720px;margin:0}
+@media print{
+  html,body{background:#fff;overflow:visible}
+  #bar,#ui,#toc{display:none!important}
+  #wrap{position:static;display:block;overflow:visible}
+  #stage{width:1280px;height:720px;transform:none!important;box-shadow:none}
+  .slide{position:relative;display:flex!important;width:1280px;height:720px;
+    page-break-after:always;break-after:page;font-size:16px;padding:34px 46px 20px}
+  .slide:last-child{page-break-after:auto;break-after:auto}
+  .cover{padding:0}
+  .cover .inner{height:720px}
+  table.t tr,.card,.strip{break-inside:avoid}
+}
+.file-btn{display:inline-flex;align-items:center;gap:4px;margin-top:3px;margin-right:4px;padding:3px 8px;border-radius:7px;
+  background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font-size:.78em;font-weight:700;
+  text-decoration:none;cursor:pointer;line-height:1.3}
+.file-btn:hover,.file-btn:active{background:#dbeafe;border-color:#93c5fd}
+.file-btn.pri{background:#fff7ed;border-color:#fdba74;color:#c2410c}
+.file-btn.pri:hover,.file-btn.pri:active{background:#ffedd5;border-color:#fb923c}
+.ext-link{color:var(--amber);text-decoration:underline;text-underline-offset:3px;font-weight:700}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="wrap"><div id="stage">
+
+<!-- ─────────── 01 표지 ─────────── -->
+<section class="slide cover is-active">
+  <div class="grid"></div>
+  <div class="inner">
+    <div class="brand"><span class="dot"></span>㈜제니엘시스템 본부 · 관리자 교육 / 발표용</div>
+    <div class="hero">
+      <h1>택배 현장 외국인 근로자<br><span>안전·노무 관리</span> 가이드</h1>
+      <p class="sub">비자 확인 → 기초안전보건교육 → 일반·특별교육 → 보호구까지.<br>
+         현장 관리감독자가 투입 전에 확인하고, 교육 때 그대로 쓸 수 있게 정리했습니다.</p>
+      <div class="chips">
+        <span class="chip hot">2027. 1. 8. 기초안전보건교육 의무화</span>
+        <span class="chip hot">2027. 1. 28. 신고 포상금 시행</span>
+        <span class="chip">2026. 12. 11. 법령 확인 기준</span>
+        <span class="chip">11장 · 15~20분</span>
+      </div>
+    </div>
+    <div class="bottom">
+      <div>대상 &nbsp;<b>현장 관리감독자 · 지점 관리자 · 협력사 담당자</b></div>
+      <div style="text-align:right">근거 &nbsp;<b>산업안전보건법 · 출입국관리법 · 외국인고용법 · 건설기계관리법</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────── 02 왜 지금 ─────────── -->
+<section class="slide">
+  <div class="eyebrow">02 · 왜 지금 챙겨야 하나</div>
+  <h2 class="title">2027년 1월, <em>세 가지가 한꺼번에</em> 바뀝니다</h2>
+  <p class="lead">교육 의무·신고 포상금·비자 단속이 같은 시기에 겹칩니다. 지금 정리하지 않으면 1월 첫 주에 현장이 멈춥니다.</p>
+
+  <div class="body">
+    <div class="cards3">
+      <div class="card accent">
+        <div class="tag">2027. 1. 8.</div>
+        <div class="box-h" style="margin:.55em 0 .3em">외국인 기초안전보건교육<br>의무화</div>
+        <div style="font-size:.78em;line-height:1.55">신규 채용 외국인은 <b>3시간 교육 이수 후</b> 투입. 미이수 시 <b>1명당 10만 → 20만 → 50만 원</b> 과태료.<br><span style="color:#7d8fa2">산안법 §31의2 신설</span></div>
+      </div>
+      <div class="card accent">
+        <div class="tag">2027. 1. 28.</div>
+        <div class="box-h" style="margin:.55em 0 .3em">안전한 일터<br>신고 포상금</div>
+        <div style="font-size:.78em;line-height:1.55">국민 누구나 신고, <b>최대 500만 원</b>. <b>보호구 미착용</b>만 봐도 5만 원. 횟수 제한 없음.<br><span style="color:#7d8fa2">산안법 §158조의2 신설</span></div>
+      </div>
+      <div class="card accent">
+        <div class="tag">상시</div>
+        <div class="box-h" style="margin:.55em 0 .3em">비자·직무 단속</div>
+        <div style="font-size:.78em;line-height:1.55">무자격 취업 알선·고용은 <b>3년 이하 징역 또는 3천만 원 이하 벌금</b>. 배달·택배 무자격 적발 사례가 계속 늘고 있습니다.<br><span style="color:#7d8fa2">출입국관리법 §18·§94</span></div>
+      </div>
+    </div>
+
+    <div class="strip" style="margin-top:.2em">
+      <span class="k">관리자는 이 셋만</span>
+      <span><b style="color:#fff">① 채용 전 비자·직무 확인</b> &nbsp;·&nbsp; <b style="color:#fff">② 기초교육 수료증 확보</b> &nbsp;·&nbsp; <b style="color:#fff">③ 보호구 지급·착용·서명</b> &nbsp;— 나머지는 이 셋의 증빙입니다.</span>
+    </div>
+
+    <div class="tl">
+      <div class="tl-i"><div class="tl-d">2026. 12. <span>지금</span></div><div class="tl-t">대상자 명부·기존 인력 선제 이수·보호구 서명부 정비</div></div>
+      <div class="tl-i"><div class="tl-d">2027. 1. 8.</div><div class="tl-t">신규 채용 전 기초안전보건교육 이수</div></div>
+      <div class="tl-i"><div class="tl-d">2027. 1. 28.</div><div class="tl-t">포상금 시행 — 현장 자체점검</div></div>
+      <div class="tl-i"><div class="tl-d">상시</div><div class="tl-t">체류자격·직무 점검, 교육일지·서명 보관</div></div>
+    </div>
+
+    <div class="warn">
+      <b>주의 —</b> “예전에도 이렇게 했으니 괜찮다”가 가장 위험합니다. 2026년 2월 동포 자격 통합(F-4), 2027년 1월 교육 의무화로 <b>작년 기준표가 이미 틀렸습니다.</b> 채용할 때마다 이 자료의 ‘확인일’을 보고, 애매하면 1345·고용센터에 물어 기록을 남기세요.
+    </div>
+  </div>
+
+  <div class="foot"><div class="src">근거: 산업안전보건법 §31의2·§158조의2(2027 시행), 출입국관리법 §18·§94 | 2026. 12. 11. 확인</div><div class="pg">02 / 11</div></div>
+</section>
+
+<!-- ─────────── 03 비자표 ─────────── -->
+<section class="slide">
+  <div class="eyebrow">03 · 핵심</div>
+  <h2 class="title">비자별로 <em>‘할 수 있는 일’</em>이 다릅니다</h2>
+  <p class="lead">판정 기준은 사람이 아니라 <b>직무</b>입니다. 같은 창고 안에서도 상하차는 되고 택배 배송은 안 됩니다.</p>
+
+  <div class="body">
+    <div class="tw">
+      <table class="t">
+        <colgroup><col style="width:17%"><col style="width:31%"><col style="width:20%"><col style="width:32%"></colgroup>
+        <thead>
+          <tr><th>체류자격</th><th>상하차 · 분류 · 포장</th><th>택배 배송 · 배달</th><th>4대보험 · 체크포인트</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="k">F-2 거주<br>F-5 영주 · F-6 결혼이민</td>
+            <td class="ok">가능</td>
+            <td class="ok">가능 <small>(등록증 코드 확인)</small></td>
+            <td>고용보험 <b>당연</b>(실업급여 포함) · 국민연금은 국적 상호주의</td>
+          </tr>
+          <tr>
+            <td class="k">F-4 재외동포</td>
+            <td class="ok">가능 <small>— 2026. 2. 12.부터 하역·적재·수동포장 허용</small></td>
+            <td class="no">불가 <small>— 택배원·배달원은 제한 직종</small></td>
+            <td>고용보험 <b>임의가입</b>(신청해야 실업급여) · 연금 상호주의</td>
+          </tr>
+          <tr>
+            <td class="k">E-9 비전문취업</td>
+            <td class="part">고용허가서의 사업장·직무만 <small>(택배업 49401 등 허용 업종의 하역·적재·화물분류)</small></td>
+            <td class="no">불가</td>
+            <td>고용보험 <b>임의가입</b> · 산재·건강보험 당연</td>
+          </tr>
+          <tr>
+            <td class="k">H-2 방문취업<br><small>(기존 체류자만)</small></td>
+            <td class="part">허용 업종만 <small>(택배업·물류터미널·내륙 냉장냉동창고 등) + 특례고용가능확인서</small></td>
+            <td class="no">불가</td>
+            <td>E-9과 같음 · <b>2026. 2. 12.부터 신규 발급 중단</b>(F-4로 통합)</td>
+          </tr>
+          <tr>
+            <td class="k">D-2 유학</td>
+            <td class="part">활동허가 시 제한적 <small>(직접고용 · 허가받은 업무만)</small></td>
+            <td class="no">불가 <small>(제한분야)</small></td>
+            <td>국민연금 <b>제외</b> · 산재는 실제 근로 시 적용 · 도급·파견 불가</td>
+          </tr>
+          <tr>
+            <td class="k">G-1 기타</td>
+            <td class="part">활동허가 시 제한적 <small>(직접고용만)</small></td>
+            <td class="no">불가</td>
+            <td>국민연금 제외 · 산재 적용 · 세부코드(G-1-5/6 등) 확인</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="warn" style="margin-top:.1em">
+      <b>F-4, 이제 상하차는 됩니다 — 단, 배송은 안 됩니다.</b> 2026. 2. 12. 시행 법무부고시 제2026-65호로 <b>하역·적재·수동포장·수동상표부착</b>이 제한 목록에서 빠졌습니다(39개 → 29개). 반면 <b>택배원(92220)·늘찬배달원·각종 배달원·이삿짐 운반원</b>은 그대로 남아 있습니다.
+      <span style="color:#7d8fa2">※ 고시는 국회 입법 없이 바뀝니다. 채용 시점의 고시 번호·시행일을 꼭 확인하세요.</span>
+    </div>
+  </div>
+
+  <div class="foot"><div class="src">근거: 출입국관리법 §18, 시행령 §23, 법무부고시 제2026-65호(2026. 2. 12. 시행), 외국인고용법 §12·시행령 §25, 국민연금법 §126 | 2026. 12. 11. 확인</div><div class="pg">03 / 11</div></div>
+</section>
+
+<!-- ─────────── 04 확인 절차 ─────────── -->
+<section class="slide">
+  <div class="eyebrow">04 · 입사 전</div>
+  <h2 class="title">투입 전 3단계 — <em>서류 → 직무 → 확인·기록</em></h2>
+  <p class="lead">이 3단계를 건너뛰고 생긴 문제는 나중에 어떤 교육으로도 메울 수 없습니다.</p>
+
+  <div class="body">
+    <div class="cols">
+      <div class="stepbox" style="font-size:.96em">
+        <div class="st">
+          <span class="num">1</span>
+          <div class="box-h" style="margin-bottom:.25em">서류 — 등록증 앞·뒷면을 다 봅니다</div>
+          <ul class="list">
+            <li><span class="b">앞면</span><span><b>체류자격</b>과 <b>체류기간</b>. 괄호 안 세부코드(F-2-7, G-1-6 등)까지 읽습니다.</span></li>
+            <li><span class="b">뒷면</span><span><b>근무처</b>와 <b>근무처 변경 허가</b> 이력. 다른 회사가 적혀 있으면 그대로 투입 금지.</span></li>
+            <li><span class="b">여권</span><span>영문 성명·여권번호 대조. 등록증 사진 촬영해 보관.</span></li>
+          </ul>
+        </div>
+        <div class="st">
+          <span class="num">2</span>
+          <div class="box-h" style="margin-bottom:.25em">직무 — 시킬 일이 제한 직종인지 대조</div>
+          <ul class="list">
+            <li><span class="b">구분</span><span><b>‘창고 상하차·분류·포장’</b>과 <b>‘택배 집화·배송’</b>은 완전히 다른 일입니다.</span></li>
+            <li><span class="b">확인</span><span>계약서에 업무·장소·시간을 구체적으로 적습니다. “잡무”·“현장 지원” 같은 표현은 나중에 다툼이 됩니다.</span></li>
+            <li><span class="b">구조</span><span>도급·파견·알선으로 사람을 받는 구조인지 확인. D-2·G-1은 이 구조 자체가 불가.</span></li>
+          </ul>
+        </div>
+        <div class="st" style="margin-bottom:0">
+          <span class="num">3</span>
+          <div class="box-h" style="margin-bottom:.25em">확인·기록 — 애매하면 본부로</div>
+          <ul class="list">
+            <li><span class="b">질의</span><span><b>1345</b>(외국인종합안내센터) 또는 관할 고용센터에 <b>자격코드 + 시킬 직무</b>를 그대로 말해 가부 확인.</span></li>
+            <li><span class="b">기록</span><span>확인 일시·담당자·답변을 채용 기록에 남기고 <b>본부 보고</b>. 구두 확인만으로는 증빙이 안 됩니다.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:.6em">
+        <div class="card" style="background:#fdf3f1;border-color:#f6cfc9">
+          <div class="box-h" style="color:#a93226">투입 보류 — 이럴 땐 먼저 멈춥니다</div>
+          <ul class="list tight">
+            <li><span class="b">✕</span><span>등록증 뒷면 근무처가 <b>다른 회사</b></span></li>
+            <li><span class="b">✕</span><span>체류기간이 <b>30일 안에 만료</b></span></li>
+            <li><span class="b">✕</span><span>“곧 F-4로 바뀐다”는 말만 있고 <b>허가서 없음</b></span></li>
+            <li><span class="b">✕</span><span>사업자등록 <b>업종과 실제 업무 불일치</b></span></li>
+            <li><span class="b">✕</span><span>원청이 <b>직접 지시·명령</b>하는 파견 형태</span></li>
+          </ul>
+        </div>
+        <div class="card dark" style="font-size:.78em;line-height:1.55">
+          <b style="color:var(--amber)">불법취업의 책임은 사업주에게도 옵니다</b><br>
+          취업 자격 없는 외국인을 고용하면 <b>3년 이하 징역 또는 3천만 원 이하 벌금</b>(출입국관리법 §94), 이후 <b>3년간 외국인 고용 제한</b>(외국인고용법 §20)까지 붙습니다. “본인이 괜찮다고 했다”는 이유가 되지 않습니다.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><div class="src">근거: 출입국관리법 §18·§20·§94, 외국인고용법 §20·시행령 §25 | 확인 창구: 1345(다국어) · 관할 고용센터</div><div class="pg">04 / 11</div></div>
+</section>
+
+<!-- ─────────── 05 기초안전보건교육 ─────────── -->
+<section class="slide">
+  <div class="eyebrow">05 · 교육 ①</div>
+  <h2 class="title">외국인 기초안전보건교육 — <em>2027. 1. 8.부터 신규 채용 전 필수</em></h2>
+
+  <div class="body">
+    <div class="cols">
+      <div>
+        <dl class="kv" style="font-size:.8em">
+          <dt>근거</dt><dd>산업안전보건법 <b>§31의2</b> (법률 제21853호, 2026. 7. 7. 공포)</dd>
+          <dt>시행</dt><dd><b>2027. 1. 8.</b> — 시행 이후 <b>신규 채용분</b>부터 (기존 재직자 소급 없음)</dd>
+          <dt>대상</dt><dd>국내 사업장에서 임금을 받고 일하는 외국인 — <b>D-2 · G-1 · F-2 · F-4 · F-5 · F-6 · E-9 · H-2 · E-8</b> 등<br><span style="color:#7d8fa2">교수(E-1)·회화지도(E-2)·연구(E-3)·전문직업(E-5)·예술흥행(E-6) 등 전문직은 제외</span></dd>
+          <dt>면제</dt><dd>채용 전 이수 / 외국인 취업교육(외국인고용법 §11) / 건설업 기초안전보건교육(건설업 채용) / 승무 전 안전교육 / 이전에 이수</dd>
+          <dt>과태료</dt><dd>미이수 <b>1명당</b> 1차 10만 · 2차 20만 · 3차 이상 50만 원</dd>
+        </dl>
+
+        <div class="warn" style="margin-top:.8em">
+          <b>기존 인력도 미리 받아 두세요.</b> 법상 의무는 신규 채용분부터지만, <b>CJ대한통운 공문이 기존 인력의 선제 이수를 요청</b>했고, 2027. 1. 8. 이후 <b>퇴사 후 재입사·새 근로계약(일용·단기·재계약)은 신규 채용에 해당</b>할 수 있습니다.
+        </div>
+      </div>
+
+      <div>
+        <div class="card dark" style="padding:.9em 1em">
+          <div class="box-h" style="color:#fff;font-size:.86em">수강 방법 — 온라인 3시간, 무료</div>
+          <div style="font-size:.8em;line-height:1.7;color:#d3e2f0">
+            <b style="color:var(--amber)">kosha.step.or.kr</b><br>
+            ① 접속 → ② 회원가입(외국인은 ‘본인인증 불가’ 경로) → ③ 수강신청 → ④ 수강 → 수료증 PDF 출력·제출
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:.35em;margin-top:.7em">
+            <span class="tag g">3시간</span><span class="tag g">무료</span>
+            <span class="tag g">18개 언어</span><span class="tag g">진도 90% + 시험 70점</span>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:.6em">
+          <div class="box-h" style="font-size:.86em">지금 우리가 할 일</div>
+          <ul class="list tight">
+            <li><span class="b">1</span><span><b>대상자 명부</b> 작성 — 체류자격·입사일·수료 여부</span></li>
+            <li><span class="b">2</span><span><b>모국어로 안내</b> — 배포한 안내서 3종 + QR</span></li>
+            <li><span class="b">3</span><span><b>수료증 취합</b> — 파일명 규칙 정해 폴더·이력 관리</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><div class="src">근거: 산업안전보건법 §31의2, 부칙 §2(적용례), 고용노동부 웹진 2026. 12. | 시행령·시행규칙 공포본 기준 대상·면제 최종 확인 필요</div><div class="pg">05 / 11</div></div>
+</section>
+
+<!-- ─────────── 06 일반·특별교육 ─────────── -->
+<section class="slide">
+  <div class="eyebrow">06 · 교육 ②</div>
+  <h2 class="title">일반·특별 안전보건교육 — <em>외국인도 내국인과 똑같이</em></h2>
+
+  <div class="body">
+    <div class="cols" style="grid-template-columns:1.05fr .95fr">
+      <div class="tw">
+        <table class="t">
+          <colgroup><col style="width:22%"><col style="width:44%"><col style="width:34%"></colgroup>
+          <thead><tr><th>구분</th><th>대상</th><th>교육시간</th></tr></thead>
+          <tbody>
+            <tr><td class="k" rowspan="3">채용 시</td><td>일용 · 계약 1주 이하</td><td><b>1시간</b></td></tr>
+            <tr><td>1주 초과 ~ 1개월 이하</td><td><b>4시간</b></td></tr>
+            <tr><td>그 밖의 근로자</td><td><b>8시간</b></td></tr>
+            <tr><td class="k" rowspan="3">정기</td><td>현장직 (하차·분류·임가공)</td><td><b>반기 12시간</b></td></tr>
+            <tr><td>사무직 · 판매업무 직접 종사</td><td>반기 6시간</td></tr>
+            <tr><td>관리감독자</td><td><b>연 16시간</b></td></tr>
+            <tr><td class="k" rowspan="2">특별</td><td>하역기계 5대 이상 사업장에서 그 기계로 작업</td><td><b>16시간</b><br><small>작업 전 4 + 3개월 내 12</small></td></tr>
+            <tr><td>일용 · 1주 이하 (같은 작업)</td><td>2시간</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:.5em">
+        <div class="card accent" style="padding:.7em .85em">
+          <div style="font-size:.8em;line-height:1.55"><b>특별교육을 하면 채용 시 교육·작업내용 변경 교육은 한 것으로 봅니다.</b> <span style="color:#7d8fa2">(시행규칙 §26①)</span></div>
+        </div>
+        <div class="card" style="padding:.7em .85em">
+          <div class="box-h" style="font-size:.82em">줄일 수 있는 경우</div>
+          <ul class="list tight">
+            <li><span class="b">·</span><span>일용이 1주 안에 <b>같은 사업장·같은 업무</b>로 다시 일하면 면제</span></li>
+            <li><span class="b">·</span><span><b>같은 도급인 사업장 안에서 같은 업무</b>로 옮기면 면제 <span style="color:#7d8fa2">(§27⑤3)</span></span></li>
+            <li><span class="b">·</span><span>전년 무재해 사업장 <b>정기교육 50%</b> 감면</span></li>
+            <li><span class="b">·</span><span>같은 업종 6개월 이상 경력자 1년 내 채용 시 <b>50%</b></span></li>
+          </ul>
+        </div>
+        <div class="card dark" style="padding:.7em .85em;font-size:.78em;line-height:1.5">
+          <b style="color:var(--amber)">외국인 교육 증빙 3종</b><br>
+          ① 이해할 수 있는 언어(번역자료·통역·시연) ② 교육일지 <b>본인 서명</b> ③ 현장 사진
+        </div>
+        <div class="card" style="padding:.7em .85em;font-size:.76em;line-height:1.5;background:#fdf3f1;border-color:#f6cfc9">
+          <b style="color:#a93226">과태료(1명당)</b> 정기 10·20·50만 <span style="color:#7d8fa2">(관리감독자 50·250·500만)</span><br>
+          채용 시 10·20·50만 · 특별 50·100·150만
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><div class="src">근거: 산업안전보건법 §29, 시행규칙 §26·§27, 별표 4(2026. 12. 2. 개정)·별표 5, 시행령 별표 35 | 2026. 12. 11. 확인</div><div class="pg">06 / 11</div></div>
+</section>
+
+<!-- ─────────── 07 지게차 ─────────── -->
+<section class="slide">
+  <div class="eyebrow">07 · 교육 ③</div>
+  <h2 class="title">지게차는 <em>‘면허 교육’과 ‘사업장 특별교육’</em> 두 개입니다</h2>
+  <p class="lead">면허가 있어도 사업장 특별교육은 면제되지 않습니다. 서로 다른 법에서 각각 요구합니다.</p>
+
+  <div class="body">
+    <div class="cards2">
+      <div class="card" style="border-top:4px solid var(--blue)">
+        <div class="box-h">A. 면허 정기 안전교육 <span class="tag b">건설기계관리법</span></div>
+        <dl class="kv" style="font-size:.78em">
+          <dt>대상</dt><dd>3톤 미만 지게차 등 건설기계 조종사면허 소지자</dd>
+          <dt>주기</dt><dd>최초 면허일부터 <b>3년이 되는 해</b>, 이후 3년마다</dd>
+          <dt>시간</dt><dd><b>4시간</b></dd>
+          <dt>미이수</dt><dd>과태료 1차 50만 · 2차 70만 · 3차 100만 원</dd>
+          <dt>예시</dt><dd>2026년 취득 → <b>2029년</b>이 첫 교육</dd>
+        </dl>
+      </div>
+      <div class="card" style="border-top:4px solid var(--orange)">
+        <div class="box-h">B. 사업장 특별안전보건교육 <span class="tag">산업안전보건법</span></div>
+        <dl class="kv" style="font-size:.78em">
+          <dt>대상</dt><dd><b>하역기계 5대 이상</b> 사업장에서 그 기계로 작업하는 근로자</dd>
+          <dt>시간</dt><dd><b>16시간</b>(작업 전 4 + 3개월 내 12) / 일용·1주 이하 <b>2시간</b></dd>
+          <dt>미이수</dt><dd>과태료 1차 50만 · 2차 100만 · 3차 150만 원</dd>
+          <dt>주의</dt><dd>3톤 미만 면허·12시간 조종교육으로 <b>면제되지 않음</b></dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="strip">
+      <span class="k">현장 실무 3</span>
+      <span><b style="color:#fff">① 운전자 명단 + 면허 발급일 대장</b> &nbsp;·&nbsp; <b style="color:#fff">② 교육 이수증 보관</b> &nbsp;·&nbsp; <b style="color:#fff">③ 무면허·미이수자는 운전 금지</b></span>
+    </div>
+
+    <div class="quote">
+      ‘운반용 등 하역기계’에는 지게차·구내운반차·고소작업대·화물자동차 등 <b>차량계 하역운반기계</b>가 포함됩니다(고용노동부 질의회시). 컨베이어까지 포함한다는 해석도 있어, <b>5대 경계에 걸리면 관할 노동관서에 질의하고 답변을 남겨</b> 두는 편이 안전합니다.
+    </div>
+  </div>
+
+  <div class="foot"><div class="src">근거: 건설기계관리법 §31·시행규칙 별표 22의2, 산업안전보건법 §29·시행규칙 별표 4·별표 5 제1호 라목 13호 | 2026. 12. 11. 확인</div><div class="pg">07 / 11</div></div>
+</section>
+
+<!-- ─────────── 08 보호구 ─────────── -->
+<section class="slide">
+  <div class="eyebrow">08 · 보호구</div>
+  <h2 class="title">지급만으로는 부족합니다 — <em>서명 · 지시 · 게시까지</em></h2>
+
+  <div class="body">
+    <div class="cols" style="grid-template-columns:1.1fr .9fr">
+      <div>
+        <div class="cards2" style="gap:.55em">
+          <div class="card" style="padding:.65em .8em">
+            <div style="font-size:.86em;font-weight:700;color:var(--navy)">안전화</div>
+            <div style="font-size:.74em;color:#4d6072;line-height:1.45;margin-top:.15em">상하차 · 컨베이어 · 롤테이너 · 지게차 구역 <b>필수</b>. 급냉동 창고는 방한화.</div>
+          </div>
+          <div class="card" style="padding:.65em .8em">
+            <div style="font-size:.86em;font-weight:700;color:var(--navy)">안전모</div>
+            <div style="font-size:.74em;color:#4d6072;line-height:1.45;margin-top:.15em">낙하·충격 위험 구역. <b>턱끈 체결</b>까지 확인.</div>
+          </div>
+          <div class="card" style="padding:.65em .8em">
+            <div style="font-size:.86em;font-weight:700;color:var(--navy)">고시인성 조끼</div>
+            <div style="font-size:.74em;color:#4d6072;line-height:1.45;margin-top:.15em">지게차·차량 동선 구역. 야간·실내 조도 낮은 곳 강조.</div>
+          </div>
+          <div class="card" style="padding:.65em .8em">
+            <div style="font-size:.86em;font-weight:700;color:var(--navy)">작업장갑</div>
+            <div style="font-size:.74em;color:#4d6072;line-height:1.45;margin-top:.15em">단, <b>회전부·끼임 위험</b>에서는 장갑 착용 금지.</div>
+          </div>
+        </div>
+
+        <div class="warn" style="margin-top:.65em">
+          <b>책임 소재 —</b> 지급·교육·착용 지시의 <b>1차 의무는 근로자를 직접 고용한 도급사(㈜제니엘시스템)</b>입니다. 원청이 장구를 지원해도 <b>지급 서명부는 도급사 이름으로</b> 보관하세요. 원청은 사업장 안전조치와 시정 요구 책임을 집니다.
+        </div>
+        <div class="quote" style="margin-top:.5em">
+          안전화가 창고 전체에 무조건 필요한 것은 아니지만, <b>낙하·충격·끼임 위험이 있는 작업</b>에는 사업주가 지급·착용하게 해야 합니다(산업안전보건기준에 관한 규칙 §32①3).
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:.55em">
+        <div class="card" style="background:#fdf3f1;border-color:#f6cfc9;padding:.8em .9em">
+          <div class="box-h" style="color:#a93226">누가 얼마를 내나</div>
+          <div style="font-size:.78em;line-height:1.6">
+            <b>근로자 미착용</b> → 근로자에게 1차 5만 · 2차 10만 · 3차 15만 원<br>
+            <span style="color:#7d8fa2">(회사가 지급·착용 지시·교육을 했는데도 안 쓴 경우)</span><br><br>
+            <b>미지급 · 관리 소홀</b> → 사업주에게 과태료 + <b>5년 이하 징역 또는 5천만 원 이하 벌금</b>
+          </div>
+        </div>
+        <div class="card dark" style="padding:.8em .9em">
+          <div class="box-h" style="color:#fff">필수 증빙 3종</div>
+          <div style="font-size:.8em;line-height:1.7;color:#d3e2f0">
+            ① <b style="color:var(--amber)">지급 서명부</b> — 품목·수량·지급일·본인 서명<br>
+            ② <b style="color:var(--amber)">착용 지시·교육 기록</b><br>
+            ③ <b style="color:var(--amber)">현장 게시물</b> — 다국어 안내 포스터
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><div class="src">근거: 산업안전보건법 §32·§38·§39·§40·§63·§66·§167·§175, 산업안전보건기준에 관한 규칙 §32, 시행령 별표 35 | 2026. 12. 11. 확인</div><div class="pg">08 / 11</div></div>
+</section>
+
+<!-- ─────────── 09 책임·포상금 ─────────── -->
+<section class="slide">
+  <div class="eyebrow">09 · 책임과 감시</div>
+  <h2 class="title">원청·도급사 책임, 그리고 <em>2027. 1. 28. 신고 포상금</em></h2>
+
+  <div class="body">
+    <div class="cols" style="grid-template-columns:1fr 1.05fr">
+      <div class="tw">
+        <table class="t">
+          <colgroup><col style="width:40%"><col style="width:30%"><col style="width:30%"></colgroup>
+          <thead><tr><th>의무</th><th>1차 책임</th><th>원청</th></tr></thead>
+          <tbody>
+            <tr><td>안전·보건조치 (§38·§39)</td><td class="k">도급사</td><td>점검·시정 요구</td></tr>
+            <tr><td>안전보건교육 (§29)</td><td class="k">도급사</td><td>관리감독자 교육 지원</td></tr>
+            <tr><td>보호구 지급·착용 (§32)</td><td class="k">도급사</td><td>지원 가능 · 서명부는 도급사</td></tr>
+            <tr><td>산재 발생 보고</td><td class="k">도급사</td><td>즉시 공유</td></tr>
+            <tr><td>작업 지휘·명령</td><td class="k">도급사 관리자</td><td class="no">직접 지시는 불법파견 소지</td></tr>
+          </tbody>
+        </table>
+        <div class="quote" style="margin-top:.55em">
+          형식은 도급인데 원청이 사람을 직접 부리고 평가하면 <b>불법파견</b> 문제가 됩니다. 작업지시는 반드시 우리 관리자를 통해 한 줄로 내려가야 합니다.
+        </div>
+      </div>
+
+      <div>
+        <div class="card" style="padding:.75em .85em">
+          <div class="box-h" style="font-size:.86em">신고 포상금 3단계 <span class="tag" style="margin-left:.2em">2027. 1. 28. 시행</span></div>
+          <div style="display:flex;gap:.45em;margin-top:.4em">
+            <div class="card" style="flex:1;text-align:center;padding:.55em .3em;background:#fff">
+              <div class="big-num" style="font-size:1.35em">5만</div>
+              <div style="font-size:.68em;color:#4d6072;line-height:1.4;margin-top:.2em">보호구 미착용 등<br>경미한 위반</div>
+            </div>
+            <div class="card" style="flex:1;text-align:center;padding:.55em .3em;background:#fff">
+              <div class="big-num" style="font-size:1.35em">50만</div>
+              <div style="font-size:.68em;color:#4d6072;line-height:1.4;margin-top:.2em">6대 고위험<br>주요 위반</div>
+            </div>
+            <div class="card" style="flex:1;text-align:center;padding:.55em .3em;background:#fff">
+              <div class="big-num" style="font-size:1.35em">500만</div>
+              <div style="font-size:.68em;color:#4d6072;line-height:1.4;margin-top:.2em">산재 은폐·<br>작업중지 위반</div>
+            </div>
+          </div>
+          <div style="font-size:.72em;color:#5f7285;line-height:1.45;margin-top:.45em">
+            6대 고위험 = 떨어짐 · 끼임 · 부딪힘 · 깔림·뒤집힘 · 맞음 · 화재<br>
+            국민 누구나 신고 · <b>연간 횟수 제한 없음</b>
+          </div>
+        </div>
+        <div class="warn" style="margin-top:.5em;font-size:.74em">
+          <b>세부 지급기준은 시행령으로 연내 확정 예정</b>입니다. 금액·대상 행위는 시행 전 고용노동부 최종안을 다시 확인하세요.
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:.1em;padding:.6em .85em;background:#f7fafc">
+      <div style="font-size:.74em;color:#405264;line-height:1.55"><b style="color:#a93226">포상금이 실제로 걸리는 우리 현장 5가지</b> &nbsp;— ① 보호구 미착용 방치 ② 교육일지·서명 없음 ③ 지게차 5대 이상 특별교육 누락 ④ 위험표지·안전난간 없음 ⑤ 산재 은폐·지연 신고</div>
+    </div>
+  </div>
+
+  <div class="foot"><div class="src">근거: 산업안전보건법 §158조의2(2026. 10. 27. 신설, 2027. 1. 28. 시행), 고용노동부 보도자료 2026. 10. 27. | 세부기준 시행령 확정 전</div><div class="pg">09 / 11</div></div>
+</section>
+
+<!-- ─────────── 10 체크리스트 ─────────── -->
+<section class="slide">
+  <div class="eyebrow">10 · 원페이지</div>
+  <h2 class="title">현장 투입 <em>전 · 중 · 후</em> 체크리스트</h2>
+  <p class="lead">인쇄해 붙이고, 휴대폰으로 열어 그 자리에서 체크하세요. (A4 1장 PDF 별도 배포)</p>
+
+  <div class="body">
+    <div class="cards3" style="gap:.65em">
+      <div class="card" style="padding:.7em .8em">
+        <div class="box-h"><span class="n">前</span> 투입 전 (채용)</div>
+        <div class="chk"><i></i><span>외국인등록증 <b>앞·뒷면</b> 확인 (자격·기간·근무처)</span></div>
+        <div class="chk"><i></i><span>시킬 <b>직무</b>가 제한 직종인지 대조</span></div>
+        <div class="chk"><i></i><span>애매하면 <b>1345</b> 확인 후 본부 보고</span></div>
+        <div class="chk"><i></i><span>표준근로계약서 (업무·장소·시간)</span></div>
+        <div class="chk"><i></i><span>기초안전보건교육 <b>수료증</b> 확보</span></div>
+        <div class="chk"><i></i><span>채용 시 교육 (1h · 4h · 8h)</span></div>
+        <div class="chk"><i></i><span>보호구 지급 + <b>서명부</b></span></div>
+      </div>
+
+      <div class="card" style="padding:.7em .8em">
+        <div class="box-h"><span class="n">中</span> 투입 당일</div>
+        <div class="chk"><i></i><span>안전모(턱끈) · 안전화 · 조끼 <b>착용</b></span></div>
+        <div class="chk"><i></i><span>작업 전 <b>TBM</b> · 위험요인 전달</span></div>
+        <div class="chk"><i></i><span>지게차 운전자 <b>면허·교육</b> 확인</span></div>
+        <div class="chk"><i></i><span>위험구역 표지 · 동선 분리</span></div>
+        <div class="chk"><i></i><span>컨베이어 · 롤테이너 <b>끼임 위험</b> 표시</span></div>
+        <div class="chk"><i></i><span>모국어 자료 · 통역 배치</span></div>
+        <div class="chk"><i></i><span>무리한 속도·적재 금지 지도</span></div>
+        <div class="chk"><i></i><span>휴게·수분 (폭염·한파)</span></div>
+      </div>
+
+      <div class="card" style="padding:.7em .8em">
+        <div class="box-h"><span class="n">後</span> 상시 · 사후</div>
+        <div class="chk"><i></i><span>정기교육 <b>반기 12h</b> (관리감독자 16h)</span></div>
+        <div class="chk"><i></i><span>지게차 <b>3년 4시간</b> 기한 관리</span></div>
+        <div class="chk"><i></i><span>보호구 상태·재지급</span></div>
+        <div class="chk"><i></i><span>산재 발생 시 <b>즉시</b> 보고</span></div>
+        <div class="chk"><i></i><span>교육일지·서명·사진 보관</span></div>
+        <div class="chk"><i></i><span>체류기간 만료 <b>60일 전</b> 알림</span></div>
+      </div>
+    </div>
+
+    <div class="strip" style="margin-top:.15em">
+      <span class="k">한 줄 원칙</span>
+      <span>확인한 것은 <b style="color:#fff">기록</b>하고, 기록한 것은 <b style="color:#fff">보관</b>한다. 기록이 없으면 하지 않은 것과 같습니다.</span>
+    </div>
+  </div>
+
+  <div class="foot"><div class="src">배포: 택배현장-관리자-안전교육/관리자_현장체크리스트_1장.pdf (A4 1쪽) · 발표자료.html</div><div class="pg">10 / 11</div></div>
+</section>
+
+<!-- ─────────── 11 자료·출처 ─────────── -->
+<section class="slide">
+  <div class="eyebrow">11 · 바로 쓰는 자료</div>
+  <h2 class="title">배포 자료와 <em>확인 창구</em></h2>
+
+  <div class="body">
+    <div class="cols" style="grid-template-columns:1.15fr .85fr">
+      <div>
+        <div class="card" style="padding:.65em .85em">
+          <div class="box-h" style="font-size:.84em">근로자에게 그대로 주는 자료 (눌러서 받기)</div>
+          <ul class="list tight">
+            <li><span class="b">▸</span><span><b>기초안전보건교육 안내서 3종</b> — A4 1쪽, QR 포함<br>
+              <a class="file-btn pri" href="https://cheolhee-ryu.github.io/-/delivery-safety/files/안내서-한영.pdf" download="안내서-한영.pdf" target="_blank" rel="noopener" data-prompt="prompt:외국인 기초안전보건교육 안내서 3종(한영·우즈베크·베트남어) PDF 보내줘">📥 한영 PDF</a>
+              <a class="file-btn pri" href="https://cheolhee-ryu.github.io/-/delivery-safety/files/안내서-우즈베크어.pdf" download="안내서-우즈베크어.pdf" target="_blank" rel="noopener" data-prompt="prompt:외국인 기초안전보건교육 안내서 3종(한영·우즈베크·베트남어) PDF 보내줘">📥 우즈베크어 PDF</a>
+              <a class="file-btn pri" href="https://cheolhee-ryu.github.io/-/delivery-safety/files/안내서-베트남어.pdf" download="안내서-베트남어.pdf" target="_blank" rel="noopener" data-prompt="prompt:외국인 기초안전보건교육 안내서 3종(한영·우즈베크·베트남어) PDF 보내줘">📥 베트남어 PDF</a></span></li>
+            <li><span class="b">▸</span><span><b>모바일 안내서</b> — QR로 열면 4개 언어 전환<br>
+              <a class="file-btn" href="https://cheolhee-ryu.github.io/-/delivery-safety/files/모바일-안내서.html" target="_blank" rel="noopener" data-prompt="prompt:외국인 기초안전보건교육 모바일 안내서(index.html) 보내줘">📱 모바일 안내서 열기</a></span></li>
+            <li><span class="b">▸</span><span><b>보호구 착용 안내문</b> — A4 포스터, 게시용<br>
+              <a class="file-btn pri" href="https://cheolhee-ryu.github.io/-/delivery-safety/files/보호구-착용-안내문.pdf" download="보호구-착용-안내문.pdf" target="_blank" rel="noopener" data-prompt="prompt:보호구 착용 안내문 PDF 보내줘">📥 보호구 안내문 PDF</a></span></li>
+            <li><span class="b">▸</span><span><b>보호구 지급 서명부</b> — A4 가로, 15명분<br>
+              <a class="file-btn pri" href="https://cheolhee-ryu.github.io/-/delivery-safety/files/보호구-지급-서명부.xlsx" download="보호구-지급-서명부.xlsx" target="_blank" rel="noopener" data-prompt="prompt:보호구 지급 서명부 엑셀 파일 보내줘">📥 지급 서명부 엑셀</a></span></li>
+          </ul>
+        </div>
+
+        <div class="card" style="margin-top:.5em;padding:.65em .85em">
+          <div class="box-h" style="font-size:.84em">관리자용 (이번에 만든 것)</div>
+          <ul class="list tight">
+            <li><span class="b">▸</span><span><b>발표자료 PDF</b> — 16:9, 1장=1페이지 (11쪽)<br>
+              <a class="file-btn" href="https://cheolhee-ryu.github.io/-/delivery-safety/files/택배현장_외국인_안전관리_발표자료.pdf" download="택배현장_외국인_안전관리_발표자료.pdf" target="_blank" rel="noopener" data-prompt="prompt:택배현장 외국인 안전관리 발표자료 PDF 보내줘">📥 발표자료 PDF</a></span></li>
+            <li><span class="b">▸</span><span><b>관리자 현장체크리스트 1장</b> — A4 세로 인쇄용<br>
+              <a class="file-btn" href="https://cheolhee-ryu.github.io/-/delivery-safety/files/관리자_현장체크리스트_1장.pdf" download="관리자_현장체크리스트_1장.pdf" target="_blank" rel="noopener" data-prompt="prompt:관리자 현장체크리스트 1장 PDF 보내줘">📥 현장체크리스트 PDF</a></span></li>
+            <li><span class="b">▸</span><span><b>신규 인원 입사 체크리스트</b> — 페이스원 포함 (43항목)<br>
+              <a class="file-btn pri" href="https://cheolhee-ryu.github.io/-/delivery-safety/files/신규인원_입사_업무체크리스트.pdf" download="신규인원_입사_업무체크리스트.pdf" target="_blank" rel="noopener" data-prompt="prompt:신규인원 입사 업무체크리스트 PDF 보내줘">📥 PDF 받기</a>
+              <a class="file-btn" href="https://cheolhee-ryu.github.io/-/delivery-safety/files/신규인원_입사_업무체크리스트.html" target="_blank" rel="noopener" data-prompt="prompt:신규인원 입사 업무체크리스트 PDF 보내줘">📱 웹에서 체크하기</a></span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div>
+        <div class="card dark" style="padding:.75em .9em">
+          <div class="box-h" style="color:#fff;font-size:.84em">확인 창구 · 번호 (누르면 연결)</div>
+          <div style="font-size:.78em;line-height:1.75;color:#d3e2f0">
+            <a class="ext-link" href="tel:1345">1345</a> 외국인종합안내센터<br><span style="color:#9fb6cc">체류자격·직무 가부 (다국어)</span><br>
+            <a class="ext-link" href="tel:1350">1350</a> 고용노동부 상담<br><span style="color:#9fb6cc">교육·보호구·과태료</span><br>
+            <b style="color:var(--amber)">관할 고용센터</b><br><span style="color:#9fb6cc">E-9·H-2 고용허가·특례 확인</span><br>
+            <a class="ext-link" href="https://kosha.step.or.kr">kosha.step.or.kr</a><br><span style="color:#9fb6cc">기초안전보건교육 수강</span>
+          </div>
+        </div>
+        <div class="quote" style="margin-top:.6em;font-size:.68em">
+          <b>출처</b> — 산업안전보건법(법률 제21853호)·시행령·시행규칙 별표 4·5, 별표 35 / 출입국관리법 §18·§20·§21·§94 / 외국인고용법 §12·§20·시행령 §25 / 법무부고시 제2026-65호(F-4, 2026. 2. 12.) / 건설기계관리법 §31 / 법무부 동포 체류자격 통합 보도자료(2026. 2. 11.) / 고용노동부 「월간 내일」 2026. 12.호
+        </div>
+      </div>
+    </div>
+
+    <div class="strip" style="margin-top:.1em">
+      <span class="k">자료 기준일</span>
+      <span>2026. 12. 11. 확인 · 2027년 1월 시행분 반영 · <b style="color:#fff">이후 법령·고시 개정 시 본부에서 갱신</b></span>
+    </div>
+  </div>
+
+  <div class="foot"><div class="src">㈜제니엘시스템 본부 · 택배 현장 외국인 근로자 안전·노무 관리 가이드</div><div class="pg">11 / 11</div></div>
+</section>
+
+</div></div>
+
+<div id="ui">
+  <div class="side">
+    <button class="btn" id="tocBtn">☰ 목차</button>
+  </div>
+  <div class="side">
+    <span id="count">1 / 11</span>
+    <button class="btn" id="prev">← 이전</button>
+    <button class="btn pri" id="next">다음 →</button>
+  </div>
+</div>
+
+<div id="toc">
+  <h3>목차 — 원하는 장으로 이동</h3>
+  <ol id="tocList"></ol>
+  <div class="hint">키보드 ← → 이동 · Home 첫 장 · Esc 목차 닫기 · 휴대폰은 좌우로 밀어도 됩니다.</div>
+</div>
+
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var n=slides.length, i=0;
+  var bar=document.getElementById('bar'), count=document.getElementById('count');
+  var stage=document.getElementById('stage');
+
+  var titles=[
+    '표지 — 택배 현장 외국인 근로자 안전·노무 관리',
+    '왜 지금 챙겨야 하나 — 2027년 1월 3대 변화',
+    '[핵심] 비자별 투입 가능 여부 & 4대보험',
+    '투입 전 3단계 — 서류·직무·확인',
+    '교육 ① 외국인 기초안전보건교육',
+    '교육 ② 일반·특별 안전보건교육',
+    '교육 ③ 지게차 — 면허 교육 vs 특별교육',
+    '보호구 지급·착용·증빙',
+    '원청·도급 책임 & 신고 포상금',
+    '현장 투입 전·중·후 체크리스트',
+    '배포 자료 & 확인 창구'
+  ];
+  var tl=document.getElementById('tocList');
+  titles.forEach(function(t,k){
+    var li=document.createElement('li');
+    li.innerHTML='<button data-i="'+k+'"><b>'+String(k+1).padStart(2,'0')+'</b><span>'+t+'</span></button>';
+    tl.appendChild(li);
+  });
+  document.getElementById('toc').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-i]');
+    if(b){ go(+b.dataset.i); closeToc(); }
+  });
+
+  function go(k){
+    if(k<0||k>=n) return;
+    slides[i].classList.remove('is-active');
+    i=k;
+    slides[i].classList.add('is-active');
+    count.textContent=(i+1)+' / '+n;
+    bar.style.width=((i+1)/n*100)+'%';
+    document.getElementById('prev').disabled=(i===0);
+    document.getElementById('next').disabled=(i===n-1);
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+  function next(){ go(i+1); }
+  function prev(){ go(i-1); }
+
+  document.getElementById('next').onclick=next;
+  document.getElementById('prev').onclick=prev;
+  document.getElementById('tocBtn').onclick=function(){
+    document.getElementById('toc').classList.toggle('on');
+  };
+  function closeToc(){ document.getElementById('toc').classList.remove('on'); }
+
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){ e.preventDefault(); next(); }
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); prev(); }
+    else if(e.key==='Home'){ e.preventDefault(); go(0); }
+    else if(e.key==='End'){ e.preventDefault(); go(n-1); }
+    else if(e.key==='Escape'){ closeToc(); }
+    else if(e.key==='t'||e.key==='T'){ document.getElementById('toc').classList.toggle('on'); }
+  });
+
+  /* 화면 맞춤 */
+  function fit(){
+    if(window.innerWidth<=880){
+      stage.style.transform='none';
+      slides.forEach(function(s){ s.style.fontSize=''; });
+      return;
+    }
+    var k=Math.min((window.innerWidth-28)/1280,(window.innerHeight-64)/720);
+    stage.style.transform='scale('+k+')';
+    autoFit();
+  }
+
+  /* 슬라이드별 최대 글자 크기 자동 맞춤 (18~26px, 잘림 없이) */
+  var fitted=false;
+  function autoFit(){
+    if(fitted) return; fitted=true;
+    var saved=slides.map(function(s){ return s.getAttribute('style')||''; });
+    slides.forEach(function(s){
+      if(!s.classList.contains('is-active')){
+        s.style.display='flex'; s.style.visibility='hidden';
+      }
+    });
+    function clips(s){
+      var sr=s.getBoundingClientRect();
+      var bd=s.querySelector('.body');
+      var br=bd?bd.getBoundingClientRect():sr;
+      var els=s.querySelectorAll('.body *');
+      for(var i=0;i<els.length;i++){
+        var r=els[i].getBoundingClientRect();
+        if(r.height>0 && (r.bottom>br.bottom+2 || r.bottom>sr.bottom-4 || r.right>sr.right-2)) return true;
+      }
+      return false;
+    }
+    var bests=[];
+    slides.forEach(function(s){
+      var lo=18, hi=26, best=18;
+      for(var k=0;k<8;k++){
+        var mid=(lo+hi)/2;
+        s.style.fontSize=mid+'px';
+        if(!clips(s)){ best=mid; lo=mid; } else { hi=mid; }
+      }
+      bests.push(Math.max(18, Math.floor(best*10)/10 - 0.2));
+    });
+    slides.forEach(function(s,i){
+      s.setAttribute('style', saved[i]);
+      s.style.fontSize=bests[i].toFixed(1)+'px';
+    });
+  }
+  window.addEventListener('resize',fit);
+  window.addEventListener('orientationchange',function(){ setTimeout(fit,120); });
+
+  /* 터치 스와이프 */
+  var x0=null,y0=null;
+  document.addEventListener('touchstart',function(e){
+    if(window.innerWidth>880) return;
+    x0=e.touches[0].clientX; y0=e.touches[0].clientY;
+  },{passive:true});
+  document.addEventListener('touchend',function(e){
+    if(x0===null||window.innerWidth>880) return;
+    var dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0;
+    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6){ dx<0?next():prev(); }
+    x0=null;
+  },{passive:true});
+
+  go(0); fit();
+
+  /* 피클 미니앱 안에서는 prompt: 로 채팅 전달, 웹·로컬 HTML에서는 실제 파일 다운로드 유지 */
+  var isWeb = /^https?:\/\/cheolhee-ryu\.github\.io/i.test(location.href) || location.protocol === 'file:';
+  if (!isWeb) {
+    document.querySelectorAll('a.file-btn[data-prompt]').forEach(function(a){
+      a.setAttribute('href', a.getAttribute('data-prompt'));
+      a.removeAttribute('download');
+      a.removeAttribute('target');
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123a5c">
+<title>외국인 근로자 기초안전보건교육 이수 안내</title>
+<style>
+:root{
+  --brand:#123a5c; --brand2:#0f2f4a; --accent:#0b6b52; --ink:#15202b; --muted:#5f6d7c;
+  --line:#dbe2e9; --soft:#eef3f8; --warn:#fff4cc;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Noto Sans CJK KR","Noto Sans KR",-apple-system,BlinkMacSystemFont,
+    "Malgun Gothic","Apple SD Gothic Neo","Segoe UI",Roboto,sans-serif;
+  color:var(--ink); background:#f4f6f9; line-height:1.55; font-size:16px;
+  -webkit-text-size-adjust:100%; padding-bottom:84px;
+}
+.wrap{max-width:520px;margin:0 auto;background:#fff;min-height:100vh;
+  box-shadow:0 0 24px rgba(16,38,60,.08)}
+/* header */
+.top{background:var(--brand);color:#fff;padding:18px 18px 20px;
+  border-radius:0 0 18px 18px;}
+.brand{font-size:12px;letter-spacing:.02em;opacity:.85;font-weight:600}
+.top h1{font-size:21px;line-height:1.32;margin:8px 0 0;font-weight:800;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word}
+.badge{display:inline-block;margin-top:12px;background:#fff;color:var(--brand);
+  font-size:13px;font-weight:800;padding:7px 13px;border-radius:999px}
+.hero{font-size:13px;opacity:.9;margin-top:10px;font-weight:600}
+/* language tabs */
+.langs{padding:14px 14px 4px}
+.langgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.lang{appearance:none;border:1.5px solid var(--line);background:#fff;color:var(--ink);
+  font-family:inherit;font-size:15px;font-weight:700;padding:13px 8px;border-radius:13px;
+  display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;
+  transition:.15s ease;line-height:1.2}
+.lang:active{transform:scale(.98)}
+.lang[aria-selected="true"]{background:var(--brand);color:#fff;border-color:var(--brand);
+  box-shadow:0 6px 14px rgba(18,58,92,.25)}
+.switchhint{font-size:12px;color:var(--muted);text-align:center;margin:9px 0 0}
+/* sections */
+main{padding:6px 14px 8px}
+section{margin-top:18px}
+h2{display:flex;align-items:center;gap:9px;font-size:17px;line-height:1.3;margin:0 0 6px;font-weight:800}
+h2 .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;
+  font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.li{display:flex;gap:9px;margin-top:11px}
+.li .dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--brand);margin-top:9px}
+.li .bd{flex:1 1 auto;min-width:0}
+.p{font-size:16px;font-weight:600;line-height:1.5;margin:0;word-break:keep-all;overflow-wrap:break-word}
+.sub{font-size:15px;color:#31404f;margin-top:7px;line-height:1.5;word-break:keep-all;overflow-wrap:break-word}
+.sub.labelnote{font-size:14px;color:var(--brand);font-weight:700;background:var(--soft);
+  border-left:3px solid var(--brand);border-radius:0 8px 8px 0;padding:7px 10px;margin-top:9px}
+b,.hl{font-weight:800}
+mark{background:var(--warn);color:inherit;padding:1px 3px;border-radius:4px;font-weight:800}
+/* cta card */
+.card{background:var(--soft);border:1px solid #cfdbe7;border-radius:16px;padding:16px}
+.url{font-size:17px;font-weight:800;color:var(--brand);word-break:break-all}
+.url small{font-size:12px;color:var(--muted);font-weight:700}
+.pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.pill{background:#fff;border:1.3px solid #b6c7d7;color:var(--brand);font-size:13px;
+  font-weight:800;padding:6px 11px;border-radius:999px}
+.bigbtn{display:flex;align-items:center;justify-content:center;gap:8px;
+  margin-top:15px;background:var(--accent);color:#fff;text-decoration:none;
+  font-size:17px;font-weight:800;padding:16px 14px;border-radius:14px;
+  box-shadow:0 8px 18px rgba(11,107,82,.28)}
+.bigbtn:active{transform:translateY(1px)}
+.ctahint{font-size:12px;color:var(--muted);margin-top:8px;text-align:center}
+/* steps */
+.step{display:flex;gap:11px;padding:13px 0;border-top:1px solid var(--line)}
+.step:first-of-type{border-top:0;padding-top:4px}
+.step .num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;
+  font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.step .bd{flex:1 1 auto;min-width:0}
+.step .nm{font-size:16px;font-weight:800;color:var(--brand);line-height:1.35;word-break:keep-all}
+.step .p{margin-top:3px}
+/* footer */
+.ft{margin:22px 0 0;padding:16px 14px 22px;border-top:1px solid var(--line);background:#fafbfc}
+.ft .help{font-weight:800;font-size:14px}
+.ft .help span{font-weight:500;color:#31404f}
+.ft .note{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:8px}
+.ft .doc{font-size:11.5px;color:#93a1b1;margin-top:10px}
+/* bottom bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.96);
+  backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.bar .inner{max-width:520px;margin:0 auto}
+.bar a{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--brand);
+  color:#fff;text-decoration:none;font-weight:800;font-size:16px;padding:15px;border-radius:13px}
+.fade{animation:f .22s ease}
+@keyframes f{from{opacity:.35}to{opacity:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand" id="brand"></div>
+    <h1 id="title"></h1>
+    <div class="badge" id="badge"></div>
+    <div class="hero" id="hero"></div>
+  </header>
+
+  <nav class="langs" aria-label="Language">
+    <div class="langgrid" id="langgrid"></div>
+    <p class="switchhint" id="switchhint"></p>
+  </nav>
+
+  <main id="main"></main>
+  <div class="ft" id="ft"></div>
+</div>
+
+<div class="bar"><div class="inner"><a id="barlink" href="https://kosha.step.or.kr" target="_blank" rel="noopener"></a></div></div>
+
+<script>
+const D = {"ko": {"title": "외국인 근로자 기초안전보건교육 이수 안내", "badge": "2027. 1. 8. 시행", "s1": "왜 꼭 이수해야 하나요?", "i1": "「산업안전보건법」 제31조의2에 따른 <b>법정 의무 교육</b>입니다. (2026. 7. 7. 공포 · 2027. 1. 8. 시행)", "i1a": "2027년 1월 8일 이후 외국인 근로자를 채용하는 사업주는 그 근로자가 이 교육을 이수하도록 해야 합니다. (신규 채용 시 필수)", "i1b": "기존 인력도 원청(발주처) 요청이 있으면 미리 이수하고 수료증을 제출해야 합니다.", "i2": "미이수 시 <b>사업주에게 과태료</b>가 부과됩니다 — 근로자 1명당 1차 10만 원, 2차 20만 원, 3차 이상 50만 원.", "i3": "목적은 지게차·끼임·추락 같은 현장의 중대사고를 미리 막는 것입니다.", "s2": "어디서 이수하나요?", "s2body": "휴대폰 카메라로 QR을 찍거나 주소를 입력하면 바로 접속됩니다.", "b1": "교육비 무료", "b2": "3시간 온라인", "b3": "18개 언어", "s3": "이렇게 하면 됩니다", "st1n": "언어 선택", "st1": "사이트 위쪽 언어 선택에서 모국어를 고르세요.", "st1s": "18개 언어: 한국어, 영어, 중국어, 베트남어, 네팔어, 미얀마어, 우즈베크어, 몽골어, 뱅골어, 테툼어, 신할리어, 인도네시아어, 크메르어, 우르두어, 라오어, 타이어, 키르기스어, 타지키스탄어", "st2n": "회원가입 · 로그인", "st2": "네이버·카카오·구글 계정이 있으면 [SNS 로그인]으로 바로 들어갑니다. 아이디가 없으면 [회원가입] → [개인회원] → 약관 동의 → 본인인증 화면에서 휴대폰 인증이 되지 않으면 <b>[본인인증 불가 사용자(외국인, 해외 거주자 등) 가입]</b>을 누르세요.", "st2s1": "사유(예: 국내 거주 외국인)를 고르고 <b>이메일 인증</b>만 하면 가입됩니다.", "st2s2": "휴대폰번호는 한국 번호만 되는 선택 항목입니다. 아이디 4자 이상 / 비밀번호 9자 이상(영문 소문자·숫자·특수문자 포함)", "st3n": "로그인 후 교육 신청 및 3시간 학습", "st3": "로그인 후 상단 메뉴에서 <b>[수강신청]</b> 클릭 → 목록에서 본인 언어 과정(예: 영어/우즈베크어/베트남어 기초안전보건교육)을 선택 → <b>[수강신청]</b> 버튼 클릭(무료) → 상단 <b>[마이페이지]</b> 또는 <b>[나의 학습]</b>에서 강의실 입장 후 3시간 동영상을 이수하세요.", "st3s1": "수강신청 기간: 상시 (비용: 무료 / 수강기간: 30일)", "st3s2": "수료 기준: <b>진도율 90% 이상 + 시험 70점 이상</b> (동영상 시청 완료 후 간단한 퀴즈/평가 응시)", "st4n": "수료증 제출", "st4": "수료 후 [수료증발급]에서 PDF로 저장하거나 출력해서 현장 관리자(회사)에게 제출하세요.", "note": "이 안내서는 신청을 돕기 위한 안내문입니다. 교육 대상·면제 여부 등 최종 내용은 kosha.step.or.kr과 고용노동부 안내를 확인하세요.", "help": "문의", "brand": "안전보건공단 외국인 기초안전보건교육", "tab": "🇰🇷 한국어", "hero": "3시간 무료 온라인 교육 · 18개 언어", "cta": "사이트 열기", "ctahint": "버튼을 누르면 공식 사이트가 새 창으로 열립니다", "switchhint": "위 버튼을 눌러 언어를 바꿀 수 있습니다", "stepsword": "단계", "contact": "문의", "docfoot": "이 페이지는 외국인 근로자 안내용으로 제작되었습니다.", "labelnote": "사이트 맨 위 언어 메뉴에서 「한국어」를 고르세요."}, "en": {"title": "Mandatory Basic Safety & Health Training for Foreign Workers", "badge": "Required from Jan 8, 2027", "s1": "Why must I complete it?", "i1": "This is <b>training required by law</b> — Article 31-2 of the Occupational Safety and Health Act (promulgated Jul 7, 2026, effective Jan 8, 2027).", "i1a": "From Jan 8, 2027, an employer hiring a foreign worker must have that worker complete this training. (Required for every new hire.)", "i1b": "Existing workers must also complete it in advance and submit the certificate when the client company asks for it.", "i2": "If it is not completed, <b>the employer is fined</b> — KRW 100,000 (1st), 200,000 (2nd), 500,000 (3rd time and after) per worker.", "i3": "The purpose is to prevent serious site accidents such as forklift, caught-in and fall accidents.", "s2": "Where do I take it?", "s2body": "Scan the QR code with your phone camera, or open the address below.", "b1": "Free of charge", "b2": "3 hours online", "b3": "18 languages", "s3": "Four steps", "st1n": "Choose your language", "st1": "Pick your language in the language selector at the top of the site.", "st1s": "18 languages: Korean, English, Chinese, Vietnamese, Nepali, Burmese, Uzbek, Mongolian, Bengali, Tetum, Sinhala, Indonesian, Khmer, Urdu, Lao, Thai, Kyrgyz, Tajik", "st2n": "Sign up / log in", "st2": "With a Naver, Kakao or Google account, use [SNS Login] to go straight in. If you have no ID: [Sign up] → [Individual member] → agree to the terms → at the identity verification step, if phone verification does not work, press <b>[Sign up as a user who cannot verify identity (foreigners, overseas residents, etc.)]</b>.", "st2s1": "Choose a reason (e.g. foreigner living in Korea) and verify <b>your email only</b>.", "st2s2": "The phone number is optional and only Korean numbers work. ID: 4+ characters / Password: 9+ characters with lowercase letters, numbers and a special character", "st3n": "Course Application & 3 Hours Study (After Login)", "st3": "After logging in, click <b>[Course application (수강신청)]</b> in the top menu → Select the course in your language → Click the <b>[Apply (수강신청)]</b> button (Free) → Go to <b>[My Learning (나의 학습)]</b> or <b>[My Page]</b>, enter the classroom, and complete the 3-hour video course.", "st3s1": "Application: Open all year (Fee: Free / Access: 30 days)", "st3s2": "Completion requirement: <b>Progress 90%+ and Test 70%+</b> (watch videos then take a simple quiz)", "st4n": "Submit the certificate", "st4": "When you finish, save or print the PDF from [Certificate] and submit it to your site manager (the company).", "note": "This guide helps you apply. For the final rules (who must take it, who is exempt), check kosha.step.or.kr and the Ministry of Employment and Labor.", "help": "Help", "brand": "KOSHA Foreign Worker Safety Training (STEP)", "tab": "🇺🇸 English", "hero": "Free · 3 hours online · 18 languages", "cta": "Open the site", "ctahint": "The button opens the official site in a new window", "switchhint": "Tap a button above to change the language", "stepsword": "Step", "contact": "Help", "docfoot": "This page is for on-site guidance.", "labelnote": "In the language menu at the top of the site, the English course is listed as 「영어(English)」."}, "uz": {"title": "Chet ellik ishchilar uchun asosiy xavfsizlik va salomatlik treningi (majburiy)", "badge": "2027-yil 8-yanvardan majburiy", "s1": "Nega uni o‘tashim shart?", "i1": "Bu <b>qonun bo‘yicha majburiy ta’lim</b> — «Mehnat xavfsizligi va salomatlik to‘g‘risida»gi qonunning 31-2-moddasi (2026-yil 7-iyulda qabul qilingan, 2027-yil 8-yanvardan kuchga kiradi).", "i1a": "2027-yil 8-yanvardan boshlab chet ellik ishchini ishga qabul qilgan ish beruvchi uni bu ta’limdan o‘tkazishi shart. (Har bir yangi ishchi uchun majburiy.)", "i1b": "Mavjud ishchilar ham buyurtmachi kompaniya talab qilsa, oldindan o‘tab, sertifikatni topshirishlari kerak.", "i2": "O‘tilmasa, <b>ish beruvchiga jarima</b> solinadi — har bir ishchi uchun 1-marta 100 000 von, 2-marta 200 000 von, 3- va keyingi marta 500 000 von.", "i3": "Maqsad — forklift, qisilib qolish, yiqilish kabi og‘ir baxtsiz hodisalarning oldini olish.", "s2": "Qayerda o‘tiladi?", "s2body": "Telefon kamerasi bilan QR kodni skanerlang yoki quyidagi manzilni kiriting.", "b1": "Bepul", "b2": "Onlayn 3 soat", "b3": "18 tilda", "s3": "To‘rt qadam", "st1n": "Tilni tanlang", "st1": "Saytning yuqori qismidagi til tanlash bo‘limida o‘z tilingizni tanlang.", "st1s": "18 til: koreys, ingliz, xitoy, vetnam, nepal, birman, o‘zbek, mongol, bengal, tetum, sinhala, indonez, kxmer, urdu, laos, tay, qirg‘iz, tojik", "st2n": "Ro‘yxatdan o‘tish / kirish", "st2": "Naver, Kakao yoki Google akkauntingiz bo‘lsa, [SNS orqali kirish] bilan kiring. Akkaunt bo‘lmasa: [Ro‘yxatdan o‘tish] → [Jismoniy shaxs] → shartlarga rozilik → shaxsni tasdiqlash bosqichida telefon orqali tasdiqlash ishlamasa, <b>[Shaxsni tasdiqlay olmaydigan foydalanuvchi (chet elliklar, xorijda yashovchilar va boshq.) sifatida ro‘yxatdan o‘tish]</b> tugmasini bosing.", "st2s1": "Sababni tanlang (masalan, Koreyada yashovchi chet ellik) va faqat <b>elektron pochtani tasdiqlang</b>.", "st2s2": "Telefon raqami ixtiyoriy, faqat Koreya raqamlari qabul qilinadi. Login 4+ belgi / Parol 9+ belgi, kichik harf, raqam va maxsus belgi bilan", "st3n": "Kursga yozilish va 3 soat o‘qish (Kirgandan so‘ng)", "st3": "Kirgandan so‘ng yuqori menyudagi <b>[Kursga yozilish (수강신청)]</b> tugmasini bosing → Ro‘yxatdan o‘z tilingizdagi kursni tanlang → <b>[Yozilish (수강신청)]</b> tugmasini bosing (bepul) → <b>[Mening o‘qishim (나의 학습)]</b> bo‘limiga kirib 3 soatlik darsni to‘liq ko‘ring.", "st3s1": "Ariza: Har doim ochiq (Narxi: Bepul / Muddat: 30 kun)", "st3s2": "Tugatish talabi: <b>Progress 90%+ va Test 70%+</b> (videolarni ko‘rib, sodda testdan o‘tish)", "st4n": "Sertifikatni topshirish", "st4": "Tugatgach, [Sertifikat olish] bo‘limidan PDF faylni saqlang yoki chop etib, ob’ekt rahbariga (kompaniyaga) topshiring.", "note": "Bu qo‘llanma ariza berishga yordam beradi. Kimlar o‘tashi shartligi va kimlar ozod qilinishi haqidagi yakuniy ma’lumotni kosha.step.or.kr va Mehnat vazirligi sahifasidan tekshiring.", "help": "Yordam", "brand": "KOSHA chet ellik ishchilar uchun xavfsizlik treningi (STEP)", "tab": "🇺🇿 O‘zbekcha", "hero": "Bepul · onlayn 3 soat · 18 tilda", "cta": "Saytni ochish", "ctahint": "Tugma rasmiy saytni yangi oynada ochadi", "switchhint": "Tilni almashtirish uchun yuqoridagi tugmani bosing", "stepsword": "Qadam", "contact": "Yordam", "docfoot": "Bu sahifa chet ellik ishchilar uchun tayyorlandi.", "labelnote": "Saytning yuqorisidagi til menyusida o‘zbek tili 「우즈베크어(O‘zbek tili)」 deb yozilgan."}, "vi": {"title": "Đào tạo bắt buộc về An toàn và Sức khỏe cơ bản cho lao động nước ngoài", "badge": "Bắt buộc từ 08/01/2027", "s1": "Vì sao tôi bắt buộc phải học?", "i1": "Đây là <b>khóa đào tạo bắt buộc theo luật</b> — Điều 31-2 Luật An toàn và Sức khỏe lao động (công bố ngày 07/07/2026, có hiệu lực từ 08/01/2027).", "i1a": "Từ ngày 08/01/2027, công ty tuyển dụng lao động nước ngoài phải cho lao động học khóa này. (Bắt buộc với mọi lao động mới.)", "i1b": "Lao động đang làm việc cũng phải học trước và nộp chứng chỉ khi bên thuê (công ty đặt hàng) yêu cầu.", "i2": "Nếu không học, <b>công ty sẽ bị phạt</b> — 100.000 KRW (lần 1), 200.000 KRW (lần 2), 500.000 KRW (lần 3 trở đi) cho mỗi lao động.", "i3": "Mục đích là phòng ngừa tai nạn nghiêm trọng tại công trường như xe nâng, bị kẹt, ngã từ trên cao.", "s2": "Học ở đâu?", "s2body": "Dùng camera điện thoại quét mã QR, hoặc mở địa chỉ bên dưới.", "b1": "Miễn phí", "b2": "3 giờ trực tuyến", "b3": "18 ngôn ngữ", "s3": "Bốn bước", "st1n": "Chọn ngôn ngữ", "st1": "Chọn ngôn ngữ của bạn ở phần chọn ngôn ngữ phía trên trang web.", "st1s": "18 ngôn ngữ: Hàn, Anh, Trung, Việt, Nepal, Myanmar, Uzbek, Mông Cổ, Bengal, Tetum, Sinhala, Indonesia, Khmer, Urdu, Lào, Thái, Kyrgyz, Tajik", "st2n": "Đăng ký / Đăng nhập", "st2": "Nếu có tài khoản Naver, Kakao hoặc Google, hãy dùng [Đăng nhập SNS]. Nếu chưa có: [Đăng ký] → [Cá nhân] → đồng ý điều khoản → ở bước xác minh danh tính, nếu không xác minh được bằng điện thoại, hãy bấm <b>[Đăng ký cho người không thể xác minh danh tính (người nước ngoài, người ở nước ngoài…)]</b>.", "st2s1": "Chọn lý do (ví dụ: người nước ngoài sống tại Hàn Quốc) và chỉ cần <b>xác minh email</b>.", "st2s2": "Số điện thoại là mục không bắt buộc và chỉ nhận số Hàn Quốc. ID từ 4 ký tự / Mật khẩu từ 9 ký tự, gồm chữ thường, số và ký tự đặc biệt", "st3n": "Đăng ký khóa học & Học 3 giờ (Sau khi đăng nhập)", "st3": "Sau khi đăng nhập, bấm vào <b>[Đăng ký khóa học (수강신청)]</b> ở menu trên cùng → Chọn khóa bằng ngôn ngữ của bạn → Bấm nút <b>[Đăng ký (수강신청)]</b> (miễn phí) → Vào <b>[Khóa học của tôi (나의 학습)]</b> để vào lớp học và hoàn thành 3 giờ học video.", "st3s1": "Thời gian đăng ký: Quanh năm (Học phí: Miễn phí / Thời hạn: 30 ngày)", "st3s2": "Điều kiện hoàn thành: <b>Tiến độ 90%+ và Bài kiểm tra 70%+</b> (xem hết video và làm bài kiểm tra đơn giản)", "st4n": "Nộp chứng chỉ", "st4": "Khi học xong, vào [Cấp chứng chỉ] để lưu hoặc in PDF và nộp cho quản lý công trường (công ty).", "note": "Tờ hướng dẫn này giúp bạn đăng ký học. Về đối tượng bắt buộc và đối tượng được miễn, hãy xem kosha.step.or.kr và hướng dẫn của Bộ Lao động.", "help": "Hỗ trợ", "brand": "KOSHA Đào tạo an toàn cho lao động nước ngoài (STEP)", "tab": "🇻🇳 Tiếng Việt", "hero": "Miễn phí · 3 giờ trực tuyến · 18 ngôn ngữ", "cta": "Mở trang web", "ctahint": "Nút này mở trang chính thức ở cửa sổ mới", "switchhint": "Nhấn nút phía trên để đổi ngôn ngữ", "stepsword": "Bước", "contact": "Hỗ trợ", "docfoot": "Trang này dùng để hướng dẫn lao động nước ngoài.", "labelnote": "Trong menu ngôn ngữ ở đầu trang, tiếng Việt được ghi là 「베트남어(Tiếng Việt)」."}, "_contact": "교육내용 052-703-0385 · 시스템 041-580-4502 · step@koreatech.ac.kr"};
+const ORDER = ["ko","en","uz","vi"];
+const CONTACT = D._contact;
+
+function pickLang(){
+  const q = new URLSearchParams(location.search).get("lang");
+  if (q && D[q.toLowerCase()]) return q.toLowerCase();
+  const h = (location.hash||"").replace("#","").toLowerCase();
+  if (D[h]) return h;
+  const nav = (navigator.language||"ko").slice(0,2).toLowerCase();
+  if (nav === "vi") return "vi";
+  if (nav === "uz") return "uz";
+  if (nav === "ko") return "ko";
+  return nav === "en" ? "en" : "ko";
+}
+
+function render(lg){
+  const d = D[lg];
+  document.documentElement.lang = lg;
+  document.title = d.title;
+  document.getElementById("brand").textContent = d.brand;
+  document.getElementById("title").textContent = d.title;
+  document.getElementById("badge").textContent = d.badge;
+  document.getElementById("hero").textContent = d.hero;
+  document.getElementById("switchhint").textContent = d.switchhint;
+
+  // tabs
+  const g = document.getElementById("langgrid");
+  g.innerHTML = "";
+  ORDER.forEach(code => {
+    const b = document.createElement("button");
+    b.className = "lang";
+    b.type = "button";
+    b.textContent = D[code].tab;
+    b.setAttribute("aria-selected", code === lg ? "true" : "false");
+    b.onclick = () => { history.replaceState(null, "", "?lang=" + code); render(code); };
+    g.appendChild(b);
+  });
+
+  const steps = ["1","2","3","4"].map((k,i) => {
+    const name = d["st"+k+"n"];
+    let subs = "";
+    if (k === "1") subs = `<div class="sub">${d.st1s}</div><div class="sub labelnote">${d.labelnote}</div>`;
+    if (k === "2") subs = `<div class="sub">${d.st2s1}</div><div class="sub">${d.st2s2}</div>`;
+    if (k === "3") subs = `<div class="sub">${d.st3s}</div>`;
+    return `<div class="step"><div class="num">${i+1}</div><div class="bd">
+      <div class="nm">${name}</div><p class="p">${d["st"+k]}</p>${subs}</div></div>`;
+  }).join("");
+
+  document.getElementById("main").innerHTML = `
+    <section>
+      <h2><span class="n">1</span><span>${d.s1}</span></h2>
+      <div class="li"><span class="dot"></span><div class="bd">
+        <p class="p">${d.i1}</p>
+        <div class="sub">${d.i1a}</div>
+        <div class="sub">${d.i1b}</div></div></div>
+      <div class="li"><span class="dot"></span><div class="bd"><p class="p">${d.i2}</p></div></div>
+      <div class="li"><span class="dot"></span><div class="bd"><p class="p">${d.i3}</p></div></div>
+    </section>
+
+    <section>
+      <h2><span class="n">2</span><span>${d.s2}</span></h2>
+      <div class="card">
+        <div class="url"><small>https://</small>kosha.step.or.kr</div>
+        <p class="p" style="margin-top:7px">${d.s2body}</p>
+        <div class="pills"><span class="pill">${d.b1}</span><span class="pill">${d.b2}</span><span class="pill">${d.b3}</span></div>
+        <a class="bigbtn" href="https://kosha.step.or.kr" target="_blank" rel="noopener">${d.cta} ↗</a>
+        <div class="ctahint">${d.ctahint}</div>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="n">3</span><span>${d.s3}</span></h2>
+      <div>${steps}</div>
+    </section>
+  `;
+
+  document.getElementById("ft").innerHTML = `
+    <div class="help">${d.contact} <span>— ${CONTACT}</span></div>
+    <div class="note">${d.note}</div>
+    <div class="doc">${d.docfoot}</div>`;
+
+  const bar = document.getElementById("barlink");
+  bar.textContent = d.cta + "  ↗";
+  bar.href = "https://kosha.step.or.kr";
+
+  document.getElementById("main").classList.remove("fade");
+  void document.getElementById("main").offsetWidth;
+  document.getElementById("main").classList.add("fade");
+  window.scrollTo({top:0, behavior:"instant" in window ? "auto" : "auto"});
+}
+
+render(pickLang());
+</script>
+</body>
+</html>
