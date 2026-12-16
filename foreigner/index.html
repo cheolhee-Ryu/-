@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>외국인 현황 대시보드</title>
+<style>
+:root{
+  --navy:#16325c; --ink:#1c2430; --gray:#5d6673; --line:#c9d0da; --band:#eef2f7;
+  --red:#b3261e; --bg:#ffffff; --soft:#f7f9fb; --chipbg:#16325c; --chipfg:#ffffff;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --navy:#a9c5ea; --ink:#e7edf4; --gray:#93a1b1; --line:#33414f; --band:#18222d;
+         --red:#f29089; --bg:#0f1720; --soft:#141e28; --chipbg:#a9c5ea; --chipfg:#0f1720; }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--ink); font-size:13px; line-height:1.45;
+  font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;
+  word-break:keep-all;
+  padding:0 14px calc(28px + env(safe-area-inset-bottom));
+  max-width:1120px; margin:0 auto;
+  -webkit-text-size-adjust:100%;
+}
+/* ── 머리 ── */
+header.top{display:flex; align-items:flex-end; justify-content:space-between; gap:10px;
+  padding:16px 0 10px; border-bottom:2px solid var(--navy)}
+header.top h1{margin:0; font-size:20px; font-weight:800; letter-spacing:-.3px; color:var(--navy); line-height:1.2}
+header.top .sub{margin:4px 0 0; font-size:11px; color:var(--gray); line-height:1.35}
+header.top .asof{text-align:right; flex:none}
+header.top .asof b{display:block; font-size:13px; font-weight:800; font-variant-numeric:tabular-nums}
+header.top .asof span{font-size:10px; color:var(--gray)}
+/* ── 필터 ── */
+.filters{padding:10px 0 4px; border-bottom:1px solid var(--line)}
+.frow{display:flex; align-items:flex-start; gap:8px; padding:3px 0}
+.flabel{flex:none; width:30px; font-size:11px; color:var(--gray); padding-top:6px; letter-spacing:.04em}
+.seg{display:flex; flex-wrap:wrap; gap:4px; min-width:0; flex:1}
+.seg button{
+  font:inherit; font-size:12px; line-height:1; padding:6px 9px; cursor:pointer;
+  border:1px solid var(--line); border-radius:3px; background:transparent; color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+.seg button.on{background:var(--chipbg); border-color:var(--chipbg); color:var(--chipfg); font-weight:700}
+.tools{display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:8px 0 6px}
+.tools input[type=search]{
+  font:inherit; font-size:12.5px; flex:1 1 150px; min-width:0; padding:7px 9px;
+  border:1px solid var(--line); border-radius:3px; background:var(--soft); color:var(--ink);
+}
+.tools button,.tools .filebtn{
+  font:inherit; font-size:12px; padding:7px 10px; border:1px solid var(--line);
+  border-radius:3px; background:transparent; color:var(--ink); cursor:pointer; white-space:nowrap;
+}
+.tools .filebtn{display:inline-block}
+.tools button:active,.tools .filebtn:active{background:var(--band)}
+.msg{font-size:11.5px; color:var(--red); padding:2px 0 0}
+/* ── 핵심 수치 ── */
+.kpi{display:flex; padding:14px 0 12px; border-bottom:1px solid var(--line)}
+.kpi>div{flex:1 1 0; min-width:0; padding:0 9px; border-left:1px solid var(--line)}
+.kpi>div:first-child{border-left:0; padding-left:0}
+.kpi .n{font-size:25px; font-weight:800; color:var(--navy); line-height:1.05; letter-spacing:-.6px;
+  font-variant-numeric:tabular-nums}
+.kpi .n small{font-size:12px; font-weight:700; margin-left:1px}
+.kpi .l{margin-top:6px; font-size:10.5px; color:var(--gray); line-height:1.3}
+.kpi .warn .n{color:var(--red)}
+/* ── 탭 ── */
+.tabs{display:flex; gap:2px; margin-top:14px; border-bottom:1px solid var(--line)}
+.tabs button{
+  font:inherit; font-size:12.5px; padding:8px 12px; border:0; background:transparent;
+  color:var(--gray); cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px;
+}
+.tabs button.on{color:var(--navy); font-weight:800; border-bottom-color:var(--navy)}
+.tabs .cnt{font-weight:600; font-size:11px; color:var(--gray); margin-left:2px}
+/* ── 절 ── */
+h2{display:flex; align-items:baseline; gap:6px; margin:18px 0 7px; padding-left:7px;
+  border-left:3px solid var(--navy); font-size:12px; font-weight:800; color:var(--navy);
+  letter-spacing:.03em; line-height:1.3}
+h2 .cnt{font-weight:600; font-size:11px; color:var(--gray); letter-spacing:0}
+.note{margin:0 0 7px; font-size:11px; color:var(--gray); line-height:1.5}
+/* ── 표 ── */
+table{width:100%; border-collapse:collapse; table-layout:fixed}
+th,td{border-bottom:1px solid var(--line); padding:6px 5px; text-align:center; vertical-align:middle}
+th{font-size:10.5px; font-weight:700; color:var(--gray); background:var(--band);
+  border-top:1px solid var(--line); letter-spacing:.02em; line-height:1.25}
+td{font-size:12px; font-variant-numeric:tabular-nums}
+td.l,th.l{text-align:left}
+td.nm{text-align:left; font-weight:600}
+td.nm .nmt{display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+td.num{text-align:right; padding-right:7px}
+th.num{text-align:right; padding-right:7px}
+td.dt{white-space:nowrap}
+tr.sum td{background:var(--soft); font-weight:800}
+tr.pick td{background:var(--band)}
+tbody.row:hover td{background:var(--soft)}
+tbody.row{cursor:pointer}
+.gs{color:var(--gray); font-weight:400; font-size:10px}
+td .gs{display:block; line-height:1.2; margin-top:1px}
+.st{font-weight:700}
+.st-유효{color:var(--navy)}
+.st-만료{color:var(--red); font-weight:800}
+.st-확인불{color:var(--ink); font-weight:800; text-decoration:underline dotted}
+.dd{display:block; font-size:10px; color:var(--gray); font-variant-numeric:tabular-nums}
+.soon{color:var(--red); font-weight:700}
+.dup{font-size:9.5px; color:var(--gray); font-weight:400; margin-left:3px}
+.empty{padding:18px 0; font-size:12px; color:var(--gray); text-align:center}
+/* ── 상세 펼침 ── */
+tr.dtl td{background:var(--soft); text-align:left; padding:8px 9px 10px; border-bottom:1px solid var(--line)}
+td.dtl td{background:var(--soft); text-align:left; padding:8px 9px 10px; border-bottom:1px solid var(--line)}
+.dl{display:grid; grid-template-columns:56px 1fr; gap:3px 8px; font-size:11.5px; line-height:1.45}
+.dl dt{color:var(--gray); font-size:10.5px; padding-top:1px}
+.dl dd{margin:0}
+.dl .rec{color:var(--gray); font-size:10.5px}
+/* ── 꼬리 ── */
+footer{margin-top:22px; padding-top:10px; border-top:1px solid var(--line); font-size:10.5px; color:var(--gray); line-height:1.6}
+footer details{margin-top:4px}
+footer summary{cursor:pointer; font-size:10.5px; color:var(--gray)}
+footer ul{margin:5px 0 0; padding-left:16px}
+footer li{font-size:10.5px; word-break:break-all}
+/* ── 열 너비 (보이는 열만 합계 100%) ── */
+#list th:nth-child(1){width:21%} #list th:nth-child(2){width:11%} #list th:nth-child(3){width:8%}
+#list th:nth-child(4){width:7%}  #list th:nth-child(5){width:9%}  #list th:nth-child(6){width:9%}
+#list th:nth-child(7){width:10%} #list th:nth-child(8){width:6%}  #list th:nth-child(9){width:7%}
+#list th:nth-child(10){width:12%}
+#sum th:nth-child(1){width:24%} #sum th:nth-child(n+2){width:15.2%}
+#dup th:nth-child(1){width:34%} #dup th:nth-child(2){width:26%} #dup th:nth-child(3){width:10%}
+#dup th:nth-child(4){width:20%} #dup th:nth-child(5){width:10%}
+#visa th:nth-child(1){width:64px} #visa th:nth-child(2){width:56px}
+/* ── 좁은 화면: 열 줄이기 ── */
+@media (max-width:859px){
+  .c-permit,.c-site,.c-nat,.c-start,.c-days,.c-note{display:none}
+  #list th:nth-child(1){width:46%} #list th:nth-child(4){width:12%}
+  #list th:nth-child(7){width:26%} #list th:nth-child(9){width:16%}
+  #sum th:nth-child(1){width:26%} #sum th:nth-child(n+2){width:14.8%}
+  #dup th:nth-child(1){width:35%} #dup th:nth-child(2){width:25%} #dup th:nth-child(3){width:9%}
+  #dup th:nth-child(4){width:20%} #dup th:nth-child(5){width:11%}
+  td.dt{font-size:11.5px}
+  .kpi .n{font-size:22px}
+  header.top h1{font-size:18px}
+  tbody.row td{padding:7px 4px}
+}
+@media (min-width:860px){
+  .only-m{display:none}
+  body{font-size:13.5px}
+  th,td{padding:7px 8px}
+}
+/* ── 인쇄 ── */
+@media print{
+  @page{size:A4 landscape; margin:9mm}
+  body{max-width:none; padding:0; font-size:9pt; color:#000; background:#fff}
+  .filters,.tabs,.tools,.msg{display:none !important}
+  .c-permit,.c-start,.c-days,.c-note{display:table-cell !important}
+  .only-m{display:none !important}
+  .kpi .n{font-size:16pt}
+  th,td{font-size:8.2pt; padding:2.5px 3px; border-color:#9aa5b1}
+  a{text-decoration:none; color:inherit}
+  tbody.row{cursor:default}
+  .printhd{display:block !important}
+}
+.printhd{display:none; font-size:8.5pt; color:#333; margin-bottom:3mm}
+  .notice{margin:0 0 4mm; padding:10px 12px; border-radius:10px; background:#fff4e5; border:1px solid #eec38a;
+    color:#7a4a00; font-size:12.5px; line-height:1.5}
+  .notice b{color:#8a3b00}
+  @media print{ .notice{border-color:#bbb; background:#faf6ee; color:#000} }
+</style>
+
+<style id="dash-lock-style">
+#dash-lock{position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center;
+  background:var(--bg,#ffffff); padding:24px}
+#dash-lock[hidden]{display:none !important}
+#dash-lock .lock-card{width:100%; max-width:340px; border:1px solid var(--line,#c9d0da);
+  border-top:4px solid var(--navy,#16325c); border-radius:10px; padding:26px 22px 20px;
+  text-align:center; background:var(--bg,#ffffff)}
+#dash-lock h2{margin:0 0 4px; font-size:18px; font-weight:800; color:var(--navy,#16325c); letter-spacing:-.2px}
+#dash-lock .lock-sub{margin:0 0 16px; font-size:11.5px; color:var(--gray,#5d6673)}
+#dash-lock .pin-row{display:flex; gap:6px; justify-content:center}
+#dash-lock input{font:inherit; font-size:22px; letter-spacing:10px; text-align:center; width:150px;
+  padding:10px 6px 10px 16px; border:1px solid var(--line,#c9d0da); border-radius:6px;
+  background:var(--soft,#f7f9fb); color:var(--ink,#1c2430)}
+#dash-lock input::placeholder{font-size:12px; letter-spacing:0; color:var(--gray,#5d6673)}
+#dash-lock button{font:inherit; font-size:13px; font-weight:700; padding:0 16px; border:0; border-radius:6px;
+  background:var(--chipbg,#16325c); color:var(--chipfg,#ffffff); cursor:pointer}
+#dash-lock button:active{opacity:.8}
+#dash-lock .err{min-height:16px; margin:8px 0 0; font-size:11.5px; color:var(--red,#b3261e)}
+@media print{#dash-lock{display:none !important}}
+</style>
+</head>
+<body>
+<!-- PIN 잠금 오버레이 (배포본 전용 · 초기 PIN 0000) -->
+<div id="dash-lock" role="dialog" aria-modal="true" aria-labelledby="dash-lock-title">
+  <div class="lock-card">
+    <h2 id="dash-lock-title">외국인 현황 대시보드</h2>
+    <p class="lock-sub">제니엘시스템 택배사업팀 · 내부 열람용</p>
+    <form id="dash-lock-form" autocomplete="off">
+      <div class="pin-row">
+        <input id="dash-lock-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="PIN 4자리" aria-label="PIN 4자리">
+        <button type="submit">열기</button>
+      </div>
+      <p class="err" id="dash-lock-err" aria-live="polite"></p>
+    </form>
+  </div>
+</div>
+<script>
+(function(){
+  var KEY = "foreigner_dash_unlocked", PIN = "0000";
+  var lock = document.getElementById("dash-lock");
+  try{ if (sessionStorage.getItem(KEY) === "1") lock.hidden = true; }catch(e){}
+  var form = document.getElementById("dash-lock-form");
+  var inp = document.getElementById("dash-lock-pin");
+  var err = document.getElementById("dash-lock-err");
+  form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    if (inp.value === PIN) {
+      try{ sessionStorage.setItem(KEY, "1"); }catch(e){}
+      lock.hidden = true; err.textContent = "";
+    } else {
+      err.textContent = "PIN이 맞지 않습니다. 다시 입력하세요.";
+      inp.value = ""; inp.focus();
+    }
+  });
+  if (!lock.hidden) setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 60);
+})();
+</script>
+
+
+<header class="top">
+  <div>
+    <h1>외국인 근로자 현황</h1>
+    <p class="sub">CJ대한통운 수도권남부 C-4권역 · 작성 <b id="author">류철희</b> · <span id="team">제니엘시스템 택배사업팀</span></p>
+  </div>
+  <div class="asof"><b id="asof">—</b><span>기준일</span></div>
+</header>
+
+<div class="printhd" id="printhd"></div>
+
+<p class="notice" id="notice" hidden></p>
+
+<section class="filters">
+  <div class="frow"><span class="flabel">업체</span><div class="seg" id="seg-group"></div></div>
+  <div class="frow"><span class="flabel">서브</span><div class="seg" id="seg-site"></div></div>
+  <div class="frow"><span class="flabel">상태</span><div class="seg" id="seg-status"></div></div>
+  <div class="frow"><span class="flabel">비자</span><div class="seg" id="seg-visa"></div></div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="이름 · 국적 검색" autocomplete="off">
+    <button type="button" id="bt-csv">CSV</button>
+    <button type="button" id="bt-print" title="PC 브라우저에서는 PDF로 저장할 수 있습니다">인쇄/PDF</button>
+    <label class="filebtn">JSON 불러오기<input type="file" id="load" accept=".json,application/json" hidden></label>
+  </div>
+  <p class="msg" id="msg" hidden></p>
+</section>
+
+<section class="kpi" id="kpi">
+  <div><div class="n" id="k1">—</div><div class="l" id="k1l">실인원</div></div>
+  <div><div class="n" id="k2">—</div><div class="l" id="k2l">외국인비율</div></div>
+  <div><div class="n" id="k3">—</div><div class="l" id="k3l">유효</div></div>
+  <div class="warn"><div class="n" id="k4">—</div><div class="l" id="k4l">조치필요</div></div>
+</section>
+
+<nav class="tabs">
+  <button type="button" data-tab="list" class="on">근로자 명단<span class="cnt" id="tab-n"></span></button>
+  <button type="button" data-tab="dup">중복 인원 대조<span class="cnt" id="tab-dup"></span></button>
+</nav>
+
+<section id="view-list">
+  <h2>서브별 요약<span class="cnt" id="sum-cnt"></span></h2>
+  <table id="sum">
+    <thead><tr><th class="l">사업소</th><th class="num">실인원</th><th class="num">유효</th><th class="num">만료</th><th class="num">확인불</th><th class="num">외국인<br>비율</th></tr></thead>
+    <tbody id="sum-b"></tbody>
+  </table>
+
+  <h2>비자 분포<span class="cnt">선택 조건 기준</span></h2>
+  <table id="visa">
+    <thead><tr><th class="l">비자</th><th>인원</th><th class="l">현장 취업</th></tr></thead>
+    <tbody id="visa-b"></tbody>
+  </table>
+
+  <h2>근로자 명단<span class="cnt" id="list-cnt"></span></h2>
+  <table id="list">
+    <thead>
+      <tr>
+        <th class="l">이름</th><th class="l c-nat">국적</th><th class="l c-site">사업소</th><th>비자</th>
+        <th class="l c-permit">허가증</th><th class="c-start">체류시작</th><th>만료일</th>
+        <th class="num c-days">잔여</th><th>상태</th><th class="l c-note">비고</th>
+      </tr>
+    </thead>
+    <tbody id="list-b"></tbody>
+  </table>
+  <p class="empty" id="list-empty" hidden>조건에 맞는 인원이 없습니다.</p>
+</section>
+
+<section id="view-dup" hidden>
+  <h2>중복 인원 체류기간 대조<span class="cnt" id="dup-cnt"></span></h2>
+  <p class="note" id="dup-note"></p>
+  <table id="dup">
+    <thead><tr><th class="l">이름</th><th class="l">기록 사업소</th><th>기록</th><th>채택 만료일</th><th>상태</th></tr></thead>
+    <tbody id="dup-b"></tbody>
+  </table>
+  <p class="empty" id="dup-empty" hidden>조건에 맞는 중복 인원이 없습니다.</p>
+</section>
+
+<footer>
+  <div id="src">—</div>
+  <details>
+    <summary>원본 파일 목록 보기</summary>
+    <ul id="src-list"></ul>
+  </details>
+  <div id="built"></div>
+</footer>
+
+<script type="application/json" id="data">{"ref_date":"2026-12-16","ref_kr":"2026-12-16","persons":[{"name":"BENSONG EKOKOBE JUNIOR","nat":"카메룬","site":"평택A","site_code":"평택A","group":"오리진","visa":"D-2","permit":"없음","start":"2026-09-18","end":"2027-03-31","days":105,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"평택A","alts":[]},{"name":"CHINENYEZE UZOMA BENSON BENNETH","nat":"나이지리아","site":"평택A","site_code":"평택A","group":"오리진","visa":"G-1","permit":"없음","start":"2026-09-28","end":"2027-03-08","days":82,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"평택A","alts":[]},{"name":"DIOUBATE OUMAR","nat":"기니","site":"평택A","site_code":"평택A","group":"오리진","visa":"G-1","permit":"없음","start":"2026-07-16","end":"2027-01-21","days":36,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"평택A","alts":[]},{"name":"EGWUONWU CHINAZA BECKY","nat":"나이지리아","site":"평택A","site_code":"평택A","group":"오리진","visa":"D-2","permit":"없음","start":"2026-05-05","end":"2028-03-31","days":471,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"평택A","alts":[]},{"name":"ELUKE CHIEDOZIE KEN","nat":"나이지리아","site":"평택A","site_code":"평택A","group":"오리진","visa":"G-1","permit":"없음","start":"2026-08-06","end":"2027-02-17","days":63,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"평택A","alts":[]},{"name":"FOTOCK GUSTAVE FONG-ONYI","nat":"카메룬","site":"평택A","site_code":"평택A","group":"오리진","visa":"G-1","permit":"없음","start":"2026-06-08","end":"2026-12-10","days":-6,"status":"만료","note":"합법체류자","dup":false,"n":1,"src":"평택A","alts":[]},{"name":"FRU BLAISE ADEH ATANGA","nat":"카메룬","site":"평택A","site_code":"평택A","group":"오리진","visa":"D-2","permit":"없음","start":"2026-04-15","end":"2027-05-21","days":156,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"평택A","alts":[]},{"name":"IGBOKWE JUSTICE OBIOMA","nat":"나이지리아","site":"평택A","site_code":"평택A","group":"오리진","visa":"G-1","permit":"없음","start":"2026-02-23","end":"2027-02-13","days":59,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"평택A","alts":[]},{"name":"KAH RITA NDASI","nat":"카메룬","site":"평택A","site_code":"평택A","group":"오리진","visa":"G-1","permit":"없음","start":"2026-06-08","end":"2026-12-10","days":-6,"status":"만료","note":"합법체류자","dup":false,"n":1,"src":"평택A","alts":[]},{"name":"KARGBO ALFRED JAMES","nat":"시에라이온","site":"평택A","site_code":"평택A","group":"오리진","visa":"G-1","permit":"없음","start":"2026-07-07","end":"2026-12-12","days":-4,"status":"만료","note":"합법체류자","dup":false,"n":1,"src":"평택A","alts":[]},{"name":"KATO ENOCK","nat":"우간다","site":"평택A","site_code":"평택A","group":"오리진","visa":"D-2","permit":"없음","start":"2026-09-30","end":"2027-09-30","days":288,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"평택A","alts":[]},{"name":"MATUMAINI GAEL W-ATUNA","nat":"콩고","site":"평택A","site_code":"평택A","group":"오리진","visa":"D-2","permit":"없음","start":"2026-04-14","end":"2027-03-31","days":105,"status":"유효","note":"합법체류자","dup":true,"n":2,"src":"평택A","alts":[{"src":"평택A","site":"평택A","start":"2026-04-14","end":"2027-03-31","status":"유효"},{"src":"안성","site":"안성","start":"2026-04-14","end":"2027-03-31","status":"유효"}]},{"name":"MBIATAT EMMANUEL MBIANKEU","nat":"카메룬","site":"평택A","site_code":"평택A","group":"오리진","visa":"F-3","permit":"없음","start":"2026-07-30","end":"2027-02-11","days":57,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"평택A","alts":[]},{"name":"MOLONGA SIMON","nat":"카메룬","site":"평택A","site_code":"평택A","group":"오리진","visa":"D-10","permit":"없음","start":"2026-08-31","end":"2027-03-19","days":93,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"평택A","alts":[]},{"name":"MULINDWA DENIS","nat":"우간다","site":"평택A","site_code":"평택A","group":"오리진","visa":"D-10","permit":"없음","start":"2026-09-21","end":"2026-12-27","days":11,"status":"유효","note":"합법체류자","dup":true,"n":2,"src":"평택A","alts":[{"src":"평택A","site":"평택A","start":"2026-09-21","end":"2026-12-27","status":"유효"},{"src":"평택B","site":"평택B","start":"2026-09-21","end":"2026-12-27","status":"유효"}]},{"name":"OGWUEGBU PETER C-HUKWUDI","nat":"엔티가 바부다","site":"평택A","site_code":"평택A","group":"오리진","visa":"G-1","permit":"없음","start":"2026-05-11","end":"2026-11-30","days":-16,"status":"만료","note":"합법체류자","dup":false,"n":1,"src":"평택A","alts":[]},{"name":"SENKUBUGE MOSES","nat":"우간다","site":"평택A","site_code":"평택A","group":"오리진","visa":"D-10","permit":"없음","start":"2025-10-29","end":"2027-09-30","days":288,"status":"유효","note":"합법체류자","dup":true,"n":2,"src":"평택A","alts":[{"src":"평택A","site":"평택A","start":"2025-10-29","end":"2027-09-30","status":"유효"},{"src":"평택B","site":"평택B","start":"2025-10-29","end":"2027-09-30","status":"유효"}]},{"name":"TAKYI KWADWO","nat":"가나","site":"평택A","site_code":"평택A","group":"오리진","visa":"D-2","permit":"없음","start":"2026-09-23","end":"2027-03-31","days":105,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"평택A","alts":[]},{"name":"ATEHNCHONG CLETUS NDIA","nat":"카메룬","site":"평택B","site_code":"평택B","group":"오리진","visa":"D-10","permit":"없음","start":"2026-03-30","end":"2027-03-25","days":99,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"평택B","alts":[]},{"name":"AWAH PAMELA TANWIE","nat":"카메룬","site":"평택B","site_code":"평택B","group":"오리진","visa":"D-10","permit":"없음","start":"2026-03-25","end":"2026-09-26","days":-81,"status":"만료","note":"불법체류자","dup":false,"n":1,"src":"평택B","alts":[]},{"name":"BABO ZADO PRISCA TATIANA","nat":"코트디부아르","site":"평택B","site_code":"평택B","group":"오리진","visa":"F-2","permit":"없음","start":"2023-10-19","end":"2026-10-23","days":-54,"status":"만료","note":"불법체류자","dup":false,"n":1,"src":"평택B","alts":[]},{"name":"BAH THIERNO MADJ-OU","nat":"기니","site":"평택B","site_code":"평택B","group":"오리진","visa":"D-10","permit":"없음","start":"2026-02-23","end":"2027-02-13","days":59,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"평택B","alts":[]},{"name":"BEECHING STEPHANE E-BOT","nat":"카메룬","site":"평택B","site_code":"평택B","group":"오리진","visa":"D-10","permit":"없음","start":"2026-09-21","end":"2027-09-30","days":288,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"평택B","alts":[]},{"name":"DIALLO MAMADOU MOUCTAR","nat":"기니","site":"평택B","site_code":"평택B","group":"오리진","visa":"G-1","permit":"없음","start":"","end":"","days":null,"status":"확인불","note":"확인불","dup":false,"n":1,"src":"평택B","alts":[]},{"name":"EKOA NASABI MISODI","nat":"카메룬","site":"평택B","site_code":"평택B","group":"오리진","visa":"D-10","permit":"없음","start":"2026-01-15","end":"2027-01-15","days":30,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"평택B","alts":[]},{"name":"EZE IFEANYI CHINEDU","nat":"나이지리아","site":"평택B","site_code":"평택B","group":"오리진","visa":"G-1","permit":"없음","start":"2026-05-18","end":"2026-11-28","days":-18,"status":"만료","note":"불법체류자","dup":false,"n":1,"src":"평택B","alts":[]},{"name":"IHENACHO CHIMUANYA LUMEN CHRISTI CHILA","nat":"나이지리아","site":"평택B","site_code":"평택B","group":"오리진","visa":"D-2","permit":"없음","start":"2026-04-30","end":"2027-03-31","days":105,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"평택B","alts":[]},{"name":"KENMO KAMDEM BUR-EL OSVALDO","nat":"카메룬","site":"평택B","site_code":"평택B","group":"오리진","visa":"D-2","permit":"없음","start":"2026-03-11","end":"2028-03-31","days":471,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"평택B","alts":[]},{"name":"KOUADIO BROU YVES LAURENT","nat":"코트디부아르","site":"평택B","site_code":"평택B","group":"오리진","visa":"G-1","permit":"없음","start":"2026-08-28","end":"2027-08-28","days":255,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"평택B","alts":[]},{"name":"LENGAMOUN JOYCELINE","nat":"카메룬","site":"평택B","site_code":"평택B","group":"오리진","visa":"A-3","permit":"없음","start":"2025-07-03","end":"","days":null,"status":"확인불","note":"별도 확인 필요","dup":false,"n":1,"src":"평택B","alts":[]},{"name":"MAKOSHI OBED","nat":"나이지리아","site":"평택B","site_code":"평택B","group":"오리진","visa":"D-2","permit":"없음","start":"2026-08-31","end":"2027-02-10","days":56,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"평택B","alts":[]},{"name":"MOLEFE CHRISTOPHER MFANUFUTHI","nat":"남아프리카공화국","site":"평택B","site_code":"평택B","group":"오리진","visa":"G-1","permit":"없음","start":"2026-05-28","end":"2026-12-02","days":-14,"status":"만료","note":"불법체류자","dup":false,"n":1,"src":"평택B","alts":[]},{"name":"MUKEM RAJOU NIBAH","nat":"카메룬","site":"평택B","site_code":"평택B","group":"오리진","visa":"D-2","permit":"","start":"","end":"","days":null,"status":"확인불","note":"확인불","dup":false,"n":1,"src":"평택B","alts":[]},{"name":"MULBAH CHARLES PAPAY","nat":"라이베리아","site":"평택B","site_code":"평택B","group":"오리진","visa":"G-1","permit":"없음","start":"2024-10-24","end":"2025-04-14","days":-611,"status":"만료","note":"불법체류자","dup":false,"n":1,"src":"평택B","alts":[]},{"name":"NGANKONG KAMDEM STEVE DUVAL","nat":"카메룬","site":"평택B","site_code":"평택B","group":"오리진","visa":"D-2","permit":"없음","start":"2025-03-06","end":"2027-03-31","days":105,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"평택B","alts":[]},{"name":"NKOO FREDERIC","nat":"카메룬","site":"평택B","site_code":"평택B","group":"오리진","visa":"D-2","permit":"없음","start":"2025-03-06","end":"2027-03-31","days":105,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"평택B","alts":[]},{"name":"NWOKE CHIBUZOR BARNABAS","nat":"나이지리아","site":"평택B","site_code":"평택B","group":"오리진","visa":"G-1","permit":"없음","start":"2026-09-29","end":"2027-03-17","days":91,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"평택B","alts":[]},{"name":"POKA JOSE MIBIYA","nat":"콩고","site":"평택B","site_code":"평택B","group":"오리진","visa":"G-1","permit":"없음","start":"2026-04-21","end":"2026-10-27","days":-50,"status":"만료","note":"불법체류자","dup":false,"n":1,"src":"평택B","alts":[]},{"name":"RACHEL FUMENJEH AZEH","nat":"카메룬","site":"평택B","site_code":"평택B","group":"오리진","visa":"D-10","permit":"없음","start":"2024-03-18","end":"2024-09-18","days":-819,"status":"만료","note":"불법체류자","dup":false,"n":1,"src":"평택B","alts":[]},{"name":"SAIDI THANDEKA","nat":"남아프리카공화국","site":"평택B","site_code":"평택B","group":"오리진","visa":"G-1","permit":"없음","start":"2026-05-28","end":"2026-12-12","days":-4,"status":"만료","note":"불법체류자","dup":false,"n":1,"src":"평택B","alts":[]},{"name":"TAO EDWIGE DAVILLA","nat":"코트디부아르","site":"평택B","site_code":"평택B","group":"오리진","visa":"G-1","permit":"없음","start":"2026-06-23","end":"2026-12-23","days":7,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"평택B","alts":[]},{"name":"TAPNJONG DESMOND RINGNYU","nat":"카메룬","site":"평택B","site_code":"평택B","group":"오리진","visa":"G-1","permit":"없음","start":"2026-06-10","end":"2026-12-10","days":-6,"status":"만료","note":"불법체류자","dup":false,"n":1,"src":"평택B","alts":[]},{"name":"VANISSA NGEKWI AZEH","nat":"카메룬","site":"평택B","site_code":"평택B","group":"오리진","visa":"D-10","permit":"없음","start":"2026-09-23","end":"2027-09-30","days":288,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"평택B","alts":[]},{"name":"AWOKE CHARLES CHUKWUMA","nat":"나이지리아","site":"안성","site_code":"안성","group":"오리진","visa":"G-1","permit":"없음","start":"2026-06-05","end":"2026-12-05","days":-11,"status":"만료","note":"불법체류자","dup":false,"n":1,"src":"안성","alts":[]},{"name":"BAZALAKI ISAAC LOGAN","nat":"우간다","site":"안성","site_code":"안성","group":"오리진","visa":"G-1","permit":"없음","start":"2026-08-04","end":"2027-02-11","days":57,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"안성","alts":[]},{"name":"FLOMO JOMAH K","nat":"라이베리아","site":"안성","site_code":"안성","group":"오리진","visa":"G-1","permit":"없음","start":"2026-09-30","end":"2027-09-30","days":288,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"안성","alts":[]},{"name":"HAIDRA BAKAYE","nat":"기니","site":"안성","site_code":"안성","group":"오리진","visa":"G-1","permit":"없음","start":"2026-05-09","end":"2026-12-13","days":-3,"status":"만료","note":"불법체류자","dup":false,"n":1,"src":"안성","alts":[]},{"name":"MUSAFIRI MEDARD DIBALA","nat":"콩고","site":"안성","site_code":"안성","group":"오리진","visa":"D-4","permit":"없음","start":"2026-09-21","end":"2027-03-21","days":95,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"안성","alts":[]},{"name":"OKOYE CHINWEZE SPHAMANDLA","nat":"남아프리카공화국","site":"안성","site_code":"안성","group":"오리진","visa":"G-1","permit":"없음","start":"2026-08-06","end":"2027-02-17","days":63,"status":"유효","note":"합법체류자","dup":true,"n":2,"src":"안성","alts":[{"src":"안성","site":"안성","start":"2026-08-06","end":"2027-02-17","status":"유효"},{"src":"안성","site":"안성","start":"2026-08-06","end":"2027-02-17","status":"유효"}]},{"name":"OLAYIGBADEOPE OLUWAMAYOWA AHMED","nat":"나이지리아","site":"안성","site_code":"안성","group":"오리진","visa":"D-10","permit":"없음","start":"2026-03-21","end":"2027-03-31","days":105,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"안성","alts":[]},{"name":"OSUIWU PRACIOURS UCHECHUKU","nat":"나이지리아","site":"안성","site_code":"안성","group":"오리진","visa":"D-2","permit":"없음","start":"2026-09-14","end":"2028-03-30","days":470,"status":"유효","note":"합법체류자","dup":true,"n":2,"src":"안성","alts":[{"src":"평택B","site":"평택B","start":"2026-05-06","end":"2026-11-08","status":"만료"},{"src":"안성","site":"안성","start":"2026-09-14","end":"2028-03-30","status":"유효"}]},{"name":"SAKWE JERMIAH BEKOMBE","nat":"카메룬","site":"안성","site_code":"안성","group":"오리진","visa":"D-10","permit":"없음","start":"2026-04-14","end":"2027-01-27","days":42,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"안성","alts":[]},{"name":"WAITHIRE JERRYL WONJIN","nat":"케냐","site":"안성","site_code":"안성","group":"오리진","visa":"D-2","permit":"없음","start":"2026-09-30","end":"2027-03-31","days":105,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"안성","alts":[]},{"name":"ZOEGAR BUSTER RAY","nat":"라이베리아","site":"안성","site_code":"안성","group":"오리진","visa":"G-1","permit":"없음","start":"2026-10-02","end":"2027-09-30","days":288,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"안성","alts":[]},{"name":"ngoe MARTIN NGONO","nat":"카메룬","site":"안성","site_code":"안성","group":"오리진","visa":"D-2","permit":"없음","start":"2026-03-31","end":"2026-09-30","days":-77,"status":"만료","note":"불법체류자","dup":false,"n":1,"src":"안성","alts":[]},{"name":"ACHENEF HABTAMU ASMARE","nat":"에티오피아","site":"기흥","site_code":"기흥A","group":"글로컬","visa":"D-2","permit":"없음","start":"2023-10-14","end":"2024-09-30","days":-807,"status":"만료","note":"불법체류자","dup":false,"n":1,"src":"기흥 관리대장","alts":[]},{"name":"ANIKE VALENTINE OBIAJULU","nat":"나이지리아","site":"기흥","site_code":"기흥A","group":"글로컬","visa":"D-2","permit":"없음","start":"2026-04-25","end":"2027-03-31","days":105,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"기흥 관리대장","alts":[]},{"name":"ANYANWU NNAMDI O-BINNA","nat":"나이지리아","site":"기흥","site_code":"기흥A","group":"글로컬","visa":"D-2","permit":"없음","start":"2026-03-05","end":"2027-02-27","days":73,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"기흥 관리대장","alts":[]},{"name":"BAIDOO JOSEPH KO-JO","nat":"가나","site":"기흥","site_code":"기흥A","group":"글로컬","visa":"D-2","permit":"없음","start":"2025-10-20","end":"2026-09-30","days":-77,"status":"만료","note":"불법체류자","dup":false,"n":1,"src":"기흥 관리대장","alts":[]},{"name":"Emmanuel","nat":"","site":"기흥","site_code":"기흥A","group":"글로컬","visa":"-","permit":"","start":"","end":"","days":null,"status":"확인불","note":"","dup":false,"n":1,"src":"기흥 관리대장","alts":[]},{"name":"GASORE ESPOIR","nat":"브룬디","site":"기흥","site_code":"기흥A","group":"글로컬","visa":"D-10","permit":"없음","start":"2026-03-19","end":"2027-04-04","days":109,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"기흥 관리대장","alts":[]},{"name":"GEBREMARIAM KFLE NGUSE","nat":"에티오피아","site":"기흥","site_code":"기흥A","group":"글로컬","visa":"G-1","permit":"없음","start":"2026-04-17","end":"2026-10-13","days":-64,"status":"만료","note":"불법체류자","dup":false,"n":1,"src":"기흥 관리대장","alts":[]},{"name":"HAILE G SELASSIE G LIBANOS","nat":"에티오피아","site":"기흥","site_code":"기흥A","group":"글로컬","visa":"D-10","permit":"없음","start":"2026-09-21","end":"2027-02-26","days":72,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"기흥 관리대장","alts":[]},{"name":"KWIZERA INNOCENT","nat":"브룬디","site":"기흥","site_code":"기흥A","group":"글로컬","visa":"D-2","permit":"없음","start":"2026-04-24","end":"2027-03-31","days":105,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"기흥 관리대장","alts":[]},{"name":"MANARIYO JEAN BO-SCO","nat":"브룬디","site":"기흥","site_code":"기흥A","group":"글로컬","visa":"D-2","permit":"없음","start":"2026-03-13","end":"2028-03-31","days":471,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"기흥 관리대장","alts":[]},{"name":"MANIRATANGA THIE-RRY","nat":"브룬디","site":"기흥","site_code":"기흥A","group":"글로컬","visa":"D-2","permit":"없음","start":"2026-01-16","end":"2027-03-31","days":105,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"기흥 관리대장","alts":[]},{"name":"NDIZEYE CHARLES","nat":"브룬디","site":"기흥","site_code":"기흥A","group":"글로컬","visa":"D-10","permit":"없음","start":"2026-03-25","end":"2027-03-26","days":100,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"기흥 관리대장","alts":[]},{"name":"NIKUZE JEAN BERT-RAND","nat":"브룬디","site":"기흥","site_code":"기흥A","group":"글로컬","visa":"D-2","permit":"없음","start":"2025-09-17","end":"2027-09-30","days":288,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"기흥 관리대장","alts":[]},{"name":"NYUHUYE YANN SAC-HA","nat":"브룬디","site":"기흥","site_code":"기흥A","group":"글로컬","visa":"D-10","permit":"없음","start":"2026-03-10","end":"2027-03-11","days":85,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"기흥 관리대장","alts":[]},{"name":"OROCK ENOW KELVIN","nat":"카메룬","site":"기흥","site_code":"기흥A","group":"글로컬","visa":"D-2","permit":"없음","start":"2026-10-07","end":"2027-09-02","days":260,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"기흥 관리대장","alts":[]},{"name":"Shubira","nat":"","site":"기흥","site_code":"기흥A","group":"글로컬","visa":"-","permit":"","start":"","end":"","days":null,"status":"확인불","note":"","dup":false,"n":1,"src":"기흥 관리대장","alts":[]},{"name":"ABBOS","nat":"","site":"처인","site_code":"처인","group":"글로컬","visa":"-","permit":"","start":"","end":"","days":null,"status":"확인불","note":"","dup":false,"n":1,"src":"처인 관리대장","alts":[]},{"name":"ABDULLAEV KHABIB-ULLO","nat":"우즈베키스탄","site":"처인","site_code":"처인","group":"글로컬","visa":"D-10","permit":"없음","start":"2026-02-23","end":"2027-07-19","days":215,"status":"유효","note":"합법체류자","dup":true,"n":2,"src":"처인 명단","alts":[{"src":"처인 관리대장","site":"처인","start":"2026-02-23","end":"2026-08-23","status":"만료"},{"src":"처인 명단","site":"처인","start":"2026-02-23","end":"2027-07-19","status":"유효"}]},{"name":"ABDUVAKHOBOV BEK-HZODBEK SHERZOD UGLI","nat":"우즈베키스탄","site":"처인","site_code":"처인","group":"글로컬","visa":"D-2","permit":"없음","start":"2025-10-14","end":"2027-07-19","days":215,"status":"유효","note":"합법체류자","dup":true,"n":2,"src":"처인 명단","alts":[{"src":"처인 관리대장","site":"처인","start":"2025-10-14","end":"2026-09-30","status":"만료"},{"src":"처인 명단","site":"처인","start":"2025-10-14","end":"2027-07-19","status":"유효"}]},{"name":"AMIR ESMAEL","nat":"카자흐스탄","site":"처인","site_code":"처인","group":"글로컬","visa":"D-2","permit":"없음","start":"2025-09-02","end":"2026-09-30","days":-77,"status":"만료","note":"불법체류자","dup":false,"n":1,"src":"처인 관리대장","alts":[]},{"name":"AMIR TEMUR ILIYAS","nat":"카자흐스탄","site":"처인","site_code":"처인","group":"글로컬","visa":"D-2","permit":"없음","start":"2025-09-14","end":"2026-09-30","days":-77,"status":"만료","note":"불법체류자","dup":false,"n":1,"src":"처인 관리대장","alts":[]},{"name":"ANVARBEKOV MUKHA-MMADKODIR OTABEK UGLI","nat":"우즈베키스탄","site":"처인","site_code":"처인","group":"글로컬","visa":"D-2","permit":"없음","start":"2025-02-03","end":"2027-07-19","days":215,"status":"유효","note":"합법체류자","dup":true,"n":2,"src":"처인 명단","alts":[{"src":"처인 관리대장","site":"처인","start":"2025-02-03","end":"2027-03-31","status":"유효"},{"src":"처인 명단","site":"처인","start":"2025-02-03","end":"2027-07-19","status":"유효"}]},{"name":"BAMBA ALY MOHAMED","nat":"기니","site":"처인","site_code":"처인","group":"글로컬","visa":"G-1","permit":"없음","start":"2026-06-15","end":"2027-07-19","days":215,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"처인 명단","alts":[]},{"name":"DAVIS D EDWIN SA-CKIE","nat":"라이베리아","site":"처인","site_code":"처인","group":"글로컬","visa":"D-2","permit":"없음","start":"2025-07-17","end":"2027-07-19","days":215,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"처인 명단","alts":[]},{"name":"DONZO MOHAMMED M","nat":"라이베리아","site":"처인","site_code":"처인","group":"글로컬","visa":"D-10","permit":"없음","start":"2026-06-08","end":"2027-07-19","days":215,"status":"유효","note":"합법체류자","dup":true,"n":2,"src":"처인 명단","alts":[{"src":"처인 관리대장","site":"처인","start":"2025-09-22","end":"2026-03-22","status":"만료"},{"src":"처인 명단","site":"처인","start":"2026-06-08","end":"2027-07-19","status":"유효"}]},{"name":"EDWIN","nat":"","site":"처인","site_code":"처인","group":"글로컬","visa":"-","permit":"","start":"","end":"","days":null,"status":"확인불","note":"","dup":false,"n":1,"src":"처인 관리대장","alts":[]},{"name":"KANNEH ALIEU M","nat":"라이베리아","site":"처인","site_code":"처인","group":"글로컬","visa":"G-1","permit":"없음","start":"2026-06-08","end":"2027-07-19","days":215,"status":"유효","note":"합법체류자","dup":true,"n":2,"src":"처인 명단","alts":[{"src":"처인 관리대장","site":"처인","start":"2026-06-15","end":"2027-01-26","status":"유효"},{"src":"처인 명단","site":"처인","start":"2026-06-08","end":"2027-07-19","status":"유효"}]},{"name":"KEITA","nat":"","site":"처인","site_code":"처인","group":"글로컬","visa":"-","permit":"","start":"","end":"","days":null,"status":"확인불","note":"","dup":false,"n":1,"src":"처인 관리대장","alts":[]},{"name":"KODIRJONOV SAIDU- MAR SALIMJON UGLI","nat":"우즈베키스탄","site":"처인","site_code":"처인","group":"글로컬","visa":"D-4","permit":"없음","start":"2025-09-08","end":"2027-07-19","days":215,"status":"유효","note":"합법체류자","dup":true,"n":2,"src":"처인 명단","alts":[{"src":"처인 관리대장","site":"처인","start":"2025-09-08","end":"2026-03-08","status":"만료"},{"src":"처인 명단","site":"처인","start":"2025-09-08","end":"2027-07-19","status":"유효"}]},{"name":"KOMARA MOHAMED I-SMAEL","nat":"기니","site":"처인","site_code":"처인","group":"글로컬","visa":"G-1","permit":"없음","start":"2026-05-15","end":"2026-11-17","days":-29,"status":"만료","note":"불법체류자","dup":false,"n":1,"src":"처인 관리대장","alts":[]},{"name":"NGORAN BETRAND S-ENYUY","nat":"카메룬","site":"처인","site_code":"처인","group":"글로컬","visa":"G-1","permit":"없음","start":"2026-09-03","end":"2027-07-19","days":215,"status":"유효","note":"합법체류자","dup":true,"n":2,"src":"처인 명단","alts":[{"src":"처인 관리대장","site":"처인","start":"2025-11-11","end":"2026-04-22","status":"만료"},{"src":"처인 명단","site":"처인","start":"2026-09-03","end":"2027-07-19","status":"유효"}]},{"name":"OBI FRANCIS OYINBO","nat":"나이지리아","site":"처인","site_code":"처인","group":"글로컬","visa":"G-1","permit":"없음","start":"2026-05-15","end":"2026-11-17","days":-29,"status":"만료","note":"불법체류자","dup":false,"n":1,"src":"처인 관리대장","alts":[]},{"name":"OLIVEIRA VICTOR","nat":"모잠비크","site":"처인","site_code":"처인","group":"글로컬","visa":"G-1","permit":"없음","start":"2026-05-26","end":"2027-07-19","days":215,"status":"유효","note":"합법체류자","dup":true,"n":2,"src":"처인 명단","alts":[{"src":"처인 관리대장","site":"처인","start":"2026-05-26","end":"2026-11-26","status":"만료"},{"src":"처인 명단","site":"처인","start":"2026-05-26","end":"2027-07-19","status":"유효"}]},{"name":"PAULO DOMINGOS V-ICENTE","nat":"앙골라","site":"처인","site_code":"처인","group":"글로컬","visa":"G-1","permit":"없음","start":"2026-06-05","end":"2026-12-05","days":-11,"status":"만료","note":"합법체류자","dup":false,"n":1,"src":"처인 관리대장","alts":[]},{"name":"SHAKHOBOV SHAKHZOD","nat":"우즈베키스탄","site":"처인","site_code":"처인","group":"글로컬","visa":"D-4","permit":"없음","start":"2026-10-01","end":"2027-07-19","days":215,"status":"유효","note":"합법체류자","dup":true,"n":2,"src":"처인 명단","alts":[{"src":"처인 관리대장","site":"처인","start":"2023-03-13","end":"2023-07-16","status":"만료"},{"src":"처인 명단","site":"처인","start":"2026-10-01","end":"2027-07-19","status":"유효"}]},{"name":"SUNDAY ODINAKA M-OSES","nat":"나이지리아","site":"처인","site_code":"처인","group":"글로컬","visa":"G-1","permit":"없음","start":"2026-10-19","end":"2027-07-19","days":215,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"처인 명단","alts":[]},{"name":"고드리","nat":"","site":"처인","site_code":"처인","group":"글로컬","visa":"-","permit":"","start":"","end":"","days":null,"status":"확인불","note":"","dup":false,"n":1,"src":"처인 관리대장","alts":[]},{"name":"로마","nat":"","site":"처인","site_code":"처인","group":"글로컬","visa":"-","permit":"","start":"","end":"","days":null,"status":"확인불","note":"","dup":false,"n":1,"src":"처인 관리대장","alts":[]},{"name":"베키","nat":"","site":"처인","site_code":"처인","group":"글로컬","visa":"-","permit":"","start":"","end":"","days":null,"status":"확인불","note":"","dup":false,"n":1,"src":"처인 관리대장","alts":[]},{"name":"자와","nat":"","site":"처인","site_code":"처인","group":"글로컬","visa":"-","permit":"","start":"","end":"","days":null,"status":"확인불","note":"","dup":false,"n":1,"src":"처인 관리대장","alts":[]},{"name":"잠시드","nat":"","site":"처인","site_code":"처인","group":"글로컬","visa":"-","permit":"","start":"","end":"","days":null,"status":"확인불","note":"","dup":false,"n":1,"src":"처인 관리대장","alts":[]},{"name":"CHERON FRITZ JUN-IOR OSCAR","nat":"하티","site":"동탄","site_code":"동탄","group":"글로컬","visa":"G-1","permit":"없음","start":"2026-10-08","end":"2027-10-11","days":299,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"동탄2 관리대장","alts":[]},{"name":"DIAKITE MAMOUDOU","nat":"기니","site":"동탄","site_code":"동탄","group":"글로컬","visa":"G-1","permit":"없음","start":"2026-08-06","end":"2027-01-23","days":38,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"동탄2 관리대장","alts":[]},{"name":"DIBA PELEKAY GRA-DY","nat":"콩고","site":"동탄","site_code":"동탄","group":"글로컬","visa":"D-2","permit":"없음","start":"2026-09-22","end":"2027-03-31","days":105,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"동탄1 관리대장","alts":[]},{"name":"DIENG MAMADOU MOUST- APHA","nat":"세네갈","site":"동탄","site_code":"동탄","group":"글로컬","visa":"G-1","permit":"없음","start":"2017-12-12","end":"2018-03-16","days":-3197,"status":"만료","note":"불법체류자","dup":false,"n":1,"src":"동탄2 관리대장","alts":[]},{"name":"DRAME MAMADOY","nat":"남아프리카 공화국","site":"동탄","site_code":"동탄","group":"글로컬","visa":"G-1","permit":"없음","start":"2026-04-30","end":"2026-11-02","days":-44,"status":"만료","note":"불법체류자","dup":false,"n":1,"src":"동탄2 관리대장","alts":[]},{"name":"EZIKE CHINEDU CH-RISTOPHER","nat":"나이지리아","site":"동탄","site_code":"동탄","group":"글로컬","visa":"G-1","permit":"없음","start":"2026-03-30","end":"2026-09-26","days":-81,"status":"만료","note":"불법체류자","dup":false,"n":1,"src":"동탄1 관리대장","alts":[]},{"name":"KABA MAMAOUDOU","nat":"기니","site":"동탄","site_code":"동탄","group":"글로컬","visa":"G-1","permit":"없음","start":"2026-08-06","end":"2027-01-23","days":38,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"동탄2 관리대장","alts":[]},{"name":"KHIMALO MHOLI","nat":"남아프리카 공화국","site":"동탄","site_code":"동탄","group":"글로컬","visa":"G-1","permit":"없음","start":"2026-09-29","end":"2026-11-28","days":-18,"status":"만료","note":"합법체류자","dup":false,"n":1,"src":"동탄1 관리대장","alts":[]},{"name":"KONNEH ABRAHIM","nat":"라이베리아","site":"동탄","site_code":"동탄","group":"글로컬","visa":"G-1","permit":"없음","start":"2026-02-27","end":"2026-09-01","days":-106,"status":"만료","note":"불법체류자","dup":false,"n":1,"src":"동탄1 관리대장","alts":[]},{"name":"MENDY MICHAEL","nat":"잠비아","site":"동탄","site_code":"동탄","group":"글로컬","visa":"G-1","permit":"없음","start":"2026-04-24","end":"2026-10-25","days":-52,"status":"만료","note":"불법체류자","dup":false,"n":1,"src":"동탄1 관리대장","alts":[]},{"name":"NABE MAMOUDOU","nat":"기니","site":"동탄","site_code":"동탄","group":"글로컬","visa":"G-1","permit":"없음","start":"2018-10-02","end":"2019-01-11","days":-2896,"status":"만료","note":"불법체류자","dup":false,"n":1,"src":"동탄1 관리대장","alts":[]},{"name":"NKOMBE CHADRAC B-OMETE","nat":"콩고","site":"동탄","site_code":"동탄","group":"글로컬","visa":"G-1","permit":"없음","start":"2026-10-12","end":"2027-04-19","days":124,"status":"유효","note":"합법체류자","dup":false,"n":1,"src":"동탄2 관리대장","alts":[]},{"name":"TAMBADOU MAMADOU","nat":"말리","site":"동탄","site_code":"동탄","group":"글로컬","visa":"G-1","permit":"없음","start":"2019-07-22","end":"2026-02-01","days":-318,"status":"만료","note":"불법체류자","dup":false,"n":1,"src":"동탄1 관리대장","alts":[]},{"name":"ABDUSATTOROV MAN-SURBEK ABDURASUL UGLI","nat":"우즈베키스탄","site":"MP","site_code":"MP","group":"글로컬","visa":"D-2","permit":"없음","start":"2026-09-30","end":"2027-03-31","days":105,"status":"유효","note":"합법체류자","dup":true,"n":2,"src":"MP 명단","alts":[{"src":"MP 명단","site":"MP","start":"2026-09-30","end":"2027-03-31","status":"유효"},{"src":"기흥MP 명단","site":"MP","start":"2026-09-30","end":"2027-03-31","status":"유효"}]},{"name":"ABRAEV DILMUROD NUR-IDDIN UGLI","nat":"우즈베키스탄","site":"MP","site_code":"MP","group":"글로컬","visa":"D-2","permit":"없음","start":"2023-10-04","end":"2024-09-30","days":-807,"status":"만료","note":"불법체류자","dup":false,"n":1,"src":"MP 명단","alts":[]},{"name":"DO HOANG NAM","nat":"베트남","site":"MP","site_code":"MP","group":"글로컬","visa":"D-4","permit":"없음","start":"2026-05-29","end":"2026-11-28","days":-18,"status":"만료","note":"불법체류자","dup":true,"n":2,"src":"MP 명단","alts":[{"src":"MP 명단","site":"MP","start":"2026-05-29","end":"2026-11-28","status":"만료"},{"src":"기흥MP 명단","site":"MP","start":"2026-05-29","end":"2026-11-28","status":"만료"}]},{"name":"FAYZULLAEV SAYDU-LLO GAYBULLO UGLI","nat":"우즈베키스탄","site":"MP","site_code":"MP","group":"글로컬","visa":"D-10","permit":"없음","start":"2026-04-07","end":"2027-04-07","days":112,"status":"유효","note":"합법체류자","dup":true,"n":2,"src":"MP 명단","alts":[{"src":"MP 명단","site":"MP","start":"2026-04-07","end":"2027-04-07","status":"유효"},{"src":"기흥MP 명단","site":"MP","start":"2026-04-07","end":"2027-04-07","status":"유효"}]},{"name":"HUYNH NGUYEN CHIKHUONG","nat":"베트남","site":"MP","site_code":"MP","group":"글로컬","visa":"D-4","permit":"없음","start":"2026-03-13","end":"2026-09-13","days":-94,"status":"만료","note":"불법체류자","dup":true,"n":2,"src":"MP 명단","alts":[{"src":"MP 명단","site":"MP","start":"2026-03-13","end":"2026-09-13","status":"만료"},{"src":"기흥MP 명단","site":"MP","start":"2026-03-13","end":"2026-09-13","status":"만료"}]},{"name":"NGUYEN MINH CHIEN","nat":"베트남","site":"MP","site_code":"MP","group":"글로컬","visa":"D-4","permit":"없음","start":"2021-02-23","end":"2022-03-31","days":-1721,"status":"만료","note":"불법체류자","dup":false,"n":1,"src":"MP 명단","alts":[]},{"name":"RISKIMBAEV MUZAF-FAR ISROILJON UG-LI","nat":"우즈베키스탄","site":"MP","site_code":"MP","group":"글로컬","visa":"D-2","permit":"없음","start":"2026-02-09","end":"2027-03-31","days":105,"status":"유효","note":"합법체류자","dup":true,"n":2,"src":"MP 명단","alts":[{"src":"MP 명단","site":"MP","start":"2026-02-09","end":"2027-03-31","status":"유효"},{"src":"기흥MP 명단","site":"MP","start":"2026-02-09","end":"2027-03-31","status":"유효"}]},{"name":"SAMIDULLAEV MARD-ONBEK GOLIBJON U-GLI","nat":"우즈베키스탄","site":"MP","site_code":"MP","group":"글로컬","visa":"D-10","permit":"없음","start":"2026-03-17","end":"2027-03-18","days":92,"status":"유효","note":"합법체류자","dup":true,"n":2,"src":"MP 명단","alts":[{"src":"MP 명단","site":"MP","start":"2026-03-17","end":"2027-03-18","status":"유효"},{"src":"기흥MP 명단","site":"MP","start":"2026-03-17","end":"2027-03-18","status":"유효"}]},{"name":"SOLIJONOV SAMAND-AR KHOSHIMJON UG-LI","nat":"우즈베키스탄","site":"MP","site_code":"MP","group":"글로컬","visa":"D-2","permit":"없음","start":"2026-03-16","end":"2027-03-31","days":105,"status":"유효","note":"합법체류자","dup":true,"n":2,"src":"MP 명단","alts":[{"src":"MP 명단","site":"MP","start":"2026-03-16","end":"2027-03-31","status":"유효"},{"src":"기흥MP 명단","site":"MP","start":"2026-03-16","end":"2027-03-31","status":"유효"}]},{"name":"띠","nat":"베트남","site":"MP","site_code":"MP","group":"글로컬","visa":"-","permit":"없음","start":"","end":"","days":null,"status":"확인불","note":"불법체류자","dup":false,"n":1,"src":"MP 명단","alts":[]},{"name":"마틴","nat":"우즈베키스탄","site":"MP","site_code":"MP","group":"글로컬","visa":"-","permit":"없음","start":"","end":"","days":null,"status":"확인불","note":"미확인","dup":false,"n":1,"src":"MP 명단","alts":[]},{"name":"마허시","nat":"우즈베키스탄","site":"MP","site_code":"MP","group":"글로컬","visa":"-","permit":"없음","start":"","end":"","days":null,"status":"확인불","note":"미확인","dup":false,"n":1,"src":"MP 명단","alts":[]},{"name":"사만다","nat":"우즈베키스탄","site":"MP","site_code":"MP","group":"글로컬","visa":"-","permit":"없음","start":"","end":"","days":null,"status":"확인불","note":"미확인","dup":false,"n":1,"src":"MP 명단","alts":[]},{"name":"압둘라","nat":"우즈베키스탄","site":"MP","site_code":"MP","group":"글로컬","visa":"-","permit":"없음","start":"","end":"","days":null,"status":"확인불","note":"불법체류자","dup":false,"n":1,"src":"MP 명단","alts":[]},{"name":"응이야","nat":"베트남","site":"MP","site_code":"MP","group":"글로컬","visa":"-","permit":"없음","start":"","end":"","days":null,"status":"확인불","note":"불법체류자","dup":false,"n":1,"src":"MP 명단","alts":[]},{"name":"하이랏","nat":"베트남","site":"MP","site_code":"MP","group":"글로컬","visa":"-","permit":"없음","start":"","end":"","days":null,"status":"확인불","note":"불법체류자","dup":false,"n":1,"src":"MP 명단","alts":[]}],"author":"류철희","team":"제니엘시스템 택배사업팀","sites":[{"site":"평택A","group":"오리진","rows":18,"persons":18,"local":8,"total_src":26,"foreign_src":18,"ok":14,"exp":4,"unk":0,"file_ok":18,"label":"평택A"},{"site":"평택B","group":"오리진","rows":28,"persons":25,"local":12,"total_src":40,"foreign_src":28,"ok":13,"exp":9,"unk":3,"file_ok":15,"label":"평택B"},{"site":"안성","group":"오리진","rows":14,"persons":12,"local":8,"total_src":22,"foreign_src":14,"ok":9,"exp":3,"unk":0,"file_ok":11,"label":"안성"},{"site":"기흥A","group":"글로컬","rows":16,"persons":16,"local":12,"total_src":34,"foreign_src":28,"ok":11,"exp":3,"unk":2,"file_ok":11,"label":"기흥"},{"site":"처인","group":"글로컬","rows":34,"persons":25,"local":15,"total_src":28,"foreign_src":14,"ok":12,"exp":5,"unk":8,"file_ok":16,"label":"처인"},{"site":"동탄","group":"글로컬","rows":13,"persons":13,"local":3,"total_src":17,"foreign_src":13,"ok":5,"exp":8,"unk":0,"file_ok":6,"label":"동탄"},{"site":"MP","group":"글로컬","rows":23,"persons":16,"local":null,"total_src":null,"foreign_src":null,"ok":5,"exp":4,"unk":7,"file_ok":10,"label":"MP"}],"tot":{"rows":146,"persons":125,"dups":21,"local":58,"ok":69,"exp":36,"unk":20,"file_ok":87,"total":183},"groups":{"오리진":{"rows":60,"persons":55,"ok":36,"exp":16,"unk":3},"글로컬":{"rows":86,"persons":70,"ok":33,"exp":20,"unk":17}},"foreign_ratio":68.3,"visa":[{"visa":"G-1","n":45,"note":"취업허가서 취득 시 가능"},{"visa":"D-2","n":34,"note":"시간제 취업허가 필요 · 상하차 불가"},{"visa":"D-10","n":20,"note":"구직비자 · 단순노무 원칙 부적합"},{"visa":"D-4","n":6,"note":"시간제 취업허가 필요"},{"visa":"F-3","n":1,"note":"원칙적 취업 불가"},{"visa":"F-2","n":1,"note":"취업 가능 (거주)"},{"visa":"A-3","n":1,"note":"원칙적 취업 불가"},{"visa":"-","n":17,"note":"확인 필요"}],"nats":[{"nat":"카메룬","n":22},{"nat":"나이지리아","n":16},{"nat":"우즈베키스탄","n":15},{"nat":"","n":10},{"nat":"기니","n":9},{"nat":"라이베리아","n":7},{"nat":"브룬디","n":7},{"nat":"베트남","n":6},{"nat":"콩고","n":5},{"nat":"우간다","n":4},{"nat":"남아프리카공화국","n":3},{"nat":"에티오피아","n":3},{"nat":"코트디부아르","n":3},{"nat":"가나","n":2},{"nat":"남아프리카 공화국","n":2},{"nat":"카자흐스탄","n":2},{"nat":"말리","n":1},{"nat":"모잠비크","n":1},{"nat":"세네갈","n":1},{"nat":"시에라이온","n":1},{"nat":"앙골라","n":1},{"nat":"엔티가 바부다","n":1},{"nat":"잠비아","n":1},{"nat":"케냐","n":1},{"nat":"하티","n":1}],"action":[{"name":"OGWUEGBU PETER C-HUKWUDI","site":"평택A","group":"오리진","visa":"G-1","nat":"엔티가 바부다","end":"2026-11-30","status":"만료","days":-16},{"name":"KAH RITA NDASI","site":"평택A","group":"오리진","visa":"G-1","nat":"카메룬","end":"2026-12-10","status":"만료","days":-6},{"name":"FOTOCK GUSTAVE FONG-ONYI","site":"평택A","group":"오리진","visa":"G-1","nat":"카메룬","end":"2026-12-10","status":"만료","days":-6},{"name":"KARGBO ALFRED JAMES","site":"평택A","group":"오리진","visa":"G-1","nat":"시에라이온","end":"2026-12-12","status":"만료","days":-4},{"name":"RACHEL FUMENJEH AZEH","site":"평택B","group":"오리진","visa":"D-10","nat":"카메룬","end":"2024-09-18","status":"만료","days":-819},{"name":"MULBAH CHARLES PAPAY","site":"평택B","group":"오리진","visa":"G-1","nat":"라이베리아","end":"2025-04-14","status":"만료","days":-611},{"name":"AWAH PAMELA TANWIE","site":"평택B","group":"오리진","visa":"D-10","nat":"카메룬","end":"2026-09-26","status":"만료","days":-81},{"name":"BABO ZADO PRISCA TATIANA","site":"평택B","group":"오리진","visa":"F-2","nat":"코트디부아르","end":"2026-10-23","status":"만료","days":-54},{"name":"POKA JOSE MIBIYA","site":"평택B","group":"오리진","visa":"G-1","nat":"콩고","end":"2026-10-27","status":"만료","days":-50},{"name":"EZE IFEANYI CHINEDU","site":"평택B","group":"오리진","visa":"G-1","nat":"나이지리아","end":"2026-11-28","status":"만료","days":-18},{"name":"MOLEFE CHRISTOPHER MFANUFUTHI","site":"평택B","group":"오리진","visa":"G-1","nat":"남아프리카공화국","end":"2026-12-02","status":"만료","days":-14},{"name":"TAPNJONG DESMOND RINGNYU","site":"평택B","group":"오리진","visa":"G-1","nat":"카메룬","end":"2026-12-10","status":"만료","days":-6},{"name":"SAIDI THANDEKA","site":"평택B","group":"오리진","visa":"G-1","nat":"남아프리카공화국","end":"2026-12-12","status":"만료","days":-4},{"name":"MUKEM RAJOU NIBAH","site":"평택B","group":"오리진","visa":"D-2","nat":"카메룬","end":"","status":"확인불","days":null},{"name":"DIALLO MAMADOU MOUCTAR","site":"평택B","group":"오리진","visa":"G-1","nat":"기니","end":"","status":"확인불","days":null},{"name":"LENGAMOUN JOYCELINE","site":"평택B","group":"오리진","visa":"A-3","nat":"카메룬","end":"","status":"확인불","days":null},{"name":"ngoe MARTIN NGONO","site":"안성","group":"오리진","visa":"D-2","nat":"카메룬","end":"2026-09-30","status":"만료","days":-77},{"name":"AWOKE CHARLES CHUKWUMA","site":"안성","group":"오리진","visa":"G-1","nat":"나이지리아","end":"2026-12-05","status":"만료","days":-11},{"name":"HAIDRA BAKAYE","site":"안성","group":"오리진","visa":"G-1","nat":"기니","end":"2026-12-13","status":"만료","days":-3},{"name":"ACHENEF HABTAMU ASMARE","site":"기흥","group":"글로컬","visa":"D-2","nat":"에티오피아","end":"2024-09-30","status":"만료","days":-807},{"name":"BAIDOO JOSEPH KO-JO","site":"기흥","group":"글로컬","visa":"D-2","nat":"가나","end":"2026-09-30","status":"만료","days":-77},{"name":"GEBREMARIAM KFLE NGUSE","site":"기흥","group":"글로컬","visa":"G-1","nat":"에티오피아","end":"2026-10-13","status":"만료","days":-64},{"name":"Shubira","site":"기흥","group":"글로컬","visa":"","nat":"","end":"","status":"확인불","days":null},{"name":"Emmanuel","site":"기흥","group":"글로컬","visa":"","nat":"","end":"","status":"확인불","days":null},{"name":"AMIR ESMAEL","site":"처인","group":"글로컬","visa":"D-2","nat":"카자흐스탄","end":"2026-09-30","status":"만료","days":-77},{"name":"AMIR TEMUR ILIYAS","site":"처인","group":"글로컬","visa":"D-2","nat":"카자흐스탄","end":"2026-09-30","status":"만료","days":-77},{"name":"OBI FRANCIS OYINBO","site":"처인","group":"글로컬","visa":"G-1","nat":"나이지리아","end":"2026-11-17","status":"만료","days":-29},{"name":"KOMARA MOHAMED I-SMAEL","site":"처인","group":"글로컬","visa":"G-1","nat":"기니","end":"2026-11-17","status":"만료","days":-29},{"name":"PAULO DOMINGOS V-ICENTE","site":"처인","group":"글로컬","visa":"G-1","nat":"앙골라","end":"2026-12-05","status":"만료","days":-11},{"name":"로마","site":"처인","group":"글로컬","visa":"","nat":"","end":"","status":"확인불","days":null},{"name":"베키","site":"처인","group":"글로컬","visa":"","nat":"","end":"","status":"확인불","days":null},{"name":"고드리","site":"처인","group":"글로컬","visa":"","nat":"","end":"","status":"확인불","days":null},{"name":"자와","site":"처인","group":"글로컬","visa":"","nat":"","end":"","status":"확인불","days":null},{"name":"EDWIN","site":"처인","group":"글로컬","visa":"","nat":"","end":"","status":"확인불","days":null},{"name":"KEITA","site":"처인","group":"글로컬","visa":"","nat":"","end":"","status":"확인불","days":null},{"name":"잠시드","site":"처인","group":"글로컬","visa":"","nat":"","end":"","status":"확인불","days":null},{"name":"ABBOS","site":"처인","group":"글로컬","visa":"","nat":"","end":"","status":"확인불","days":null},{"name":"DIENG MAMADOU MOUST- APHA","site":"동탄","group":"글로컬","visa":"G-1","nat":"세네갈","end":"2018-03-16","status":"만료","days":-3197},{"name":"NABE MAMOUDOU","site":"동탄","group":"글로컬","visa":"G-1","nat":"기니","end":"2019-01-11","status":"만료","days":-2896},{"name":"TAMBADOU MAMADOU","site":"동탄","group":"글로컬","visa":"G-1","nat":"말리","end":"2026-02-01","status":"만료","days":-318},{"name":"KONNEH ABRAHIM","site":"동탄","group":"글로컬","visa":"G-1","nat":"라이베리아","end":"2026-09-01","status":"만료","days":-106},{"name":"EZIKE CHINEDU CH-RISTOPHER","site":"동탄","group":"글로컬","visa":"G-1","nat":"나이지리아","end":"2026-09-26","status":"만료","days":-81},{"name":"MENDY MICHAEL","site":"동탄","group":"글로컬","visa":"G-1","nat":"잠비아","end":"2026-10-25","status":"만료","days":-52},{"name":"DRAME MAMADOY","site":"동탄","group":"글로컬","visa":"G-1","nat":"남아프리카 공화국","end":"2026-11-02","status":"만료","days":-44},{"name":"KHIMALO MHOLI","site":"동탄","group":"글로컬","visa":"G-1","nat":"남아프리카 공화국","end":"2026-11-28","status":"만료","days":-18},{"name":"NGUYEN MINH CHIEN","site":"MP","group":"글로컬","visa":"D-4","nat":"베트남","end":"2022-03-31","status":"만료","days":-1721},{"name":"ABRAEV DILMUROD NUR-IDDIN UGLI","site":"MP","group":"글로컬","visa":"D-2","nat":"우즈베키스탄","end":"2024-09-30","status":"만료","days":-807},{"name":"HUYNH NGUYEN CHIKHUONG","site":"MP","group":"글로컬","visa":"D-4","nat":"베트남","end":"2026-09-13","status":"만료","days":-94},{"name":"DO HOANG NAM","site":"MP","group":"글로컬","visa":"D-4","nat":"베트남","end":"2026-11-28","status":"만료","days":-18},{"name":"마허시","site":"MP","group":"글로컬","visa":"","nat":"우즈베키스탄","end":"","status":"확인불","days":null},{"name":"사만다","site":"MP","group":"글로컬","visa":"","nat":"우즈베키스탄","end":"","status":"확인불","days":null},{"name":"마틴","site":"MP","group":"글로컬","visa":"","nat":"우즈베키스탄","end":"","status":"확인불","days":null},{"name":"압둘라","site":"MP","group":"글로컬","visa":"","nat":"우즈베키스탄","end":"","status":"확인불","days":null},{"name":"하이랏","site":"MP","group":"글로컬","visa":"","nat":"베트남","end":"","status":"확인불","days":null},{"name":"응이야","site":"MP","group":"글로컬","visa":"","nat":"베트남","end":"","status":"확인불","days":null},{"name":"띠","site":"MP","group":"글로컬","visa":"","nat":"베트남","end":"","status":"확인불","days":null}],"dup_rows":[{"name":"MATUMAINI GAEL W-ATUNA","sites":"안성 · 평택A","n":2,"datediff":false,"recs":[{"src":"안성","grp":"오리진","start":"2026-04-14","end":"2027-03-31","status":"유효","valid":"O"},{"src":"평택A","grp":"오리진","start":"2026-04-14","end":"2027-03-31","status":"유효","valid":"O"}],"adopt_src":"평택A","adopt_start":"2026-04-14","adopt_end":"2027-03-31","status":"유효","same_site":false,"kinds":["xlsx"]},{"name":"MULINDWA DENIS","sites":"평택A · 평택B","n":2,"datediff":false,"recs":[{"src":"평택A","grp":"오리진","start":"2026-09-21","end":"2026-12-27","status":"유효","valid":"O"},{"src":"평택B","grp":"오리진","start":"2026-09-21","end":"2026-12-27","status":"유효","valid":"O"}],"adopt_src":"평택A","adopt_start":"2026-09-21","adopt_end":"2026-12-27","status":"유효","same_site":false,"kinds":["xlsx"]},{"name":"OKOYE CHINWEZE SPHAMANDLA","sites":"안성","n":2,"datediff":false,"recs":[{"src":"안성","grp":"오리진","start":"2026-08-06","end":"2027-02-17","status":"유효","valid":"O"},{"src":"안성","grp":"오리진","start":"2026-08-06","end":"2027-02-17","status":"유효","valid":"O"}],"adopt_src":"안성","adopt_start":"2026-08-06","adopt_end":"2027-02-17","status":"유효","same_site":true,"kinds":["xlsx"]},{"name":"OSUIWU PRACIOURS UCHECHUKU","sites":"안성 · 평택B","n":2,"datediff":true,"recs":[{"src":"안성","grp":"오리진","start":"2026-09-14","end":"2028-03-30","status":"유효","valid":"O"},{"src":"평택B","grp":"오리진","start":"2026-05-06","end":"2026-11-08","status":"만료","valid":"X"}],"adopt_src":"안성","adopt_start":"2026-09-14","adopt_end":"2028-03-30","status":"유효","same_site":false,"kinds":["xlsx"]},{"name":"SENKUBUGE MOSES","sites":"평택A · 평택B","n":2,"datediff":false,"recs":[{"src":"평택A","grp":"오리진","start":"2025-10-29","end":"2027-09-30","status":"유효","valid":"O"},{"src":"평택B","grp":"오리진","start":"2025-10-29","end":"2027-09-30","status":"유효","valid":"O"}],"adopt_src":"평택A","adopt_start":"2025-10-29","adopt_end":"2027-09-30","status":"유효","same_site":false,"kinds":["xlsx"]},{"name":"ABDULLAEV KHABIB-ULLO","sites":"처인 관리대장 · 처인 명단","n":2,"datediff":true,"recs":[{"src":"처인 관리대장","grp":"글로컬","start":"2026-02-23","end":"2026-08-23","status":"만료","valid":"X"},{"src":"처인 명단","grp":"글로컬","start":"2026-02-23","end":"2027-07-19","status":"유효","valid":"O"}],"adopt_src":"처인 명단","adopt_start":"2026-02-23","adopt_end":"2027-07-19","status":"유효","same_site":true,"kinds":["ods","xlsx"]},{"name":"ABDUSATTOROV MAN-SURBEK ABDURASUL UGLI","sites":"MP 명단 · 기흥MP 명단","n":2,"datediff":false,"recs":[{"src":"MP 명단","grp":"글로컬","start":"2026-09-30","end":"2027-03-31","status":"유효","valid":"O"},{"src":"기흥MP 명단","grp":"글로컬","start":"2026-09-30","end":"2027-03-31","status":"유효","valid":"O"}],"adopt_src":"MP 명단","adopt_start":"2026-09-30","adopt_end":"2027-03-31","status":"유효","same_site":true,"kinds":["ods"]},{"name":"ABDUVAKHOBOV BEK-HZODBEK SHERZOD UGLI","sites":"처인 관리대장 · 처인 명단","n":2,"datediff":true,"recs":[{"src":"처인 관리대장","grp":"글로컬","start":"2025-10-14","end":"2026-09-30","status":"만료","valid":"X"},{"src":"처인 명단","grp":"글로컬","start":"2025-10-14","end":"2027-07-19","status":"유효","valid":"O"}],"adopt_src":"처인 명단","adopt_start":"2025-10-14","adopt_end":"2027-07-19","status":"유효","same_site":true,"kinds":["ods","xlsx"]},{"name":"ANVARBEKOV MUKHA-MMADKODIR OTABEK UGLI","sites":"처인 관리대장 · 처인 명단","n":2,"datediff":true,"recs":[{"src":"처인 관리대장","grp":"글로컬","start":"2025-02-03","end":"2027-03-31","status":"유효","valid":"O"},{"src":"처인 명단","grp":"글로컬","start":"2025-02-03","end":"2027-07-19","status":"유효","valid":"O"}],"adopt_src":"처인 명단","adopt_start":"2025-02-03","adopt_end":"2027-07-19","status":"유효","same_site":true,"kinds":["ods","xlsx"]},{"name":"DO HOANG NAM","sites":"MP 명단 · 기흥MP 명단","n":2,"datediff":false,"recs":[{"src":"MP 명단","grp":"글로컬","start":"2026-05-29","end":"2026-11-28","status":"만료","valid":"X"},{"src":"기흥MP 명단","grp":"글로컬","start":"2026-05-29","end":"2026-11-28","status":"만료","valid":"X"}],"adopt_src":"MP 명단","adopt_start":"2026-05-29","adopt_end":"2026-11-28","status":"만료","same_site":true,"kinds":["ods"]},{"name":"DONZO MOHAMMED M","sites":"처인 관리대장 · 처인 명단","n":2,"datediff":true,"recs":[{"src":"처인 관리대장","grp":"글로컬","start":"2025-09-22","end":"2026-03-22","status":"만료","valid":"X"},{"src":"처인 명단","grp":"글로컬","start":"2026-06-08","end":"2027-07-19","status":"유효","valid":"O"}],"adopt_src":"처인 명단","adopt_start":"2026-06-08","adopt_end":"2027-07-19","status":"유효","same_site":true,"kinds":["ods","xlsx"]},{"name":"FAYZULLAEV SAYDU-LLO GAYBULLO UGLI","sites":"MP 명단 · 기흥MP 명단","n":2,"datediff":false,"recs":[{"src":"MP 명단","grp":"글로컬","start":"2026-04-07","end":"2027-04-07","status":"유효","valid":"O"},{"src":"기흥MP 명단","grp":"글로컬","start":"2026-04-07","end":"2027-04-07","status":"유효","valid":"O"}],"adopt_src":"MP 명단","adopt_start":"2026-04-07","adopt_end":"2027-04-07","status":"유효","same_site":true,"kinds":["ods"]},{"name":"HUYNH NGUYEN CHIKHUONG","sites":"MP 명단 · 기흥MP 명단","n":2,"datediff":false,"recs":[{"src":"MP 명단","grp":"글로컬","start":"2026-03-13","end":"2026-09-13","status":"만료","valid":"X"},{"src":"기흥MP 명단","grp":"글로컬","start":"2026-03-13","end":"2026-09-13","status":"만료","valid":"X"}],"adopt_src":"MP 명단","adopt_start":"2026-03-13","adopt_end":"2026-09-13","status":"만료","same_site":true,"kinds":["ods"]},{"name":"KANNEH ALIEU M","sites":"처인 관리대장 · 처인 명단","n":2,"datediff":true,"recs":[{"src":"처인 관리대장","grp":"글로컬","start":"2026-06-15","end":"2027-01-26","status":"유효","valid":"O"},{"src":"처인 명단","grp":"글로컬","start":"2026-06-08","end":"2027-07-19","status":"유효","valid":"O"}],"adopt_src":"처인 명단","adopt_start":"2026-06-08","adopt_end":"2027-07-19","status":"유효","same_site":true,"kinds":["ods","xlsx"]},{"name":"KODIRJONOV SAIDU- MAR SALIMJON UGLI","sites":"처인 관리대장 · 처인 명단","n":2,"datediff":true,"recs":[{"src":"처인 관리대장","grp":"글로컬","start":"2025-09-08","end":"2026-03-08","status":"만료","valid":"X"},{"src":"처인 명단","grp":"글로컬","start":"2025-09-08","end":"2027-07-19","status":"유효","valid":"O"}],"adopt_src":"처인 명단","adopt_start":"2025-09-08","adopt_end":"2027-07-19","status":"유효","same_site":true,"kinds":["ods","xlsx"]},{"name":"NGORAN BETRAND S-ENYUY","sites":"처인 관리대장 · 처인 명단","n":2,"datediff":true,"recs":[{"src":"처인 관리대장","grp":"글로컬","start":"2025-11-11","end":"2026-04-22","status":"만료","valid":"X"},{"src":"처인 명단","grp":"글로컬","start":"2026-09-03","end":"2027-07-19","status":"유효","valid":"O"}],"adopt_src":"처인 명단","adopt_start":"2026-09-03","adopt_end":"2027-07-19","status":"유효","same_site":true,"kinds":["ods","xlsx"]},{"name":"OLIVEIRA VICTOR","sites":"처인 관리대장 · 처인 명단","n":2,"datediff":true,"recs":[{"src":"처인 관리대장","grp":"글로컬","start":"2026-05-26","end":"2026-11-26","status":"만료","valid":"O"},{"src":"처인 명단","grp":"글로컬","start":"2026-05-26","end":"2027-07-19","status":"유효","valid":"O"}],"adopt_src":"처인 명단","adopt_start":"2026-05-26","adopt_end":"2027-07-19","status":"유효","same_site":true,"kinds":["ods","xlsx"]},{"name":"RISKIMBAEV MUZAF-FAR ISROILJON UG-LI","sites":"MP 명단 · 기흥MP 명단","n":2,"datediff":false,"recs":[{"src":"MP 명단","grp":"글로컬","start":"2026-02-09","end":"2027-03-31","status":"유효","valid":"O"},{"src":"기흥MP 명단","grp":"글로컬","start":"2026-02-09","end":"2027-03-31","status":"유효","valid":"O"}],"adopt_src":"MP 명단","adopt_start":"2026-02-09","adopt_end":"2027-03-31","status":"유효","same_site":true,"kinds":["ods"]},{"name":"SAMIDULLAEV MARD-ONBEK GOLIBJON U-GLI","sites":"MP 명단 · 기흥MP 명단","n":2,"datediff":false,"recs":[{"src":"MP 명단","grp":"글로컬","start":"2026-03-17","end":"2027-03-18","status":"유효","valid":"O"},{"src":"기흥MP 명단","grp":"글로컬","start":"2026-03-17","end":"2027-03-18","status":"유효","valid":"O"}],"adopt_src":"MP 명단","adopt_start":"2026-03-17","adopt_end":"2027-03-18","status":"유효","same_site":true,"kinds":["ods"]},{"name":"SHAKHOBOV SHAKHZOD","sites":"처인 관리대장 · 처인 명단","n":2,"datediff":true,"recs":[{"src":"처인 관리대장","grp":"글로컬","start":"2023-03-13","end":"2023-07-16","status":"만료","valid":"X"},{"src":"처인 명단","grp":"글로컬","start":"2026-10-01","end":"2027-07-19","status":"유효","valid":"O"}],"adopt_src":"처인 명단","adopt_start":"2026-10-01","adopt_end":"2027-07-19","status":"유효","same_site":true,"kinds":["ods","xlsx"]},{"name":"SOLIJONOV SAMAND-AR KHOSHIMJON UG-LI","sites":"MP 명단 · 기흥MP 명단","n":2,"datediff":false,"recs":[{"src":"MP 명단","grp":"글로컬","start":"2026-03-16","end":"2027-03-31","status":"유효","valid":"O"},{"src":"기흥MP 명단","grp":"글로컬","start":"2026-03-16","end":"2027-03-31","status":"유효","valid":"O"}],"adopt_src":"MP 명단","adopt_start":"2026-03-16","adopt_end":"2027-03-31","status":"유효","same_site":true,"kinds":["ods"]}],"dup_by":{"same_site":8,"cross_site":4,"xlsx_ods":9},"stale":[{"name":"KHIMALO MHOLI","site":"동탄","end":"2026-11-28"},{"name":"OGWUEGBU PETER C-HUKWUDI","site":"평택A","end":"2026-11-30"},{"name":"PAULO DOMINGOS V-ICENTE","site":"처인","end":"2026-12-05"},{"name":"KAH RITA NDASI","site":"평택A","end":"2026-12-10"},{"name":"FOTOCK GUSTAVE FONG-ONYI","site":"평택A","end":"2026-12-10"},{"name":"KARGBO ALFRED JAMES","site":"평택A","end":"2026-12-12"}],"soon":[{"name":"TAO EDWIGE DAVILLA","site":"평택B","end":"2026-12-23","days":7},{"name":"MULINDWA DENIS","site":"평택A","end":"2026-12-27","days":11},{"name":"EKOA NASABI MISODI","site":"평택B","end":"2027-01-15","days":30}],"g1":45,"g1_nopermit":45,"d2":34,"bad_dates":[{"name":"SENKUBUGE MOSES","site":"평택B","src":"xlsx","raw":"2025-1029"},{"name":"ZOEGAR BUSTER RAY","site":"안성","src":"xlsx","raw":"2026-10.02"},{"name":"FLOMO JOMAH K","site":"안성","src":"xlsx","raw":"2026-0930"}],"sources":[{"file":"CJ대한통운 수도권남부_C-4권역 외국인 관리대장(글로컬)(사진수정)_VER1.2 - MP-adc5164e288e40edacf3caf988eb41c6.ods","group":"글로컬","site":"MP","src_site":"MP","label":"MP 명단","rows":16,"kind":"ods"},{"file":"CJ대한통운 수도권남부_C-4권역 외국인 관리대장(글로컬)(사진수정)_VER1.2 - 기흥-f47b3004a5a14d32a300354dddd53c01.xlsx","group":"글로컬","site":"기흥A","src_site":"기흥A","label":"기흥 관리대장","rows":16,"kind":"xlsx"},{"file":"CJ대한통운 수도권남부_C-4권역 외국인 관리대장(글로컬)(사진수정)_VER1.2 - 동탄1-0a77e04845f44a448fe5b0c967eda9ad.xlsx","group":"글로컬","site":"동탄","src_site":"동탄1","label":"동탄1 관리대장","rows":7,"kind":"xlsx"},{"file":"CJ대한통운 수도권남부_C-4권역 외국인 관리대장(글로컬)(사진수정)_VER1.2 - 동탄2-cf5a8a117fea494db95b025c06fa1cbd.xlsx","group":"글로컬","site":"동탄","src_site":"동탄2","label":"동탄2 관리대장","rows":6,"kind":"xlsx"},{"file":"CJ대한통운 수도권남부_C-4권역 외국인 관리대장(오리진)_VER1.2-1020 - 평택A-a4b2e45d090d4084bbee791b08f700c7.xlsx","group":"오리진","site":"평택A","src_site":"평택A","label":"평택A","rows":18,"kind":"xlsx"},{"file":"CJ대한통운 수도권남부_C-4권역 외국인 관리대장(오리진)_VER1.2-1020 평택B,안성-a31d363cbd5548c0866f14d10e721ba3.xlsx","group":"오리진","site":"평택B","src_site":"평택B","label":"평택B","rows":28,"kind":"xlsx"},{"file":"CJ대한통운 수도권남부_C-4권역 외국인 관리대장(오리진)_VER1.2-1020 평택B,안성-a31d363cbd5548c0866f14d10e721ba3.xlsx","group":"오리진","site":"안성","src_site":"안성","label":"안성","rows":14,"kind":"xlsx"},{"file":"외국인명단기흥MP - 글로컬-cce35784cf724102a924df1d769fb090.ods","group":"글로컬","site":"MP","src_site":"기흥MP","label":"기흥MP 명단","rows":7,"kind":"ods"},{"file":"외국인명단처인-글로컬-dabc8e94368e4ddb9657525208cd507c.ods","group":"글로컬","site":"처인","src_site":"처인명단","label":"처인 명단","rows":12,"kind":"ods"},{"file":"CJ대한통운 수도권남부_C-4권역 외국인 관리대장(글로컬)(사진수정)_VER1.2 - 처인-6437d5cb8d6242809f1c569cc27c6cdf.xlsx","group":"글로컬","site":"처인","src_site":"처인","label":"처인 관리대장","rows":22,"kind":"xlsx"}],"ods_info":[{"src_site":"MP","site":"MP","site_label":"MP","label":"MP 명단","rows":16,"persons":16,"ov_persons":0,"ov_rows":0,"only":16,"only_names":["FAYZULLAEV SAYDU-LLO GAYBULLO UGLI","RISKIMBAEV MUZAF-FAR ISROILJON UG-LI","HUYNH NGUYEN CHIKHUONG","DO HOANG NAM","SAMIDULLAEV MARD-ONBEK GOLIBJON U-GLI","SOLIJONOV SAMAND-AR KHOSHIMJON UG-LI","ABDUSATTOROV MAN-SURBEK ABDURASUL UGLI","ABRAEV DILMUROD NUR-IDDIN UGLI","NGUYEN MINH CHIEN","마허시","사만다","마틴","압둘라","하이랏","응이야","띠"],"only_ok":5,"only_exp":4,"same_end":null,"same_end_n":0,"conflict_names":[]},{"src_site":"기흥MP","site":"MP","site_label":"MP","label":"기흥MP 명단","rows":7,"persons":7,"ov_persons":0,"ov_rows":0,"only":7,"only_names":["FAYZULLAEV SAYDU-LLO GAYBULLO UGLI","RISKIMBAEV MUZAF-FAR ISROILJON UG-LI","HUYNH NGUYEN CHIKHUONG","DO HOANG NAM","SAMIDULLAEV MARD-ONBEK GOLIBJON U-GLI","SOLIJONOV SAMAND-AR KHOSHIMJON UG-LI","ABDUSATTOROV MAN-SURBEK ABDURASUL UGLI"],"only_ok":5,"only_exp":2,"same_end":null,"same_end_n":0,"conflict_names":[]},{"src_site":"처인명단","site":"처인","site_label":"처인","label":"처인 명단","rows":12,"persons":12,"ov_persons":9,"ov_rows":9,"only":3,"only_names":["DAVIS D EDWIN SA-CKIE","BAMBA ALY MOHAMED","SUNDAY ODINAKA M-OSES"],"only_ok":3,"only_exp":0,"same_end":"2027-07-19","same_end_n":12,"conflict_names":["ABDULLAEV KHABIB-ULLO","ABDUVAKHOBOV BEK-HZODBEK SHERZOD UGLI","DONZO MOHAMMED M","KODIRJONOV SAIDU- MAR SALIMJON UGLI","NGORAN BETRAND S-ENYUY","OLIVEIRA VICTOR","SHAKHOBOV SHAKHZOD"]}],"rescued":["ABDULLAEV KHABIB-ULLO","ABDUVAKHOBOV BEK-HZODBEK SHERZOD UGLI","DONZO MOHAMMED M","KODIRJONOV SAIDU- MAR SALIMJON UGLI","NGORAN BETRAND S-ENYUY","OLIVEIRA VICTOR","OSUIWU PRACIOURS UCHECHUKU","SHAKHOBOV SHAKHZOD"],"variant_merges":[["ABDUVAKHOBOV BEK-HZODBEK SHERZOD UGHLI","ABDUVAKHOBOV BEK-HZODBEK SHERZOD UGLI"]],"action_n_exp":36,"action_n_unk":20,"built_at":"2026-12-16 16:43"}</script>
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+var RAW = JSON.parse($("data").textContent);
+var D = RAW;
+var S = { group:"전체", site:"전체", status:"전체", visa:"전체", q:"", tab:"list", open:"" };
+
+function esc(s){
+  return String(s === null || s === undefined ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function num(n){ return (n === null || n === undefined || isNaN(n)) ? "—" : Number(n).toLocaleString("ko-KR"); }
+function pct(n){ return (n === null || n === undefined || isNaN(n)) ? "—" : (Math.round(n * 10) / 10).toFixed(1) + "%"; }
+function daysTxt(p){
+  if (p.days === null || p.days === undefined) return "—";
+  if (p.days < 0) return "−" + Math.abs(p.days) + "일";
+  return (p.days === 0 ? "0일" : "+" + p.days + "일");
+}
+
+/* 사업소 코드 ↔ 표시 이름 */
+var siteCode2Label = {};
+(D.sites || []).forEach(function(s){ siteCode2Label[s.site] = s.label || s.site; });
+var src2siteLabel = {};
+(D.sources || []).forEach(function(s){ src2siteLabel[s.label] = siteCode2Label[s.site] || s.site; });
+/* 사업소 → 그 사업소를 이루는 원본 파일 이름 (동탄=동탄1+동탄2 처럼 여러 파일이 한 사업소인 경우) */
+var siteSrc = {};
+(D.sources || []).forEach(function(s){
+  var lb = siteCode2Label[s.site] || s.site;
+  var nm = String(s.label || "").replace(/\s*(관리대장|명단)\s*$/, "");
+  var arr = siteSrc[lb] = siteSrc[lb] || [];
+  if (arr.indexOf(nm) < 0) arr.push(nm);
+});
+function srcLabel(name){
+  if (src2siteLabel[name]) return src2siteLabel[name];
+  var t = String(name || "").replace(/\s*(관리대장|명단)\s*$/,"").replace(/MP$/,"");
+  return t === "기흥A" ? "기흥" : t;
+}
+
+/* ── 필터 ── */
+function inScope(p){
+  if (S.group !== "전체" && p.group !== S.group) return false;
+  if (S.site !== "전체" && p.site !== S.site) return false;
+  return true;
+}
+function matchQ(p){
+  if (!S.q) return true;
+  var q = S.q.toLowerCase();
+  return (p.name || "").toLowerCase().indexOf(q) >= 0
+      || (p.nat || "").indexOf(S.q) >= 0
+      || (p.site || "").indexOf(S.q) >= 0
+      || (p.visa || "").toLowerCase().indexOf(q) >= 0
+      || (p.permit || "").indexOf(S.q) >= 0
+      || (p.note || "").indexOf(S.q) >= 0;
+}
+function inFilter(p){
+  if (!inScope(p)) return false;
+  if (S.status !== "전체" && p.status !== S.status) return false;
+  if (S.visa !== "전체" && p.visa !== S.visa) return false;
+  return matchQ(p);
+}
+function scopeSites(){
+  return (D.sites || []).filter(function(s){
+    if (S.group !== "전체" && s.group !== S.group) return false;
+    if (S.site !== "전체" && (s.label || s.site) !== S.site) return false;
+    return true;
+  });
+}
+
+/* ── 필터 버튼 ── */
+function seg(id, items, key){
+  var el = $(id); el.innerHTML = "";
+  items.forEach(function(v){
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = v;
+    if (S[key] === v) { b.className = "on"; b.setAttribute("aria-pressed","true"); }
+    b.onclick = function(){
+      S[key] = v; S.open = "";
+      if (key === "group" && S.site !== "전체"){
+        var ok = (D.sites || []).some(function(s){ return (s.label || s.site) === S.site && (v === "전체" || s.group === v); });
+        if (!ok) S.site = "전체";
+      }
+      renderAll();
+    };
+    el.appendChild(b);
+  });
+}
+function buildFilters(){
+  var groups = ["전체"]; (D.sites || []).forEach(function(s){ if (groups.indexOf(s.group) < 0) groups.push(s.group); });
+  seg("seg-group", groups, "group");
+  var sites = ["전체"]; (D.sites || []).forEach(function(s){
+    var lb = s.label || s.site;
+    if (S.group !== "전체" && s.group !== S.group) return;
+    if (sites.indexOf(lb) < 0) sites.push(lb);
+  });
+  seg("seg-site", sites, "site");
+  seg("seg-status", ["전체","유효","만료","확인불"], "status");
+  var visas = ["전체"]; (D.visa || []).forEach(function(v){ if (visas.indexOf(v.visa) < 0) visas.push(v.visa); });
+  seg("seg-visa", visas, "visa");
+}
+
+/* ── 핵심 수치 ── */
+function renderKpi(list){
+  var scope = (D.persons || []).filter(inScope);
+  var ss = scopeSites();
+  var local = 0, noLocal = 0;
+  ss.forEach(function(s){
+    if (s.local === null || s.local === undefined) noLocal++;
+    else local += s.local;
+  });
+  var rows = 0; list.forEach(function(p){ rows += (p.n || 1); });
+  var ok = list.filter(function(p){ return p.status === "유효"; }).length;
+  var warn = list.filter(function(p){ return p.status !== "유효"; });
+  var exp = warn.filter(function(p){ return p.status === "만료"; }).length;
+  var unk = warn.filter(function(p){ return p.status === "확인불"; }).length;
+  var denom = scope.length + local;
+  /* 내국인 수 자료가 없는 사업소만 골랐을 때는 비율을 100%로 보이게 두지 않고 ‘—’로 둔다 */
+  var ratio = (denom && ss.length && noLocal < ss.length) ? scope.length / denom * 100 : null;
+
+  $("k1").innerHTML = num(list.length) + '<small>명</small>';
+  $("k1l").textContent = "실인원 · 등록 " + num(rows) + "행";
+  $("k2").innerHTML = ratio === null ? "—" : pct(ratio);
+  $("k2l").textContent = ratio === null ? "내국인 수 자료 없음"
+      : ("내국인 " + num(local) + "명 포함 " + num(denom) + "명"
+      + (noLocal ? " (내국인 자료 없는 사업소 " + noLocal + "곳 제외)" : "")
+      + ((S.status !== "전체" || S.visa !== "전체" || S.q) ? " · 상태·비자·검색 제외" : ""));
+  $("k3").innerHTML = num(ok) + '<small>명</small>';
+  $("k3l").textContent = "유효" + (list.length ? " · 전체 대비 " + pct(ok / list.length * 100) : "");
+  $("k4").innerHTML = num(warn.length) + '<small>명</small>';
+  $("k4l").textContent = "조치필요 · 만료 " + num(exp) + " · 확인불 " + num(unk);
+}
+
+/* ── 서브별 요약 ── */
+function renderSum(){
+  var ss = scopeSites();
+  var body = $("sum-b"); body.innerHTML = "";
+  var tot = { p:0, ok:0, exp:0, unk:0 };
+  ss.forEach(function(s){
+    var tr = document.createElement("tr");
+    var lb = s.label || s.site;
+    if (S.site === lb) tr.className = "pick";
+    var denom = s.persons + (s.local || 0);
+    tr.innerHTML =
+      '<td class="l">' + esc(lb) + '<span class="gs">' + esc(s.group) + '</span></td>'
+      + '<td class="num">' + num(s.persons) + '</td>'
+      + '<td class="num">' + num(s.ok) + '</td>'
+      + '<td class="num">' + (s.exp ? '<span class="st st-만료">' + num(s.exp) + '</span>' : '0') + '</td>'
+      + '<td class="num">' + num(s.unk) + '</td>'
+      + '<td class="num">' + (denom ? pct(s.persons / denom * 100) : '—') + '</td>';
+    tr.onclick = function(){ S.site = (S.site === lb ? "전체" : lb); S.open = ""; renderAll(); };
+    var srcs = siteSrc[lb] || [];
+    tr.title = "눌러서 " + lb + "만 보기" + (srcs.length > 1 ? " · 원본 " + srcs.join(" + ") + " (같은 사업소 명부)" : "");
+    body.appendChild(tr);
+    tot.p += s.persons; tot.ok += s.ok; tot.exp += s.exp; tot.unk += s.unk;
+  });
+  if (ss.length > 1){
+    var tr = document.createElement("tr"); tr.className = "sum";
+    var local = 0; ss.forEach(function(s){ local += (s.local || 0); });
+    tr.innerHTML = '<td class="l">합계</td><td class="num">' + num(tot.p) + '</td><td class="num">' + num(tot.ok)
+      + '</td><td class="num">' + num(tot.exp) + '</td><td class="num">' + num(tot.unk) + '</td><td class="num">'
+      + (tot.p + local ? pct(tot.p / (tot.p + local) * 100) : '—') + '</td>';
+    body.appendChild(tr);
+  }
+  $("sum-cnt").textContent = ss.length + "개 사업소";
+}
+
+/* ── 비자 분포 ── */
+function renderVisa(list){
+  var c = {}, notes = {};
+  (D.visa || []).forEach(function(v){ notes[v.visa] = v.note; });
+  list.forEach(function(p){ c[p.visa || "-"] = (c[p.visa || "-"] || 0) + 1; });
+  var order = [];
+  (D.visa || []).forEach(function(v){ if (c[v.visa]) order.push(v.visa); });
+  Object.keys(c).forEach(function(v){ if (order.indexOf(v) < 0) order.push(v); });
+  var body = $("visa-b"); body.innerHTML = "";
+  if (!order.length){
+    body.innerHTML = '<tr><td class="l" colspan="3" style="color:var(--gray)">해당 없음</td></tr>';
+    return;
+  }
+  order.forEach(function(v){
+    var tr = document.createElement("tr");
+    tr.innerHTML = '<td class="l">' + esc(v) + '</td><td>' + num(c[v])
+      + '</td><td class="l"><span class="gs" style="font-size:11px">' + esc(notes[v] || "확인 필요") + '</span></td>';
+    body.appendChild(tr);
+  });
+}
+
+/* ── 근로자 명단 ── */
+function detailHtml(p){
+  var rows = '';
+  var alts = p.alts || [];
+  if (alts.length){
+    rows = alts.map(function(a){
+      return '<div class="rec">' + esc(a.src) + " · " + esc(a.start || "—") + " ~ " + esc(a.end || "—")
+        + " · " + esc(a.status) + '</div>';
+    }).join("");
+  }
+  return '<td class="l" colspan="10">'
+    + '<dl class="dl">'
+    + '<dt>허가증</dt><dd>' + esc(p.permit || "—") + '</dd>'
+    + '<dt>체류기간</dt><dd>' + esc(p.start || "—") + " ~ " + esc(p.end || "—") + '</dd>'
+    + '<dt>비고</dt><dd>' + esc(p.note || "—") + '</dd>'
+    + '<dt>출처</dt><dd>' + esc(p.src || "—") + (p.n > 1 ? " · 기록 " + p.n + "건 중 최근 갱신 채택" : "") + '</dd>'
+    + (rows ? '<dt>다른 기록</dt><dd>' + rows + '</dd>' : '')
+    + '</dl></td>';
+}
+function renderList(list){
+  var body = $("list-b"); body.innerHTML = "";
+  $("list-empty").hidden = list.length > 0;
+  $("list").hidden = list.length === 0;
+  list.forEach(function(p){
+    var tr = document.createElement("tr");
+    tr.className = "row";
+    var key = p.name + "|" + p.site;
+    var soon = (p.status === "유효" && p.days !== null && p.days <= 30);
+    var past = (p.days !== null && p.days < 0);
+    tr.innerHTML =
+      '<td class="nm"><span class="nmt" title="' + esc(p.name) + '">' + esc(p.name)
+        + (p.n > 1 ? '<span class="dup">중복' + p.n + '</span>' : '') + '</span>'
+        + '<span class="dd only-m">' + esc(p.site) + ' · ' + esc(p.nat || "—") + '</span></td>'
+      + '<td class="l c-nat">' + esc(p.nat || "—") + '</td>'
+      + '<td class="l c-site">' + esc(p.site) + '</td>'
+      + '<td>' + esc(p.visa) + '</td>'
+      + '<td class="l c-permit">' + esc(p.permit || "—") + '</td>'
+      + '<td class="c-start">' + esc(p.start || "—") + '</td>'
+      + '<td class="dt">' + esc(p.end || "—")
+        + '<span class="dd only-m"><span class="' + (past ? "soon" : "") + '">' + daysTxt(p) + '</span></span></td>'
+      + '<td class="num c-days"><span class="' + (soon ? "soon" : "") + '">' + daysTxt(p) + '</span></td>'
+      + '<td><span class="st st-' + esc(p.status) + '">' + esc(p.status) + '</span></td>'
+      + '<td class="l c-note"><span class="gs" style="font-size:11px">' + esc(p.note || "") + '</span></td>';
+    tr.onclick = function(){
+      S.open = (S.open === key ? "" : key);
+      renderList(list);
+    };
+    body.appendChild(tr);
+    if (S.open === key){
+      var d = document.createElement("tr");
+      d.className = "dtl";
+      d.innerHTML = detailHtml(p);
+      body.appendChild(d);
+    }
+  });
+  $("list-cnt").textContent = list.length + "명";
+}
+
+/* ── 중복 대조 ── */
+function dupFiltered(){
+  return (D.dup_rows || []).filter(function(d){
+    if (S.status !== "전체" && d.status !== S.status) return false;
+    if (S.q && (d.name || "").toLowerCase().indexOf(S.q.toLowerCase()) < 0) return false;
+    var recs = d.recs || [];
+    if (S.group !== "전체" && !recs.some(function(r){ return r.grp === S.group; })) return false;
+    if (S.site !== "전체" && !recs.some(function(r){ return srcLabel(r.src) === S.site; })) return false;
+    return true;
+  });
+}
+function renderDup(){
+  var rows = dupFiltered();
+  var body = $("dup-b"); body.innerHTML = "";
+  $("dup-empty").hidden = rows.length > 0;
+  $("dup").hidden = rows.length === 0;
+  rows.forEach(function(d){
+    var tr = document.createElement("tr"); tr.className = "row";
+    var key = "dup|" + d.name;
+    tr.innerHTML =
+      '<td class="nm"><span class="nmt" title="' + esc(d.name) + '">' + esc(d.name)
+        + (d.datediff ? '<span class="dup">기간상이</span>' : '') + '</span></td>'
+      + '<td class="l"><span class="gs" style="font-size:11px">' + esc(d.sites) + '</span></td>'
+      + '<td>' + num(d.n) + '</td>'
+      + '<td class="dt">' + esc(d.adopt_end || "—") + '</td>'
+      + '<td><span class="st st-' + esc(d.status) + '">' + esc(d.status) + '</span></td>';
+    tr.onclick = function(){ S.open = (S.open === key ? "" : key); renderDup(); };
+    body.appendChild(tr);
+    if (S.open === key){
+      var recs = (d.recs || []).map(function(r){
+        return '<div class="rec">' + esc(r.src) + " · " + esc(r.start || "—") + " ~ " + esc(r.end || "—")
+          + " · " + esc(r.status) + (r.valid && r.valid !== "O" ? " (원본 검증 " + esc(r.valid) + ")" : "") + '</div>';
+      }).join("");
+      var det = document.createElement("tr"); det.className = "dtl";
+      det.innerHTML = '<td class="l" colspan="5"><dl class="dl">'
+        + '<dt>채택</dt><dd>' + esc(d.adopt_src) + " · " + esc(d.adopt_start || "—") + " ~ " + esc(d.adopt_end || "—") + '</dd>'
+        + '<dt>기록</dt><dd>' + recs + '</dd>'
+        + '<dt>기준</dt><dd class="rec">만료일이 가장 늦은 기록을 채택(같으면 관리대장 우선). 실인원은 이 한 사람으로 1명.</dd>'
+        + '</dl></td>';
+      body.appendChild(det);
+    }
+  });
+  $("dup-cnt").textContent = rows.length + "명";
+  var db = D.dup_by || {};
+  $("dup-note").textContent = "등록 " + num((D.tot || {}).rows) + "행 → 실인원 " + num((D.tot || {}).persons)
+    + "명. 중복 " + num((D.tot || {}).dups) + "명(사업소 간 " + num(db.cross_site) + " · 같은 사업소 "
+    + num(db.same_site) + " · 관리대장↔명단 " + num(db.xlsx_ods) + ").";
+}
+
+/* ── 탭 ── */
+function setTab(t){
+  S.tab = t; S.open = "";
+  var btns = document.querySelectorAll(".tabs button");
+  for (var i = 0; i < btns.length; i++){
+    btns[i].className = (btns[i].getAttribute("data-tab") === t ? "on" : "");
+  }
+  $("view-list").hidden = (t !== "list");
+  $("view-dup").hidden = (t !== "dup");
+  renderAll();
+}
+
+/* ── 전체 ── */
+function renderNotice(){
+  var el = $("notice");
+  var flags = (D.ods_info || []).filter(function(x){ return x.same_end; });
+  if (!el) return;
+  if (!flags.length){ el.hidden = true; el.innerHTML = ""; return; }
+  el.innerHTML = flags.map(function(x){
+    var n = (x.conflict_names || []).length;
+    return "⚠ <b>" + esc(x.site_label) + " 명단 " + x.same_end_n + "명의 체류기간 만료일이 모두 "
+      + esc(x.same_end) + " 한 날짜</b> — 비자·입국일이 다르므로 입력 오류로 보입니다"
+      + (n ? "(같은 사람의 관리대장 기록 " + n + "건은 이미 만료)" : "")
+      + ". 인력업체 확인 전까지 이 " + x.same_end_n + "명의 만료일은 잠정치로 보세요.";
+  }).join("<br>");
+  el.hidden = false;
+}
+
+function renderAll(){
+  var list = (D.persons || []).filter(inFilter);
+  buildFilters();
+  renderNotice();
+  renderKpi(list);
+  renderSum();
+  renderVisa(list);
+  renderList(list);
+  renderDup();
+  $("tab-n").textContent = list.length;
+  $("tab-dup").textContent = dupFiltered().length;
+  $("asof").textContent = D.ref_date || "—";
+  $("author").textContent = D.author || "";
+  $("team").textContent = D.team || "";
+  $("printhd").textContent = (D.ref_date || "") + " 기준 · " + filterText() + " · " + list.length + "명";
+  renderFoot();
+}
+function filterText(){
+  var t = [];
+  t.push(S.group === "전체" ? "업체 전체" : "업체 " + S.group);
+  t.push(S.site === "전체" ? "서브 전체" : "서브 " + S.site);
+  t.push(S.status === "전체" ? "상태 전체" : "상태 " + S.status);
+  if (S.visa !== "전체") t.push("비자 " + S.visa);
+  if (S.q) t.push("검색 " + S.q);
+  return t.join(" · ");
+}
+function renderFoot(){
+  var tot = D.tot || {};
+  var badge = document.body.getAttribute("data-custom") === "1" ? " (불러온 파일)" : "";
+  var files = {};
+  (D.sources || []).forEach(function(s){ files[s.file] = s.kind; });
+  var nx = 0, no = 0;
+  Object.keys(files).forEach(function(k){ if (files[k] === "xlsx") nx++; else if (files[k] === "ods") no++; });
+  $("src").textContent = "원본 " + (nx + no) + "개 파일(관리대장 " + nx + " · 명단 " + no + ") 통합 · 등록 "
+    + num(tot.rows) + "행 · 실인원 " + num(tot.persons) + "명 · 내국인 " + num(tot.local)
+    + "명 포함 " + num(tot.total) + "명" + badge;
+  var ul = $("src-list"); ul.innerHTML = "";
+  (D.sources || []).forEach(function(s){
+    var li = document.createElement("li");
+    li.textContent = s.label + " · " + s.rows + "행 · " + s.kind + " — " + s.file;
+    ul.appendChild(li);
+  });
+  $("built").textContent = (D.built_at ? "생성 " + D.built_at + " · " : "") + "build.py로 갱신 (엑셀·명단을 넣고 다시 실행하면 이 화면도 최신이 됩니다)";
+}
+
+/* ── CSV ── */
+function csvCell(v){
+  var s = (v === null || v === undefined) ? "" : String(v);
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function exportCsv(){
+  if (S.tab === "dup") return exportDupCsv();
+  var list = (D.persons || []).filter(inFilter);
+  if (!list.length) return say("내보낼 인원이 없습니다.");
+  var head = ["이름","국적","사업소","업체","비자","허가증","체류시작","만료일","잔여일","상태","비고","기록수","출처"];
+  var lines = [head.join(",")];
+  list.forEach(function(p){
+    lines.push([p.name,p.nat,p.site,p.group,p.visa,p.permit,p.start,p.end,
+      (p.days === null || p.days === undefined ? "" : p.days),p.status,p.note,(p.n || 1),p.src].map(csvCell).join(","));
+  });
+  var name = "외국인현황_" + (D.ref_date || "") + (S.group === "전체" ? "" : "_" + S.group)
+    + (S.site === "전체" ? "" : "_" + S.site) + (S.status === "전체" ? "" : "_" + S.status) + ".csv";
+  var blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 1500);
+  say(list.length + "명을 " + name + " 로 내보냈습니다.", true);
+}
+function exportDupCsv(){
+  var rows = dupFiltered();
+  if (!rows.length) return say("내보낼 중복 인원이 없습니다.");
+  var lines = [["이름","기록 사업소","기록수","채택 출처","채택 시작","채택 만료일","상태","기간 상이","기록 내역"].join(",")];
+  rows.forEach(function(d){
+    var recs = (d.recs || []).map(function(r){
+      return r.src + " " + (r.start || "—") + "~" + (r.end || "—") + "(" + r.status + ")";
+    }).join(" / ");
+    lines.push([d.name, d.sites, d.n, d.adopt_src, d.adopt_start, d.adopt_end, d.status,
+      (d.datediff ? "Y" : ""), recs].map(csvCell).join(","));
+  });
+  var name = "외국인현황_중복대조_" + (D.ref_date || "") + (S.group === "전체" ? "" : "_" + S.group)
+    + (S.site === "전체" ? "" : "_" + S.site) + ".csv";
+  var blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 1500);
+  say(rows.length + "명을 " + name + " 로 내보냈습니다.", true);
+}
+function say(text, ok){
+  var el = $("msg"); el.hidden = false; el.textContent = text;
+  el.style.color = ok ? "var(--gray)" : "var(--red)";
+  setTimeout(function(){ el.hidden = true; }, 4000);
+}
+
+/* ── 이벤트 ── */
+$("q").addEventListener("input", function(e){ S.q = e.target.value.trim(); S.open = ""; renderAll(); });
+$("bt-csv").addEventListener("click", exportCsv);
+var printed = false;
+window.addEventListener("beforeprint", function(){ printed = true; });
+$("bt-print").addEventListener("click", function(){
+  printed = false;
+  window.print();
+  setTimeout(function(){
+    if (!printed) say("인쇄 창이 열리지 않았습니다. 폰에서는 CSV로 내보내고, PC 브라우저에서 열면 PDF로 저장됩니다.");
+  }, 900);
+});
+$("load").addEventListener("change", function(e){
+  var f = e.target.files && e.target.files[0];
+  if (!f) return;
+  var rd = new FileReader();
+  rd.onload = function(){
+    try{
+      var j = JSON.parse(String(rd.result));
+      if (!j || !j.persons || !j.sites) throw new Error("형식");
+      D = j; S.group = "전체"; S.site = "전체"; S.status = "전체"; S.visa = "전체"; S.q = ""; S.open = "";
+      $("q").value = "";
+      document.body.setAttribute("data-custom", "1");
+      renderAll();
+      say(f.name + " 불러옴 · " + (D.ref_date || "") + " 기준 " + (D.persons || []).length + "명", true);
+    }catch(err){
+      say("이 파일은 대시보드 형식(data.json)이 아닙니다.");
+    }
+  };
+  rd.readAsText(f, "utf-8");
+});
+Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function(b){
+  b.addEventListener("click", function(){ setTab(b.getAttribute("data-tab")); });
+});
+
+renderAll();
+})();
+</script>
+</body>
+</html>
