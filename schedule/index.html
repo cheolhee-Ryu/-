@@ -21,8 +21,10 @@
   주소: https://cheolhee-ryu.github.io/-/schedule/     (피클 앱 없이 폰·PC 브라우저에서 바로 열림)
   ─────────────────────────────────────────────────────────────────────
   · 화면 (v2 미니앱과 같은 BGF TF 체크리스트 방식)
-     1) 체크리스트(기본): 엑셀형 그리드 — 구분 · 작업 · 업무내용 · 진행상황 · 추가 진행상황 · 정 · 부 · 상태 · 진척도 + 날짜칸
-        날짜칸을 누르면  계획(노랑) → 완료(초록) → 지움  순으로 바뀐다(scheduleDays: { "2026-12-22": "plan" | "done" }).
+     0) 오늘 할 일(기본): 고른 날의 일일 업무(task.dailyTasks: { "2026-12-22": [{id,text,done}] })를 업무별로 모아 체크·추가·삭제.
+        체크하면 그 날짜칸 색이 자동으로 맞춰진다(모두 완료 → 완료(초록), 하나라도 남으면 계획(노랑)). 날짜는 ‹ › 로 이동.
+     1) 체크리스트: 엑셀형 그리드 — 구분 · 작업 · 업무내용 · 진행상황 · 추가 진행상황 · 정 · 부 · 상태 · 진척도 + 날짜칸
+        날짜칸을 누르면 '이 날 일정 · 할 일' 시트가 열려  계획(노랑) / 완료(초록) / 지움  과 그 날의 할 일을 넣고 뺀다.
         폰에서는 왼쪽 '작업 · 업무내용' 칸이 고정되고 날짜칸만 가로 스크롤, PC(넓은 화면)에서는 모든 열이 한 표에 펼쳐진다.
         날짜칸은 4주(월요일 시작, 일요일 제외)씩 ‹ › 로 넘기고 '오늘' 버튼으로 이번 주로 돌아온다.
      2) 요약 표: 긴 글을 읽기 편한 표(폰에서는 카드형, PC에서는 전체 열).
@@ -116,7 +118,7 @@ h1{margin:0; font-size:18px; font-weight:800; letter-spacing:-.01em; line-height
 
 /* ── 보기 전환 · CSV ───────────────────────── */
 .navrow{display:flex; align-items:center; gap:8px; margin-top:10px}
-.seg{flex:1; min-width:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); background:var(--card); border-radius:var(--r); overflow:hidden}
+.seg{flex:1; min-width:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); background:var(--card); border-radius:var(--r); overflow:hidden}
 .seg button{border:0; background:transparent; min-height:44px; padding:0 4px; font-size:13.5px; font-weight:600; color:var(--quiet); border-radius:var(--r); white-space:nowrap; transition:transform .12s ease-out}
 .seg button:active{transform:scale(.97)}
 .seg button[aria-selected="true"]{background:var(--key); color:var(--on-key); font-weight:700}
@@ -368,6 +370,72 @@ input[type="range"]::-moz-range-thumb{width:20px; height:20px; border-radius:50%
 
 .foot{margin-top:18px; text-align:center; font-size:12px; color:var(--faint)}
 
+
+/* ── 오늘 할 일 탭 ─────────────────────────── */
+.td-card{margin-top:10px; background:var(--card); border-radius:var(--r-lg); overflow:hidden}
+.td-bar{display:flex; align-items:center; gap:6px; padding:8px 8px; border-bottom:1px solid var(--track)}
+.td-date{flex:1; min-width:0; text-align:center; font-size:14px; font-weight:800; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.25}
+.td-sum{padding:10px 14px 10px}
+.td-sum-txt{font-size:13px; font-weight:600; color:var(--text)}
+.td-sum-txt b{font-size:16px; font-weight:800; letter-spacing:-.01em}
+.td-sum-txt .td-sub{color:var(--quiet); font-weight:500}
+.td-pb{height:6px; margin-top:7px}
+.td-pb i{background:var(--green)}
+.td-empty{padding:34px 16px 36px; text-align:center; font-size:13.5px; color:var(--quiet); line-height:1.6}
+.td-sec{padding:10px 14px 6px; font-size:11.5px; font-weight:700; color:var(--quiet); letter-spacing:.01em}
+.td-task{padding:10px 14px 12px; border-top:1px solid var(--track); min-width:0}
+.td-task:first-child{border-top:0}
+.td-head{display:block; width:100%; border:0; background:transparent; color:inherit; text-align:left; padding:0; min-height:44px; border-radius:var(--r-sm)}
+.td-head:active{background:var(--fill)}
+.td-head-top{display:flex; align-items:center; gap:6px; min-width:0}
+.td-head-top .badge{flex:0 0 auto}
+.td-cat{font-size:11.5px; color:var(--quiet); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
+.td-meta{margin-left:auto; flex:0 0 auto; font-size:11.5px; color:var(--quiet); white-space:nowrap}
+.td-title{display:block; font-size:14.5px; font-weight:700; line-height:1.36; letter-spacing:-.005em; margin-top:3px}
+.td-dayinfo{display:flex; align-items:center; gap:5px; margin-top:7px; font-size:12px; color:var(--quiet)}
+.td-dayinfo .lg-sw{margin-right:0}
+.td-none{color:var(--faint); margin-left:2px}
+
+/* 일일 업무 목록 (오늘 할 일 탭 · 날짜칸 시트 공용) */
+.dt-items{display:flex; flex-direction:column; gap:6px; margin-top:8px}
+.dt-item{display:flex; align-items:flex-start; gap:2px; background:var(--fill); border-radius:var(--r-sm); min-width:0}
+.dt-txt{flex:1; min-width:0; border:0; background:transparent; color:var(--text); text-align:left; padding:11px 4px; font-size:14px; line-height:1.45; min-height:44px; border-radius:var(--r-sm); word-break:break-word}
+.dt-txt:active{background:var(--track)}
+.dt-txt.done{color:var(--quiet); text-decoration:line-through}
+.dt-add{display:flex; gap:6px; margin-top:8px}
+.dt-add .inp{flex:1; min-width:0; min-height:44px; font-size:14px; padding:0 11px}
+.dt-addbtn{flex:0 0 auto; padding:0 13px; background:var(--key); color:var(--on-key)}
+
+/* 날짜칸 일일 업무 배지 · 날짜칸 시트 */
+.dc .dcn{position:absolute; right:-2px; top:-2px; min-width:16px; height:16px; padding:0 3px; border-radius:999px; background:var(--key); color:var(--on-key); font-size:9.5px; font-weight:800; line-height:16px; text-align:center; pointer-events:none}
+.dc.plan .dcn, .dc.done .dcn{box-shadow:0 0 0 1.5px var(--card)}
+.ds-task{padding:2px 0 0}
+.ds-t{font-size:16px; font-weight:800; line-height:1.35; letter-spacing:-.01em}
+.ds-sub{display:flex; flex-wrap:wrap; align-items:center; gap:2px 6px; margin-top:5px; font-size:12px; color:var(--quiet)}
+.ds-sub .dot{margin-right:0}
+.ds-state{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+.ds-btn{border:0; border-radius:var(--r); min-height:50px; padding:0 6px; background:var(--fill); color:var(--text); font-size:14px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap; box-shadow:inset 0 0 0 2px transparent; transition:transform .12s ease-out}
+.ds-btn:active{transform:scale(.97)}
+.ds-btn i{display:inline-block; width:14px; height:14px; border-radius:4px; border:1.5px solid var(--edge); flex:0 0 auto}
+.ds-btn.plan i{background:var(--plan); border-color:var(--plan)}
+.ds-btn.done i{background:var(--done); border-color:var(--done)}
+.ds-btn.plan[aria-pressed="true"]{background:var(--plan); color:var(--text); box-shadow:inset 0 0 0 2px var(--key)}
+.ds-btn.done[aria-pressed="true"]{background:var(--done); color:var(--on-done); box-shadow:inset 0 0 0 2px var(--key)}
+.ds-btn:not(.plan):not(.done)[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--key)}
+
+@media (max-width:380px){
+  .navrow{gap:5px}
+  .seg button{font-size:12px; padding:0 2px; letter-spacing:-.01em}
+  .btn-csv{padding:0 6px; font-size:12px}
+  .td-bar{gap:4px; padding:8px 6px}
+  .td-date{font-size:12.5px}
+  .pg-txt{padding:0 7px; font-size:12px}
+}
+@media (max-width:340px){
+  .seg button{font-size:11.5px; padding:0 1px}
+  .td-date{font-size:12px}
+}
+
 /* ── 넓은 화면 ─────────────────────────────── */
 @media (min-width: 1100px){
   .hd-in{padding:10px 20px; max-width:1360px}
@@ -511,7 +579,8 @@ input[type="range"]::-moz-range-thumb{width:20px; height:20px; border-radius:50%
 
   <div class="navrow">
     <div class="seg" role="tablist" aria-label="보기 전환">
-      <button type="button" role="tab" id="tabGrid" aria-selected="true" aria-controls="viewGrid" aria-label="체크리스트와 날짜칸">체크리스트</button>
+      <button type="button" role="tab" id="tabToday" aria-selected="true" aria-controls="viewToday">오늘 할 일</button>
+      <button type="button" role="tab" id="tabGrid" aria-selected="false" aria-controls="viewGrid" aria-label="체크리스트와 날짜칸">체크리스트</button>
       <button type="button" role="tab" id="tabTable" aria-selected="false" aria-controls="viewTable">요약 표</button>
       <button type="button" role="tab" id="tabTl" aria-selected="false" aria-controls="viewTimeline">일정표</button>
     </div>
@@ -536,14 +605,30 @@ input[type="range"]::-moz-range-thumb{width:20px; height:20px; border-radius:50%
   <div class="chips" id="statusChips" role="group" aria-label="상태 필터"></div>
   <div class="chips" id="catChips" role="group" aria-label="구분 필터"></div>
 
-  <section id="viewGrid" aria-label="체크리스트와 날짜칸">
+  <section id="viewToday" aria-label="오늘 할 일">
+    <div class="td-card" id="tdCard">
+      <div class="td-bar">
+        <button type="button" class="pg" id="tdPrev" aria-label="이전날">‹</button>
+        <div class="td-date" id="tdDate">오늘</div>
+        <button type="button" class="pg" id="tdNext" aria-label="다음날">›</button>
+        <button type="button" class="pg pg-txt" id="tdToday">오늘로</button>
+      </div>
+      <div class="td-sum">
+        <div class="td-sum-txt" id="tdSumTxt" aria-live="polite">오늘 할 일 0 / 0 완료</div>
+        <div class="pb td-pb" aria-hidden="true"><i id="tdPb" style="width:0%"></i></div>
+      </div>
+      <div id="tdList"></div>
+    </div>
+  </section>
+
+  <section id="viewGrid" aria-label="체크리스트와 날짜칸" hidden>
     <div class="gc" id="gc">
       <div class="gc-top">
         <div class="legend" aria-label="범례">
           <b>* 범례</b>
           <span><i class="lg-sw plan"></i>계획</span>
           <span><i class="lg-sw done"></i>완료</span>
-          <span class="lg-hint">칸 탭: 계획 → 완료 → 지움</span>
+          <span class="lg-hint">칸 탭: 일정 상태·할 일 입력</span>
         </div>
         <div class="pager">
           <button type="button" class="pg" id="gPrev" aria-label="이전 4주">‹</button>
@@ -586,7 +671,7 @@ input[type="range"]::-moz-range-thumb{width:20px; height:20px; border-radius:50%
 
   <div class="empty" id="emptyState" hidden>조건에 맞는 업무가 없습니다.<br><button type="button" class="linkbtn" id="resetFilters">필터 초기화</button></div>
 
-  <footer class="foot">작성자 류철희 · 업무진행 일정표 v3 (단독 웹)</footer>
+  <footer class="foot">작성자 류철희 · 업무진행 일정표 v3.1 (단독 웹)</footer>
 </main>
 
 <button type="button" class="fab" id="fabAdd" aria-label="업무 추가"><b aria-hidden="true">＋</b>업무 추가</button>
@@ -652,7 +737,7 @@ input[type="range"]::-moz-range-thumb{width:20px; height:20px; border-radius:50%
         </div>
       </div>
       <p class="err" id="f-dateErr" hidden>마감일이 시작일보다 빠릅니다.</p>
-      <p class="hint">날짜칸은 시작~마감일 기준으로 계획이 자동으로 채워지고, 체크리스트의 칸을 눌러 계획·완료로 바꿀 수 있습니다.</p>
+      <p class="hint">날짜칸은 시작~마감일 기준으로 계획이 자동으로 채워지고, 체크리스트의 칸을 누르면 그 날의 일정 상태와 할 일을 넣을 수 있습니다.</p>
     </div>
     <div class="prog-box">
       <div class="prog-head">
@@ -682,6 +767,17 @@ input[type="range"]::-moz-range-thumb{width:20px; height:20px; border-radius:50%
     </div>
   </div>
   <div class="sheet-ft" id="sheetFt"></div>
+</section>
+
+<!-- 날짜칸 시트: 이 날 일정 · 할 일 -->
+<div class="scrim" id="dayScrim" hidden></div>
+<section class="sheet" id="daySheet" role="dialog" aria-modal="true" aria-labelledby="dayTitle" hidden>
+  <div class="sheet-hd">
+    <h2 id="dayTitle">이 날 일정 · 할 일</h2>
+    <button type="button" class="btn-close" id="dayClose">닫기</button>
+  </div>
+  <div class="sheet-body" id="dayBody"></div>
+  <div class="sheet-ft" id="dayFt"></div>
 </section>
 
 <!-- 설정 시트 -->
@@ -729,7 +825,7 @@ input[type="range"]::-moz-range-thumb{width:20px; height:20px; border-radius:50%
       <div class="set-h">안내</div>
       <dl class="kvs">
         <dt>작성자</dt><dd>류철희</dd>
-        <dt>버전</dt><dd>v3.0 · 단독 웹 (2026-12-22)</dd>
+        <dt>버전</dt><dd>v3.1 · 단독 웹 (2026-12-22)</dd>
         <dt>저장</dt><dd>이 기기 브라우저 저장소 + (연결 시) 구글 시트</dd>
         <dt>주소</dt><dd>https://cheolhee-ryu.github.io/-/schedule/</dd>
       </dl>
@@ -835,6 +931,10 @@ var DEFAULTS = [
     extraNote:'시간 불일치 4건, 판독불가 1건, 중복 1건 확인 대기 (성명은 상세 메모에)',
     ownerMain:'류철희', ownerSub:'김 비서',
     scheduleDays: mkDays('2026-12-18','2026-12-24','2026-12-18'),
+    dailyTasks: {
+      '2026-12-22': [{id:'t01-d1', text:'시간 불일치 4건 확인', done:true}, {id:'t01-d2', text:'판독불가 1건·중복 1건 확인', done:false}],
+      '2026-12-23': [{id:'t01-d3', text:'근태일지 보완본 반영', done:false}]
+    },
     items:[
       {id:'t01-1', text:'출근부 사진 4장 엑셀(6시트) 정리 완료', done:true},
       {id:'t01-2', text:'시간 불일치 4건 확인', done:false},
@@ -846,6 +946,10 @@ var DEFAULTS = [
     extraNote:'1단계·2단계 선택 후 수정본 1원 단위 대조 검증 예정',
     ownerMain:'류철희', ownerSub:'김 비서',
     scheduleDays: mkDays('2026-12-15','2026-12-23','2026-12-21'),
+    dailyTasks: {
+      '2026-12-22': [{id:'t02-d1', text:'보완 1단계·2단계 비교표 정리', done:true}, {id:'t02-d2', text:'보완 범위 최종 결정', done:false}],
+      '2026-12-23': [{id:'t02-d3', text:'수정본 1원 단위 대조 검증', done:false}]
+    },
     items:[
       {id:'t02-1', text:'AI 팀장 합동 검토(빈틈 4건 도출)', done:true},
       {id:'t02-2', text:'1단계(문구 수정) vs 2단계(야간가산 등 전면 보완) 선택', done:false},
@@ -857,6 +961,10 @@ var DEFAULTS = [
     extraNote:'최종 잔류·퇴사 인원 확정 → 외국인 현황표·근태일지 업데이트',
     ownerMain:'류철희', ownerSub:'김 비서',
     scheduleDays: mkDays('2026-12-20','2026-12-26','2026-12-21'),
+    dailyTasks: {
+      '2026-12-22': [{id:'t03-d1', text:'작업자 잔류·퇴사 인원 확정', done:false}],
+      '2026-12-23': [{id:'t03-d2', text:'외국인 현황표·근태일지 반영', done:false}]
+    },
     items:[
       {id:'t03-1', text:'작업자 1차 면담 완료(일부 미복귀 가능성 파악)', done:true},
       {id:'t03-2', text:'최종 잔류·퇴사 인원 확정', done:false},
@@ -868,6 +976,10 @@ var DEFAULTS = [
     extraNote:'12/22·12/29 국회 본회의·국무회의 공포 확인 → 12/31 산재보험료율 고시 확정치 반영',
     ownerMain:'류철희', ownerSub:'김 비서',
     scheduleDays: mkDays('2026-12-21','2026-12-31','2026-12-21'),
+    dailyTasks: {
+      '2026-12-22': [{id:'t04-d1', text:'12/22 국회 본회의 공포 여부 확인', done:false}],
+      '2026-12-23': [{id:'t04-d2', text:'산재보험료율 고시 문구 점검', done:false}]
+    },
     items:[
       {id:'t04-1', text:'도급비 견적기 v2.1 반영(산재 0.86% 행정예고안)', done:true},
       {id:'t04-2', text:'2027 덕평2 급여 엑셀 요율 시트 갱신', done:true},
@@ -880,6 +992,10 @@ var DEFAULTS = [
     extraNote:'평택권 검진 병원 후보 조사 여부 결정 → 최종 보고본 확정',
     ownerMain:'류철희', ownerSub:'김 비서',
     scheduleDays: mkDays('2026-12-16','2026-12-28','2026-12-21'),
+    dailyTasks: {
+      '2026-12-22': [{id:'t05-d1', text:'최종 보고본 초안 확인', done:true}, {id:'t05-d2', text:'평택권 검진 병원 후보 조사 여부 결정', done:false}],
+      '2026-12-23': [{id:'t05-d3', text:'최종 보고본 확정', done:false}]
+    },
     items:[
       {id:'t05-1', text:'Ver.08(26쪽, 병원 박스 2개 포함) 작성 완료', done:true},
       {id:'t05-2', text:'평택권 검진 병원 후보 조사 여부 결정', done:false},
@@ -891,6 +1007,10 @@ var DEFAULTS = [
     extraNote:'폰 실사용 테스트 → 구글 드라이브 백업',
     ownerMain:'류철희', ownerSub:'김 비서',
     scheduleDays: mkDays('2026-12-21','2026-12-26','2026-12-21'),
+    dailyTasks: {
+      '2026-12-22': [{id:'t06-d1', text:'폰에서 명함첩 실사용 테스트', done:false}],
+      '2026-12-23': [{id:'t06-d2', text:'구글 드라이브 백업 확인', done:false}]
+    },
     items:[
       {id:'t06-1', text:'미니앱 제작 및 자동 자르기·기울기·조명 보정 반영', done:true},
       {id:'t06-2', text:'명함 2장 보정·저장 완료', done:true},
@@ -902,6 +1022,10 @@ var DEFAULTS = [
     extraNote:'원어민 검수 → 센터별 이수증·이력 관리 양식 확정',
     ownerMain:'류철희', ownerSub:'김 비서',
     scheduleDays: mkDays('2026-12-07','2027-01-08','2026-12-18'),
+    dailyTasks: {
+      '2026-12-22': [{id:'t07-d1', text:'다국어 안내서 원어민 검수 요청', done:false}],
+      '2026-12-23': [{id:'t07-d2', text:'센터별 이수증·이력 양식 초안 작성', done:false}]
+    },
     items:[
       {id:'t07-1', text:'한영·우즈베크·베트남어 안내서 3종 제작', done:true},
       {id:'t07-2', text:'12/18 성남 관리자 교육 발표 완료', done:true},
@@ -914,6 +1038,10 @@ var DEFAULTS = [
     extraNote:'통신판매업 신고 주체(본사 vs 지점) 결정 → 지점별 계좌·대표자명 수합',
     ownerMain:'류철희', ownerSub:'김 비서',
     scheduleDays: mkDays('2026-12-09','2026-12-30','2026-12-12'),
+    dailyTasks: {
+      '2026-12-22': [{id:'t08-d1', text:'통신판매업 신고 주체 비교 메모', done:false}],
+      '2026-12-23': [{id:'t08-d2', text:'지점별 계좌·대표자명 수집 목록 작성', done:false}]
+    },
     items:[
       {id:'t08-1', text:'브랜드 패키지 10종 및 분양형 v2 완성', done:true},
       {id:'t08-2', text:'통신판매업 신고 주체(본사 vs 지점) 결정', done:false},
@@ -925,6 +1053,10 @@ var DEFAULTS = [
     extraNote:'회사명·실제 현장·결재선 확정 → v3 급여명세서·소득세 기능 추가',
     ownerMain:'류철희', ownerSub:'김 비서',
     scheduleDays: mkDays('2026-12-14','2027-01-15','2026-12-19'),
+    dailyTasks: {
+      '2026-12-22': [{id:'t09-d1', text:'회사명·현장·결재선 후보 정리', done:true}, {id:'t09-d2', text:'인트라넷 v3 화면 초안 확인', done:false}],
+      '2026-12-23': [{id:'t09-d3', text:'v3 급여명세서 요건 정리', done:false}]
+    },
     items:[
       {id:'t09-1', text:'v2.5(외부 근태 CSV 연동) 및 사업성 검토 완료', done:true},
       {id:'t09-2', text:'회사명·실제 현장·결재선 확정', done:false},
@@ -936,6 +1068,10 @@ var DEFAULTS = [
     extraNote:'원서접수 2027-01-18~01-21',
     ownerMain:'류철희', ownerSub:'김 비서',
     scheduleDays: mkDays('2026-11-14','2027-01-21','2026-12-21'),
+    dailyTasks: {
+      '2026-12-22': [{id:'t10-d1', text:'오늘의 기출 10문항 풀이', done:false}],
+      '2026-12-23': [{id:'t10-d2', text:'오답 노트 정리', done:false}]
+    },
     items:[
       {id:'t10-1', text:'과목별 이론노트 5권 제작 완료', done:true},
       {id:'t10-2', text:'매일 기출 10문항 풀이(39일차 진행 중)', done:false},
@@ -945,12 +1081,31 @@ var DEFAULTS = [
 
 /* ── 상태 ─────────────────────────────────── */
 var today = localToday();
-var state = { view:'grid', q:'', status:'', cat:'', sort:'due', gStart: mondayOf(today) };
+var state = { view:'today', q:'', status:'', cat:'', sort:'due', gStart: mondayOf(today), day: today };
 var tasks = [];
 var persisted = false;
 var sheetOpen = false, sheetMode = 'edit', draft = null, draftSnapshot = '', footerMode = 'normal', prevFocus = null;
 var lastWide = null;
 
+function normDaily(raw){
+  var out = {};
+  if(!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  Object.keys(raw).forEach(function(k){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(k) || !Array.isArray(raw[k])) return;
+    var arr = [], seen = {};
+    raw[k].forEach(function(it, idx){
+      var text = '', done = false, id = '';
+      if(typeof it === 'string'){ text = it.trim(); }
+      else if(it && typeof it === 'object'){ text = String(it.text == null ? '' : it.text).trim(); done = !!it.done; id = String(it.id || ''); }
+      if(!text) return;
+      if(!id || seen[id]) id = 'd' + idx + '_' + Math.random().toString(36).slice(2, 5);
+      seen[id] = true;
+      arr.push({ id: id, text: text.slice(0, 160), done: done });
+    });
+    if(arr.length) out[k] = arr;
+  });
+  return out;
+}
 function normalizeTask(t){
   var items = Array.isArray(t.items) ? t.items.map(function(it, idx){
     return { id: String(it.id || ('itm' + idx)), text: String(it.text || ''), done: !!it.done };
@@ -980,6 +1135,7 @@ function normalizeTask(t){
     items: items,
     manualProgress: mp,
     scheduleDays: days,
+    dailyTasks: normDaily(t.dailyTasks),
     owner: typeof t.owner === 'string' ? t.owner : '',
     site: typeof t.site === 'string' ? t.site : '',
     links: Array.isArray(t.links) ? t.links : [],
@@ -1131,9 +1287,9 @@ function gridDates(){
   }
   return out;
 }
-function cellLabel(title, ds, v){
+function cellLabel(title, ds, v, n){
   var d = new Date(parseD(ds));
-  return title + ' ' + (d.getUTCMonth()+1) + '월 ' + d.getUTCDate() + '일 — ' + (v === 'done' ? '완료' : v === 'plan' ? '계획' : '비어 있음') + ', 눌러서 바꾸기';
+  return title + ' ' + (d.getUTCMonth()+1) + '월 ' + d.getUTCDate() + '일 — ' + (v === 'done' ? '완료' : v === 'plan' ? '계획' : '비어 있음') + (n ? ', 할 일 ' + n + '개' : '') + ', 눌러서 일정·할 일 편집';
 }
 function renderGrid(vis){
   var wide = isWide();
@@ -1208,10 +1364,12 @@ function renderGrid(vis){
     }
     dates.forEach(function(ds, i){
       var v = t.scheduleDays[ds] || '';
+      var dn = dailyOf(t, ds).length;
       var isT = ds === today;
       var fom = i === 0 || monthLabel(dates[i-1]) !== monthLabel(ds);
       tds += '<td class="d' + (isT ? ' col-today' : '') + (fom ? ' fom' : '') + '" data-id="' + esc(t.id) + '" data-d="' + ds + '" data-s="' + v + '">' +
-        '<button type="button" tabindex="-1" class="dc' + (v ? ' ' + v : '') + '" aria-label="' + esc(cellLabel(t.title, ds, v)) + '"></button></td>';
+        '<button type="button" tabindex="-1" class="dc' + (v ? ' ' + v : '') + (dn ? ' has' : '') + '" aria-label="' + esc(cellLabel(t.title, ds, v, dn)) + '">' +
+        (dn ? '<span class="dcn" aria-hidden="true">' + dn + '</span>' : '') + '</button></td>';
     });
     return '<tr data-id="' + esc(t.id) + '" tabindex="0" class="' + (st === '완료' ? 'tr-done' : '') + '" aria-label="' + esc(t.title) + '">' + tds + '</tr>';
   }).join('');
@@ -1223,22 +1381,223 @@ function renderGrid(vis){
   else sc.scrollLeft = 0;
 }
 
-function toggleDay(td){
-  var id = td.dataset.id, ds = td.dataset.d;
-  var t = tasks.find(function(x){ return x.id === id; });
-  if(!t) return;
-  var cur = t.scheduleDays[ds] || '';
-  var next = cur === '' ? 'plan' : (cur === 'plan' ? 'done' : '');
-  if(next) t.scheduleDays[ds] = next; else delete t.scheduleDays[ds];
+/* ═══════════════════════════════════════════════════════════════
+   일일 업무 (task.dailyTasks: { 'YYYY-MM-DD': [{id, text, done}] })
+   — 오늘 할 일 탭 · 날짜칸 시트 · 날짜칸 점 배지에서 함께 쓴다.
+   ═══════════════════════════════════════════════════════════════ */
+function taskById(id){ return tasks.find(function(x){ return x.id === id; }); }
+function dailyOf(t, ds){ return (t && t.dailyTasks && Array.isArray(t.dailyTasks[ds])) ? t.dailyTasks[ds] : []; }
+function dailyStats(t, ds){
+  var a = dailyOf(t, ds), n = 0;
+  a.forEach(function(it){ if(it.done) n++; });
+  return { total: a.length, done: n };
+}
+function newDailyId(){ return 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+/* 일일 업무가 있는 날은 완료 상태로 날짜칸 색을 맞춘다: 모두 완료 → 완료(초록), 하나라도 남으면 계획(노랑) */
+function syncDayFromDaily(t, ds){
+  var a = dailyOf(t, ds);
+  if(!a.length) return;
+  var allDone = true;
+  a.forEach(function(it){ if(!it.done) allDone = false; });
+  t.scheduleDays[ds] = allDone ? 'done' : 'plan';
+}
+function schedulePushSafe(){ if(typeof schedulePush === 'function') schedulePush(); }
+function dailyItemsHtml(t, ds, a){
+  return '<div class="dt-items">' + a.map(function(it){
+    return '<div class="dt-item" data-iid="' + esc(it.id) + '">' +
+      '<button type="button" class="cb dt-cb" role="checkbox" aria-checked="' + (it.done ? 'true' : 'false') + '" aria-label="' + esc(it.text + (it.done ? ' — 완료 해제' : ' — 완료 표시')) + '"><i></i></button>' +
+      '<button type="button" class="dt-txt' + (it.done ? ' done' : '') + '" data-act="toggle">' + esc(it.text) + '</button>' +
+      '<button type="button" class="item-del dt-del" data-act="del" aria-label="' + esc(it.text) + ' 삭제">삭제</button>' +
+    '</div>';
+  }).join('') + '</div>';
+}
+function toggleDaily(taskId, ds, iid){
+  var t = taskById(taskId); if(!t) return;
+  var a = dailyOf(t, ds), it = null;
+  a.forEach(function(x){ if(x.id === iid) it = x; });
+  if(!it) return;
+  it.done = !it.done;
+  syncDayFromDaily(t, ds);
   t.updatedAt = new Date().toISOString();
-  persistEdit(t);
-  schedulePush();
-  td.dataset.s = next;
-  var btn = td.querySelector('.dc');
-  if(btn){
-    btn.classList.toggle('plan', next === 'plan');
-    btn.classList.toggle('done', next === 'done');
-    btn.setAttribute('aria-label', cellLabel(t.title, ds, next));
+  persistEdit(t); schedulePushSafe();
+}
+function deleteDaily(taskId, ds, iid){
+  var t = taskById(taskId); if(!t) return;
+  var a = dailyOf(t, ds).filter(function(x){ return x.id !== iid; });
+  if(!t.dailyTasks) t.dailyTasks = {};
+  if(a.length){ t.dailyTasks[ds] = a; syncDayFromDaily(t, ds); }
+  else delete t.dailyTasks[ds];
+  t.updatedAt = new Date().toISOString();
+  persistEdit(t); schedulePushSafe();
+}
+function addDaily(taskId, ds, text){
+  text = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+  if(!text) return false;
+  var t = taskById(taskId); if(!t) return false;
+  if(!t.dailyTasks) t.dailyTasks = {};
+  if(!Array.isArray(t.dailyTasks[ds])) t.dailyTasks[ds] = [];
+  t.dailyTasks[ds].push({ id: newDailyId(), text: text.slice(0, 120), done: false });
+  syncDayFromDaily(t, ds);
+  t.updatedAt = new Date().toISOString();
+  persistEdit(t); schedulePushSafe();
+  return true;
+}
+function setDayState(taskId, ds, v){
+  var t = taskById(taskId); if(!t) return;
+  if(v) t.scheduleDays[ds] = v; else delete t.scheduleDays[ds];
+  t.updatedAt = new Date().toISOString();
+  persistEdit(t); schedulePushSafe();
+}
+function dayLabel(ds, withRel){
+  var s = fmtFull(ds) + ' (' + weekdayKR(ds) + ')';
+  if(withRel){
+    var d = dayDiff(ds, today);
+    if(d === 0) return '오늘 ' + s;
+    if(d === 1) return '내일 ' + s;
+    if(d === -1) return '어제 ' + s;
+  }
+  return s;
+}
+function dayTitleWord(ds){
+  var d = dayDiff(ds, today);
+  if(d === 0) return '오늘 할 일';
+  if(d === 1) return '내일 할 일';
+  return '이 날 할 일';
+}
+
+/* ── 렌더: 오늘 할 일 ───────────────────────── */
+function renderToday(vis){
+  var ds = state.day || today;
+  $('tdDate').textContent = dayLabel(ds, true);
+  $('tdToday').disabled = (ds === today);
+  var withDaily = [], onlyDay = [];
+  vis.forEach(function(t){
+    if(dailyOf(t, ds).length) withDaily.push(t);
+    else if(t.scheduleDays[ds]) onlyDay.push(t);
+  });
+  var total = 0, done = 0;
+  withDaily.forEach(function(t){ var s = dailyStats(t, ds); total += s.total; done += s.done; });
+  var pct = total ? Math.round(done / total * 100) : 0;
+  var filtered = !!(state.q.trim() || state.status || state.cat);
+  $('tdSumTxt').innerHTML = dayTitleWord(ds) + ' <b>' + done + ' / ' + total + '</b> 완료' +
+    (onlyDay.length ? ' <span class="td-sub">· 일정만 ' + onlyDay.length + '건</span>' : '') +
+    (filtered ? ' <span class="td-sub">· 필터 적용됨</span>' : '');
+  $('tdPb').style.width = pct + '%';
+
+  var list = withDaily.concat(onlyDay);
+  if(!list.length){
+    $('tdList').innerHTML = '<div class="td-empty">' + esc(fmtFull(ds)) + ' (' + weekdayKR(ds) + ')에는 등록된 일정·할 일이 없습니다.' +
+      (ds !== today ? '<br><button type="button" class="linkbtn" data-td="today">오늘로 돌아가기</button>' : '<br>체크리스트 탭의 날짜칸을 눌러 이 날의 할 일을 넣을 수 있습니다.') + '</div>';
+    return;
+  }
+  var html = '';
+  if(withDaily.length) html += '<div class="td-sec">할 일이 있는 업무 · ' + withDaily.length + '건</div>';
+  withDaily.forEach(function(t){ html += todayBlockHtml(t, ds, true); });
+  if(onlyDay.length) html += '<div class="td-sec">일정만 있는 업무 · 이 날 할 일 없음 · ' + onlyDay.length + '건</div>';
+  onlyDay.forEach(function(t){ html += todayBlockHtml(t, ds, false); });
+  $('tdList').innerHTML = html;
+}
+function todayBlockHtml(t, ds, hasDaily){
+  var st = effStatus(t), c = catColor(t.category), dd = ddayInfo(t), a = dailyOf(t, ds);
+  var h = '<div class="td-task" data-id="' + esc(t.id) + '">';
+  h += '<button type="button" class="td-head" data-open="' + esc(t.id) + '" aria-label="' + esc(t.title + ' — 업무 상세 열기') + '">' +
+    '<span class="td-head-top"><i class="dot" style="--c:' + c + '"></i><span class="td-cat">' + esc(t.category) + '</span>' +
+    '<span class="badge ' + (ST_CLASS[st] || 'st-wait') + '">' + esc(st) + '</span>' +
+    '<span class="td-meta">' + (dd.txt ? esc(dd.txt) + ' · ' : '') + '마감 ' + fmtMD(t.due) + '</span></span>' +
+    '<span class="td-title">' + esc(t.title) + '</span></button>';
+  if(hasDaily){
+    h += dailyItemsHtml(t, ds, a);
+  } else {
+    var v = t.scheduleDays[ds];
+    h += '<div class="td-dayinfo"><i class="lg-sw ' + (v === 'done' ? 'done' : 'plan') + '"></i><span>일정 ' + (v === 'done' ? '완료' : '계획') + '</span><span class="td-none">· 이 날 할 일 없음</span></div>';
+  }
+  h += '<div class="dt-add"><input class="inp td-inp" type="text" maxlength="120" placeholder="이 날 할 일 추가" autocomplete="off" aria-label="' + esc(t.title) + ' — 이 날 할 일 추가" data-add-for="' + esc(t.id) + '">' +
+       '<button type="button" class="btn-soft dt-addbtn" data-add="' + esc(t.id) + '">추가</button></div>';
+  h += '</div>';
+  return h;
+}
+
+/* ── 날짜칸 시트: 이 날 일정 · 할 일 ────────── */
+var daySheet = { open:false, taskId:null, ds:null, prevFocus:null };
+function syncBodyScroll(){
+  var ss = $('setSheet');
+  var setOpen = !!(ss && !ss.hidden && ss.classList.contains('on'));
+  document.body.style.overflow = (sheetOpen || daySheet.open || setOpen) ? 'hidden' : '';
+}
+function openDaySheet(taskId, ds){
+  var t = taskById(taskId); if(!t || !ds) return;
+  daySheet.taskId = taskId; daySheet.ds = ds;
+  daySheet.prevFocus = document.activeElement;
+  renderDaySheet();
+  daySheet.open = true;
+  $('dayScrim').hidden = false; $('daySheet').hidden = false;
+  syncBodyScroll();
+  requestAnimationFrame(function(){ $('dayScrim').classList.add('on'); $('daySheet').classList.add('on'); });
+}
+function closeDaySheet(){
+  if(!daySheet.open) return;
+  daySheet.open = false;
+  $('dayScrim').classList.remove('on'); $('daySheet').classList.remove('on');
+  syncBodyScroll();
+  setTimeout(function(){
+    if(daySheet.open) return;
+    $('dayScrim').hidden = true; $('daySheet').hidden = true;
+  }, 190);
+  if(daySheet.prevFocus && daySheet.prevFocus.focus){ try{ daySheet.prevFocus.focus({preventScroll:true}); }catch(e){} }
+}
+function renderDaySheet(){
+  var t = taskById(daySheet.taskId); if(!t) return;
+  var ds = daySheet.ds;
+  var keepNew = $('dsNew') ? $('dsNew').value : '';
+  var v = t.scheduleDays[ds] || '';
+  var a = dailyOf(t, ds), s = dailyStats(t, ds), c = catColor(t.category);
+  var html = '<div class="ds-task">' +
+    '<div class="ds-t">' + esc(t.title) + '</div>' +
+    '<div class="ds-sub"><i class="dot" style="--c:' + c + '"></i><span>' + esc(t.category) + '</span><span>·</span><span>' + esc(dayLabel(ds, true)) + '</span><span>·</span><span>' + esc(effStatus(t)) + '</span></div>' +
+  '</div>';
+  html += '<div class="fld"><div class="lb" id="dsStateLb">이 날 일정 상태</div>' +
+    '<div class="ds-state" role="group" aria-labelledby="dsStateLb">' +
+      '<button type="button" class="ds-btn plan" data-set="plan" aria-pressed="' + (v === 'plan') + '"><i aria-hidden="true"></i>계획</button>' +
+      '<button type="button" class="ds-btn done" data-set="done" aria-pressed="' + (v === 'done') + '"><i aria-hidden="true"></i>완료</button>' +
+      '<button type="button" class="ds-btn" data-set="" aria-pressed="' + (v === '') + '"><i aria-hidden="true"></i>지움</button>' +
+    '</div></div>';
+  html += '<div class="fld"><div class="lb" id="dsListLb">이 날의 할 일 <span class="cnt">' + s.done + '/' + s.total + '</span></div>';
+  if(a.length) html += dailyItemsHtml(t, ds, a);
+  else html += '<div class="items-empty">이 날에 넣은 할 일이 없습니다. 아래에서 추가하세요.</div>';
+  html += '<div class="dt-add"><input class="inp" id="dsNew" type="text" maxlength="120" placeholder="이 날 할 일 추가" autocomplete="off" aria-label="이 날 할 일 추가"><button type="button" class="btn-soft dt-addbtn" id="dsAdd">추가</button></div>';
+  html += '</div>';
+  html += '<p class="hint">할 일을 모두 완료하면 날짜칸이 초록(완료)으로 바뀌고, 하나라도 남으면 노랑(계획)으로 표시됩니다.</p>';
+  $('dayBody').innerHTML = html;
+  if(keepNew){ var ni = $('dsNew'); if(ni) ni.value = keepNew; }
+  $('dayFt').innerHTML = '<button type="button" class="btn-soft" data-df="detail">업무 상세</button>' +
+    '<button type="button" class="btn-key ft-main" data-df="close">닫기</button>';
+}
+/* 할 일을 바꾼 뒤: 뒤에 열린 보기 + 열려 있는 날짜칸 시트를 다시 그리고, 입력 중이던 글은 살린다 */
+function refreshDailyUI(){
+  var keep = {}, focusSel = null;
+  var list = $('tdList');
+  var af = document.activeElement;
+  if(af && af.closest){
+    var itEl = af.closest('.dt-item');
+    if(itEl && itEl.dataset.iid){
+      var taskEl = itEl.closest('.td-task');
+      if(taskEl) focusSel = '#tdList .td-task[data-id="' + taskEl.dataset.id + '"] .dt-item[data-iid="' + itEl.dataset.iid + '"] .dt-cb';
+      else if(daySheet.open) focusSel = '#dayBody .dt-item[data-iid="' + itEl.dataset.iid + '"] .dt-cb';
+    }
+  }
+  if(list && state.view === 'today'){
+    list.querySelectorAll('.td-inp').forEach(function(el){ if(el.value) keep[el.dataset.addFor] = el.value; });
+  }
+  renderView();
+  if(daySheet.open) renderDaySheet();
+  Object.keys(keep).forEach(function(id){
+    var el = document.querySelector('#tdList .td-inp[data-add-for="' + id + '"]');
+    if(el) el.value = keep[id];
+  });
+  /* 다시 그린 뒤에도 방금 누른 체크박스에 초점을 돌려준다(키보드·스크린리더) */
+  if(focusSel){
+    var fe = document.querySelector(focusSel);
+    if(fe){ try{ fe.focus({preventScroll:true}); }catch(e){ try{ fe.focus(); }catch(e2){} } }
   }
 }
 
@@ -1369,11 +1728,13 @@ function renderView(){
   var vis = visibleTasks();
   var empty = vis.length === 0;
   $('emptyState').hidden = !empty;
+  $('viewToday').hidden = empty || state.view !== 'today';
   $('viewGrid').hidden = empty || state.view !== 'grid';
   $('viewTable').hidden = empty || state.view !== 'table';
   $('viewTimeline').hidden = empty || state.view !== 'timeline';
   if(empty) return;
-  if(state.view === 'grid') renderGrid(vis);
+  if(state.view === 'today') renderToday(vis);
+  else if(state.view === 'grid') renderGrid(vis);
   else if(state.view === 'table') renderTable(vis);
   else renderTimeline(vis);
 }
@@ -1387,6 +1748,7 @@ function renderAll(){
 function setView(v){
   state.view = v;
   try{ sessionStorage.setItem('ui:view', v); }catch(e){}
+  $('tabToday').setAttribute('aria-selected', String(v === 'today'));
   $('tabGrid').setAttribute('aria-selected', String(v === 'grid'));
   $('tabTable').setAttribute('aria-selected', String(v === 'table'));
   $('tabTl').setAttribute('aria-selected', String(v === 'timeline'));
@@ -1404,16 +1766,26 @@ function scheduleStr(t){
     return k + ':' + (t.scheduleDays[k] === 'done' ? '완료' : '계획');
   }).join('; ');
 }
+function dailyStr(t){
+  var dt = t.dailyTasks || {}, parts = [];
+  Object.keys(dt).sort().forEach(function(d){
+    (dt[d] || []).forEach(function(it){
+      var tx = String(it && it.text ? it.text : '').replace(/[;\r\n]+/g, ' ').trim();
+      if(tx) parts.push(d + ':[' + (it.done ? 'x' : ' ') + '] ' + tx);
+    });
+  });
+  return parts.join('; ');
+}
 function itemsStr(t){
   return (t.items || []).map(function(it){ return '[' + (it.done ? 'x' : ' ') + '] ' + it.text; }).join('\n');
 }
 /* CSV 머리글 = 구글 시트 '업무목록' 열 순서(삭제 열만 시트 전용)와 1:1 */
-var CSV_HEAD = ['ID','구분','작업','업무내용','진행상황','추가진행상황','정','부','상태','진척도(%)','시작일','마감일','일정날짜','우선순위','세부진행','진척도직접','메모','생성시각','수정시각'];
+var CSV_HEAD = ['ID','구분','작업','업무내용','진행상황','추가진행상황','정','부','상태','진척도(%)','시작일','마감일','일정날짜','우선순위','세부진행','일일업무','진척도직접','메모','생성시각','수정시각'];
 function exportCSV(){
   var rows = visibleTasks();
   var lines = [CSV_HEAD.map(csvCell).join(',')];
   rows.forEach(function(t){
-    lines.push([t.id, t.category, t.title, t.content, t.progressNote, t.extraNote, t.ownerMain, t.ownerSub, effStatus(t), progressOf(t), t.start || '', t.due || '', scheduleStr(t), t.priority, itemsStr(t), (t.manualProgress !== null && t.manualProgress !== undefined ? t.manualProgress : ''), t.memo || '', t.createdAt || '', t.updatedAt || ''].map(csvCell).join(','));
+    lines.push([t.id, t.category, t.title, t.content, t.progressNote, t.extraNote, t.ownerMain, t.ownerSub, effStatus(t), progressOf(t), t.start || '', t.due || '', scheduleStr(t), t.priority, itemsStr(t), dailyStr(t), (t.manualProgress !== null && t.manualProgress !== undefined ? t.manualProgress : ''), t.memo || '', t.createdAt || '', t.updatedAt || ''].map(csvCell).join(','));
   });
   var csv = '\uFEFF' + lines.join('\r\n') + '\r\n';
   var blob = new Blob([csv], { type:'text/csv;charset=utf-8' });
@@ -1631,6 +2003,7 @@ function saveDraft(){
     return { id: it.id, text: it.text.trim(), done: !!it.done };
   });
   syncSchedule(draft, sheetMode === 'add' ? null : orig);
+  Object.keys(draft.dailyTasks || {}).forEach(function(ds){ syncDayFromDaily(draft, ds); });
   draft.updatedAt = new Date().toISOString();
   draft = normalizeTask(draft);
   if(sheetMode === 'add'){
@@ -1695,10 +2068,10 @@ function bind(){
     renderChips(); renderView();
   });
 
-  /* 체크리스트 그리드: 날짜칸 탭 → 색칠 순환, 그 밖의 행 탭 → 상세 */
+  /* 체크리스트 그리드: 날짜칸 탭 → '이 날 일정 · 할 일' 시트, 그 밖의 행 탭 → 상세 */
   $('gBody').addEventListener('click', function(e){
     var td = e.target.closest('td.d');
-    if(td){ toggleDay(td); return; }
+    if(td){ openDaySheet(td.dataset.id, td.dataset.d); return; }
     var tr = e.target.closest('tr[data-id]');
     if(tr) openSheet('edit', tr.dataset.id);
   });
@@ -1712,6 +2085,79 @@ function bind(){
   $('gPrev').addEventListener('click', function(){ state.gStart = addDays(state.gStart, -GRID_DAYS); renderView(); });
   $('gNext').addEventListener('click', function(){ state.gStart = addDays(state.gStart, GRID_DAYS); renderView(); });
   $('gToday').addEventListener('click', function(){ state.gStart = mondayOf(today); renderView(); });
+
+  /* 오늘 할 일: 날짜 이동 · 체크 토글 · 추가 · 삭제 · 업무 상세 */
+  $('tabToday').addEventListener('click', function(){ setView('today'); });
+  $('tdPrev').addEventListener('click', function(){ state.day = addDays(state.day || today, -1); renderView(); });
+  $('tdNext').addEventListener('click', function(){ state.day = addDays(state.day || today, 1); renderView(); });
+  $('tdToday').addEventListener('click', function(){ state.day = today; renderView(); });
+  $('tdList').addEventListener('click', function(e){
+    var ds = state.day || today;
+    if(e.target.closest('[data-td="today"]')){ state.day = today; renderView(); return; }
+    var addB = e.target.closest('[data-add]');
+    if(addB){
+      var box = addB.parentNode.querySelector('.td-inp');
+      if(box && addDaily(addB.dataset.add, ds, box.value)){ box.value = ''; refreshDailyUI(); }
+      else if(box){ try{ box.focus(); }catch(err){} }
+      return;
+    }
+    var itemEl = e.target.closest('.dt-item');
+    if(itemEl){
+      var taskEl = itemEl.closest('.td-task'); if(!taskEl) return;
+      if(e.target.closest('[data-act="del"]')) deleteDaily(taskEl.dataset.id, ds, itemEl.dataset.iid);
+      else toggleDaily(taskEl.dataset.id, ds, itemEl.dataset.iid);
+      refreshDailyUI();
+      return;
+    }
+    var head = e.target.closest('[data-open]');
+    if(head) openSheet('edit', head.dataset.open);
+  });
+  $('tdList').addEventListener('keydown', function(e){
+    if(e.key !== 'Enter' || !e.target.classList.contains('td-inp')) return;
+    e.preventDefault();
+    var addB = e.target.closest('.dt-add').querySelector('[data-add]');
+    if(addB) addB.click();
+  });
+
+  /* 날짜칸 시트: 이 날 일정 · 할 일 */
+  $('dayClose').addEventListener('click', closeDaySheet);
+  $('dayScrim').addEventListener('click', closeDaySheet);
+  $('dayFt').addEventListener('click', function(e){
+    var b = e.target.closest('[data-df]'); if(!b) return;
+    if(b.dataset.df === 'close') closeDaySheet();
+    else if(b.dataset.df === 'detail'){
+      var id = daySheet.taskId;
+      closeDaySheet();
+      setTimeout(function(){ if(id) openSheet('edit', id); }, 200);
+    }
+  });
+  $('dayBody').addEventListener('click', function(e){
+    if(!taskById(daySheet.taskId)) return;
+    var ds = daySheet.ds;
+    var stB = e.target.closest('[data-set]');
+    if(stB){ setDayState(daySheet.taskId, ds, stB.dataset.set); refreshDailyUI(); return; }
+    var itemEl = e.target.closest('.dt-item');
+    if(itemEl){
+      var iid = itemEl.dataset.iid;
+      if(e.target.closest('[data-act="del"]')) deleteDaily(daySheet.taskId, ds, iid);
+      else toggleDaily(daySheet.taskId, ds, iid);
+      refreshDailyUI();
+      return;
+    }
+    if(e.target.closest('#dsAdd')){
+      var inp = $('dsNew');
+      if(inp && addDaily(daySheet.taskId, ds, inp.value)){ inp.value = ''; refreshDailyUI(); }
+      else if(inp){ try{ inp.focus(); }catch(err){} }
+    }
+  });
+  $('dayBody').addEventListener('keydown', function(e){
+    if(e.key !== 'Enter' || e.target.id !== 'dsNew') return;
+    e.preventDefault();
+    if($('dsAdd')) $('dsAdd').click();
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && daySheet.open){ e.preventDefault(); closeDaySheet(); }
+  });
 
   $('tBody').addEventListener('click', function(e){
     var tr = e.target.closest('tr[data-id]'); if(!tr) return;
@@ -2331,8 +2777,9 @@ function startApp(){
   loadTasks();
   try{
     var v = sessionStorage.getItem('ui:view');
-    if(v === 'grid' || v === 'table' || v === 'timeline') state.view = v;
+    if(v === 'today' || v === 'grid' || v === 'table' || v === 'timeline') state.view = v;
   }catch(e){}
+  $('tabToday').setAttribute('aria-selected', String(state.view === 'today'));
   $('tabGrid').setAttribute('aria-selected', String(state.view === 'grid'));
   $('tabTable').setAttribute('aria-selected', String(state.view === 'table'));
   $('tabTl').setAttribute('aria-selected', String(state.view === 'timeline'));
