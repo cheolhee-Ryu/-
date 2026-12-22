@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="업무진행 일정표 아이콘">
+  <rect width="512" height="512" rx="112" fill="#1D4ED8"/>
+  <rect x="176" y="78" width="30" height="80" rx="15" fill="#FFFFFF"/>
+  <rect x="306" y="78" width="30" height="80" rx="15" fill="#FFFFFF"/>
+  <rect x="96" y="120" width="320" height="300" rx="48" fill="#FFFFFF"/>
+  <path d="M96 168a48 48 0 0 1 48-48h224a48 48 0 0 1 48 48v48H96z" fill="#111214"/>
+  <rect x="136" y="244" width="64" height="64" rx="14" fill="#E5E9F0"/>
+  <rect x="224" y="244" width="64" height="64" rx="14" fill="#FFD45E"/>
+  <rect x="312" y="244" width="64" height="64" rx="14" fill="#E5E9F0"/>
+  <rect x="136" y="328" width="64" height="64" rx="14" fill="#E5E9F0"/>
+  <rect x="224" y="328" width="64" height="64" rx="14" fill="#E5E9F0"/>
+  <rect x="312" y="328" width="64" height="64" rx="14" fill="#34C759"/>
+  <path d="M327 362l12 13 23-27" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
