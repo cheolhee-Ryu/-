@@ -1479,9 +1479,11 @@ function renderToday(vis){
   withDaily.forEach(function(t){ var s = dailyStats(t, ds); total += s.total; done += s.done; });
   var pct = total ? Math.round(done / total * 100) : 0;
   var filtered = !!(state.q.trim() || state.status || state.cat);
-  $('tdSumTxt').innerHTML = dayTitleWord(ds) + ' <b>' + done + ' / ' + total + '</b> 완료' +
-    (onlyDay.length ? ' <span class="td-sub">· 일정만 ' + onlyDay.length + '건</span>' : '') +
+  var tail = (onlyDay.length ? ' <span class="td-sub">· 일정만 ' + onlyDay.length + '건</span>' : '') +
     (filtered ? ' <span class="td-sub">· 필터 적용됨</span>' : '');
+  $('tdSumTxt').innerHTML = (total
+    ? dayTitleWord(ds) + ' <b>' + done + ' / ' + total + '</b> 완료'
+    : dayTitleWord(ds) + ' <b>0건</b>') + tail;
   $('tdPb').style.width = pct + '%';
 
   var list = withDaily.concat(onlyDay);
