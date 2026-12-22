@@ -31,7 +31,7 @@
      3) 일정표: 오늘 기준선과 시작~마감 막대(간트).
   · 상단 요약(전체·진행중·지연/임박·완료·평균 진척도) · 검색 · 상태/구분 칩 · 정렬 · + 업무 추가 · CSV 내보내기 · 상세/수정 바텀시트
   · 저장: localStorage — 'ids'(쉼표 구분 id 목록) + 'task:<id>'(JSON 1건씩 개별 키) + 'schedule_cfg'(PIN 해시·웹 앱 URL·자동 동기화)
-          처음 열 때(ids 없음)는 메모리 기본값 10건만 보여주고, 사용자가 처음 저장/추가/삭제/날짜칸 탭할 때 전부 기록한다.
+          처음 열 때(ids 없음)는 메모리 기본값 11건만 보여주고, 사용자가 처음 저장/추가/삭제/날짜칸 탭할 때 전부 기록한다.
           로드 시 자동 저장 금지(기본값 덮어쓰기 방지).
   · 화면 잠금(PIN): 초기 0000 → 설정에서 변경. 같은 탭에서는 sessionStorage 로 유지, '잠금' 버튼으로 다시 잠근다.
           * 화면 가림용이다(정적 웹). 주민등록번호·계좌번호·비밀번호 같은 민감한 개인정보는 적지 않는다.
@@ -688,7 +688,7 @@ input[type="range"]::-moz-range-thumb{width:20px; height:20px; border-radius:50%
 
   <div class="empty" id="emptyState" hidden>조건에 맞는 업무가 없습니다.<br><button type="button" class="linkbtn" id="resetFilters">필터 초기화</button></div>
 
-  <footer class="foot">작성자 류철희 · 업무진행 일정표 v3.1 (단독 웹)</footer>
+  <footer class="foot">작성자 류철희 · 업무진행 일정표 v3.2 (단독 웹)</footer>
 </main>
 
 <button type="button" class="fab" id="fabAdd" aria-label="업무 추가"><b aria-hidden="true">＋</b>업무 추가</button>
@@ -842,7 +842,7 @@ input[type="range"]::-moz-range-thumb{width:20px; height:20px; border-radius:50%
       <div class="set-h">안내</div>
       <dl class="kvs">
         <dt>작성자</dt><dd>류철희</dd>
-        <dt>버전</dt><dd>v3.1 · 단독 웹 (2026-12-22)</dd>
+        <dt>버전</dt><dd>v3.2 · 단독 웹 (2026-12-22)</dd>
         <dt>저장</dt><dd>이 기기 브라우저 저장소 + (연결 시) 구글 시트</dd>
         <dt>주소</dt><dd>https://cheolhee-ryu.github.io/-/schedule/</dd>
       </dl>
@@ -960,24 +960,9 @@ function mkDays(start, due, doneUntil){
   return out;
 }
 
-/* ── 초기 기본 데이터 (2026-12-22 기준 실제 진행 업무 10건) ──
-   기존 v1 업무 10건을 BGF TF 체크리스트 구조(구분·작업·업무내용·진행상황·추가 진행상황·정·부·날짜칸·진척도·상태)로 매핑 */
+/* ── 초기 기본 데이터 (2026-12-22 기준 실제 진행 업무 11건: t02~t12 — 사용자가 지운 t01은 제외) ──
+   t02~t12 11건(기존 t02~t10 + 신규 t11 일정표 구축·운영 + 신규 t12 곤지암 청소용역 계약)을 BGF TF 체크리스트 구조(구분·작업·업무내용·진행상황·추가 진행상황·정·부·날짜칸·진척도·상태)로 매핑 */
 var DEFAULTS = [
-  { id:'t01', title:'동용인지사 12/17 근태일지 확인', category:'회사업무', status:'대기', priority:'높음', start:'2026-12-18', due:'2026-12-24', updatedAt:'2026-12-21T18:20:00+09:00',
-    content:'12/17 동용인지사 출근부 사진 4장(엑셀 6시트) 검토 — 시간 불일치·판독불가·중복 건 확인',
-    progressNote:'출근부 사진 4장 엑셀(6시트) 정리 완료',
-    extraNote:'시간 불일치 4건, 판독불가 1건, 중복 1건 확인 대기 (성명은 상세 메모에)',
-    ownerMain:'류철희', ownerSub:'김 비서',
-    scheduleDays: mkDays('2026-12-18','2026-12-24','2026-12-18'),
-    dailyTasks: {
-      '2026-12-22': [{id:'t01-d1', text:'시간 불일치 4건 확인', done:true}, {id:'t01-d2', text:'판독불가 1건·중복 1건 확인', done:false}],
-      '2026-12-23': [{id:'t01-d3', text:'근태일지 보완본 반영', done:false}]
-    },
-    items:[
-      {id:'t01-1', text:'출근부 사진 4장 엑셀(6시트) 정리 완료', done:true},
-      {id:'t01-2', text:'시간 불일치 4건 확인', done:false},
-      {id:'t01-3', text:'판독불가 1건·중복 1건 확인', done:false}
-    ]},
   { id:'t02', title:'덕평2센터 급여 보완 방향 결정', category:'회사업무', status:'대기', priority:'높음', start:'2026-12-15', due:'2026-12-23', updatedAt:'2026-12-21T16:05:00+09:00',
     content:'덕평2센터 급여 보완 범위 결정 — 1단계(문구 수정) vs 2단계(야간가산 등 전면 보완)',
     progressNote:'AI 팀장 합동 검토 완료(빈틈 4건 도출)',
@@ -1114,6 +1099,35 @@ var DEFAULTS = [
       {id:'t10-1', text:'과목별 이론노트 5권 제작 완료', done:true},
       {id:'t10-2', text:'매일 기출 10문항 풀이(39일차 진행 중)', done:false},
       {id:'t10-3', text:'원서접수(2027-01-18~01-21)', done:false}
+    ]},
+  { id:'t11', title:'업무진행 일정표 (단독 웹·미니앱) 구축·운영', category:'프로젝트', status:'진행중', priority:'높음', start:'2026-12-22', due:'2026-12-29', updatedAt:'2026-12-22T03:25:00Z',
+    content:'체크리스트(구분·작업·업무내용·진행상황·정/부+날짜칸) · 오늘 할 일 탭 · 5종 구분 체계 · 구글 시트 실시간 동기화',
+    progressNote:'단독 웹(github.io/-/schedule/) 및 피클 미니앱 반영·전직원 검토 완료',
+    extraNote:'남은 것: 구글 시트(Apps Script) URL 실제 연결·자동 동기화 테스트',
+    ownerMain:'류철희', ownerSub:'김 비서',
+    memo:'라이브: https://cheolhee-ryu.github.io/-/schedule/ (초기 PIN 0000)',
+    scheduleDays: {'2026-12-22':'plan', '2026-12-23':'plan', '2026-12-24':'plan', '2026-12-26':'plan', '2026-12-28':'plan', '2026-12-29':'plan'},
+    dailyTasks: {
+      '2026-12-22': [{id:'t11-d1', text:'체크리스트·오늘 할 일·5종 구분 개편 완료', done:true}, {id:'t11-d2', text:'구글 시트 연동 및 폰·PC 사용성 확인', done:false}]
+    },
+    items:[
+      {id:'t11-1', text:'BGF TF 체크리스트 방식 개편 및 오늘 할 일 탭 반영', done:true},
+      {id:'t11-2', text:'단독 웹 배포(PIN 잠금) 및 5종 구분 체계 개편', done:true},
+      {id:'t11-3', text:'구글 시트(Code.gs) 실제 연결 및 폰·PC 실시간 동기화 확인', done:false}
+    ]},
+  { id:'t12', title:'곤지암 청소용역 계약 체결 마무리', category:'회사업무', status:'진행중', priority:'높음', start:'2026-12-22', due:'2026-12-31', updatedAt:'2026-12-22T03:33:15Z',
+    content:'곤지암센터 청소용역 계약 v2 체결 마무리 (2027년 1년 계약, 월 230만 원)',
+    progressNote:'v2 계약서(7쪽)·법률검토 보고서 완성',
+    extraNote:'남은 것: VAT 별도/포함 확인·수정 견적서 수령·공동사업자 동의/위임확인·빈칸 채우기',
+    ownerMain:'류철희', ownerSub:'김 비서',
+    scheduleDays: mkDays('2026-12-22','2026-12-31'),
+    dailyTasks: {
+      '2026-12-22': [{id:'t12-d1', text:'v2 계약서·법률검토 완성', done:true}, {id:'t12-d2', text:'VAT 별도/포함 확인·수정 견적서 요청', done:false}]
+    },
+    items:[
+      {id:'t12-1', text:'계약서 v2 작성 및 법률·세무 검토 완료', done:true},
+      {id:'t12-2', text:'월 230만 원 VAT 별도/포함 확정 및 수정 견적서 수령', done:false},
+      {id:'t12-3', text:'공동사업자 날인/위임확인 및 최종 날인', done:false}
     ]}
 ];
 
@@ -2557,7 +2571,7 @@ function applyServerList(list, settings){
   applyRemotePin(settings);
 
   if(!persisted){
-    /* 이 브라우저에 저장된 적이 없음(기본값 10건만 메모리에 있음):
+    /* 이 브라우저에 저장된 적이 없음(기본값 11건만 메모리에 있음):
        서버에 업무가 있으면 서버 목록으로 시작한다. 서버가 비면 기본값 그대로 두고, 올리기는 사용자가 직접 누른다. */
     var active = list.filter(function(r){ return r && !r.deleted && r.id; });
     if(active.length){
