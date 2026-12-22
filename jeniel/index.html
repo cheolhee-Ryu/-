@@ -193,6 +193,33 @@ table.gx tbody tr:last-child td{border-bottom:0}
 .cell.dragsrc{opacity:.35}
 .cell.dz{outline:2px dashed #2b6cb0;outline-offset:-2px;background:#eaf3fd}
 .dragghost{position:fixed;z-index:9999;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.28);border-radius:4px;opacity:.95;transform:translate(-50%,-50%) scale(1.06)}
+.cell{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+/* ── 칸 상세 시트: 위치 이동 버튼 ── */
+.moverow{display:flex;align-items:center;gap:7px;margin:0 0 7px}
+.mvbtn{flex:none;height:44px;padding:0 13px;border:1px solid #2b6cb0;border-radius:8px;background:#eaf3fd;color:#1b4d89;font-size:13.5px;font-weight:900;letter-spacing:-.3px}
+.mvbtn.open{background:#1b4d89;border-color:#1b4d89;color:#fff}
+.mvhint{font-size:10.5px;font-weight:700;color:#6b7785;line-height:1.35}
+.mvpanel{margin:0 0 9px;padding:8px 8px 7px;border:1px solid #b8cfe8;border-radius:9px;background:#f5f9fe}
+.mvpanel[hidden]{display:none}
+.mvpanel .mvl{font-size:11.5px;font-weight:900;color:#31465c;margin:2px 0 4px}
+.mvpanel .mvl small{font-weight:700;color:#7c8794;font-size:10px;margin-left:3px}
+.mvpanel .mvrow{display:grid;gap:5px;margin:0 0 7px}
+.mvpanel .mvrow.mv4{grid-template-columns:repeat(4,1fr)}
+.mvpanel .mvrow.mv5{grid-template-columns:repeat(5,1fr)}
+.mvpanel .mvrow button{height:46px;border:1px solid var(--line2);border-radius:8px;background:#fff;padding:1px 2px;line-height:1.15;color:#2a3644;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.mvpanel .mvrow button b{font-size:15px;font-weight:900}
+.mvpanel .mvrow button small{font-size:8.5px;font-weight:800;color:#7c8794;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mvpanel .mvrow button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.mvpanel .mvrow button.on small{color:#cfe0f2}
+.mvpanel .mvrow button.cur{border-color:#1b7a3e;box-shadow:inset 0 0 0 2px #a7e0bb}
+.mvpanel .mvrow button.on.cur{background:#1b7a3e;border-color:#1b7a3e;box-shadow:none}
+.mvpanel .mvrow button.occ{background:#fff8e8}
+.mvpanel .mvrow button.occ small{color:#8a5200}
+.mvpanel .mvrow button.on.occ{background:var(--navy)}
+.mvpanel .mvrow button.on.occ small{color:#cfe0f2}
+.mvpanel .mvrow button:disabled{opacity:.6}
+.mvpanel .mvnote{font-size:10.5px;font-weight:700;color:#4b5b6e;line-height:1.45}
+.mvpanel .mvnote b{color:var(--navy);font-weight:900}
 .gx.table td{overscroll-behavior:contain}
 
 /* ── 오른쪽: 미접안·미상차 ── */
@@ -218,6 +245,44 @@ table.gx tbody tr:last-child td{border-bottom:0}
 
 .tip{display:none;margin-top:4px;padding:5px 7px;background:#fff;border:1px dashed var(--line2);font-size:10.5px;font-weight:700;color:#5b6674;line-height:1.5;text-align:center}
 .tip b{color:var(--navy)}
+
+/* ── 배정표 자동 배정 ── */
+.dispbar{display:flex;align-items:center;gap:6px;margin:0 0 4px}
+.dispbar .dbtn{flex:0 0 auto;height:34px;border:1px solid var(--navy);border-radius:7px;background:var(--navy);color:#fff;font-size:12.5px;font-weight:900;padding:0 10px;letter-spacing:-.3px}
+.dispbar .dhint{min-width:0;font-size:10px;font-weight:700;color:#6b7785;line-height:1.3}
+.dta{width:100%;min-height:92px;border:1px solid var(--line2);border-radius:7px;padding:7px 8px;font-size:12px;line-height:1.45;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto;resize:vertical;background:#fbfcfe;color:#16202e}
+.dbtns{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.dbtns button{height:34px;border:1px solid var(--line2);border-radius:6px;background:#fff;font-size:11.5px;font-weight:800;color:#2a3644;padding:0 9px}
+.dbtns button.dark{background:var(--navy);border-color:var(--navy);color:#fff}
+.dsec{margin-top:8px}
+.dsec .dlb{font-size:11.5px;font-weight:800;color:#55616e;margin-bottom:3px}
+.dsec .dlb small{font-weight:700;color:#8a97a6;font-size:10px}
+.dsec .seg{margin-bottom:0}
+.dsum{margin-top:9px;font-size:11.5px;font-weight:800;color:#31465c;line-height:1.5}
+.dsum b{color:var(--navy)}
+.dsum .go{color:#1b7a3e;font-weight:900}
+.dsum .off{color:#8a5200;font-weight:900}
+.dprevwrap{max-height:300px;overflow:auto;margin-top:4px;border:1px solid var(--line2);border-radius:6px;background:#fff;-webkit-overflow-scrolling:touch}
+table.dprev{width:100%;border-collapse:collapse;font-size:10.5px;min-width:640px}
+table.dprev th{position:sticky;top:0;background:#e7ecf3;border-bottom:1px solid #c6cdd6;border-left:1px solid #dbe1e9;padding:4px 3px;font-size:10px;font-weight:900;color:#31465c;white-space:nowrap;z-index:1}
+table.dprev td{border-bottom:1px solid #eef1f5;border-left:1px solid #f0f3f7;padding:4px 4px;vertical-align:middle;white-space:nowrap}
+table.dprev td small{display:block;font-size:9px;color:#7c8794;font-weight:700}
+table.dprev td.dk{font-weight:900;color:var(--navy);font-size:12.5px;text-align:center}
+table.dprev td.sl{font-weight:900;text-align:center}
+table.dprev td.rt{font-weight:900}
+table.dprev td.nt{color:#8a5200;font-weight:800}
+table.dprev td.ch{color:#4b5b6e;font-weight:700}
+table.dprev td.ph{font-family:ui-monospace,Menlo,Consolas,monospace}
+table.dprev .st{display:inline-block;padding:1px 5px;border-radius:3px;font-size:9.5px;font-weight:900}
+table.dprev tr.dr-go .st{background:#e6f6ec;color:#146031}
+table.dprev tr.dr-off .st{background:#f1f4f8;color:#6b7785}
+table.dprev tr.dr-warn .st{background:#fff3d6;color:#8a5200}
+table.dprev tr.dr-bad .st{background:#fdecea;color:#a01f1f}
+table.dprev tr.dr-off td{color:#8a97a6}
+.dhint{margin-top:6px;padding:8px 9px;border:1px dashed var(--line2);border-radius:6px;background:#fbfcfe;font-size:11.5px;font-weight:700;color:#6b7785;line-height:1.5}
+.cell .chs{display:block;margin-top:1px;padding:0 2px;border-radius:2px;font-size:7.2px;font-weight:900;line-height:1.35;background:#f1f4f8;color:#4b5b6e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.3px}
+.cell .chs.sp{background:#fff3d6;color:#8a5200}
+
 /* ── 섹션 ── */
 .sect{margin:14px 0 5px;display:flex;align-items:baseline;gap:6px}
 .sect h2{margin:0;font-size:14.5px;font-weight:900;letter-spacing:-.3px;color:#1f2b3a}
@@ -589,6 +654,10 @@ input[type=range]{width:100%;height:42px;accent-color:#1f3550}
     <div class="sum" id="sumBox"></div>
   </section>
   <section id="dockWrap">
+    <div class="dispbar no-print" id="dispBar">
+      <button class="dbtn" data-act="openDispatch">배정표 자동 배정</button>
+      <span class="dhint">엑셀 「상차 배정표」를 붙여넣으면 도크 ④③②①에 자동 배정됩니다</span>
+    </div>
     <div class="strip" id="strip"></div>
     <div class="cols">
       <div class="gxwrap" id="gridx"></div>
@@ -632,6 +701,7 @@ input[type=range]{width:100%;height:42px;accent-color:#1f3550}
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 <input type="file" id="fileIn" accept=".xlsx,.xls,.csv" hidden>
+<input type="file" id="dispFileIn" accept=".csv,.xlsx,.xls,.txt,text/csv" hidden>
 <input type="file" id="jsonIn" accept=".json,application/json" hidden>
 
 <script>
@@ -791,7 +861,7 @@ function paintSaveTag(){
   el.textContent='저장됨 '+hh+':'+mm+' · 자동 저장 켜짐';
 }
 
-function blankSlot(){return {routeId:'',vehId:'',driver:'',tel:'',prog:0,doneAt:'',calledAt:'',note:''}}
+function blankSlot(){return {routeId:'',vehId:'',driver:'',tel:'',prog:0,doneAt:'',calledAt:'',note:'',chassis:'',dockTime:''}}
 function shape(d){
   if(!d.slots) d.slots={};
   for(var i=1;i<=S.settings.docks;i++){
@@ -1153,9 +1223,14 @@ function cellHTML(dock,i,s){
     ? ('<div class="cn">'+esc(s.carNo)+'</div>')
     : ('<div class="cn" style="color:#94a3b8;font-weight:700">번호 미입력</div>');
   var vhHtml=vehName(s.vehId)?'<div class="m">'+esc(vehName(s.vehId))+'</div>':'';
+  var chHtml='';
+  if(s.chassis){
+    var chs0=String(s.chassis), chsSp=/확인중|확인\s*중|수배중|수배\s*중|갈담|터미널/.test(chs0);
+    chHtml='<div class="chs'+(chsSp?' sp':'')+'">'+esc(chsSp?chs0:(chs0.length>7?chs0.slice(-7):chs0))+'</div>';
+  }
   return '<div class="cell '+cls+'" data-act="slot" data-d="'+dock+'" data-i="'+i+'">'
    +'<div class="r">'+esc(routeName(s.routeId)||'노선없음')+'</div>'
-   +cnHtml+vhHtml
+   +cnHtml+chHtml+vhHtml
    +last+'</div>';
 }
 function renderGrid(){
@@ -1308,7 +1383,7 @@ function render(){
   var tp=$('#tip');
   if(tp){
     if(!o.used){tp.style.display='block';tp.innerHTML='칸을 누르면 노선·차량·기사가 들어갑니다 · 오른쪽 <b>＋미상차 등록</b>은 도크에 아직 안 들어온 차 · 빨간 <b>80%</b> 칸의 ☎는 기사 전화';}
-    else tp.style.display='block',tp.innerHTML='칸을 길게 끌어 다른 칸에 놓으면 차가 옮겨집니다 · 칸을 누르면 노선·차량·기사가 들어갑니다';
+    else tp.style.display='block',tp.innerHTML='칸을 <b>길게 누르거나 좌우로 끌면</b> 다른 칸으로 옮겨집니다(차 있는 칸이면 맞바꿈) · 칸을 누르면 상세 · 상세 안 <b>위치 이동</b> 버튼으로도 옮길 수 있습니다';
   }
   renderCur(); renderS3(); renderS4(); renderS5();
   applyTab();
@@ -1429,7 +1504,7 @@ function msgBlock(kind,tel,note){
 function openSlot(d,i,kind){
   var d0=dayOf(viewDate), sl=d0.slots[d][i], st=slotState(sl);
   kind=kind||(st==='done'?'done':'eighty');
-  ctx={t:'slot',d:d,i:i,veh:sl.vehId,msg:kind};
+  ctx={t:'slot',d:d,i:i,veh:sl.vehId,msg:kind,mvD:d};
   var nxt=(kind==='eighty')?nextSlotIn(d,i):null;
   ctx.nextI=nxt?nxt.i:null;
   var callTel=sl.tel, callNote='';
@@ -1442,8 +1517,12 @@ function openSlot(d,i,kind){
   h+='<div class="stline">지금 상태 <b>'+slotLabel(sl)+'</b>'
    +(sl.calledAt?' · 호출 '+esc(sl.calledAt):'')
    +(sl.doneAt?' · 완료 '+esc(String(sl.doneAt).slice(5,16).replace('T',' ')):'')+'</div>';
+  h+='<div class="moverow"><button class="mvbtn" data-act="moveOpen">위치 이동</button><span class="mvhint">도크 ④③②① · 칸 1~10 골라서 한 손으로 옮기기</span></div>';
+  h+='<div class="mvpanel" id="mvPanel" hidden></div>';
   h+='<div class="fld"><label>노선</label><select data-fld="routeId">'+routeOpts(sl.routeId)+'</select></div>';
+  if(sl.dockTime||sl.note) h+='<div class="stline" style="margin-top:-1px">'+(sl.dockTime?'배정 <b>'+esc(sl.dockTime)+'</b>':'')+(sl.dockTime&&sl.note?' · ':'')+(sl.note?'메모 <b>'+esc(sl.note)+'</b>':'')+'</div>';
   h+='<div class="fld"><label>차량번호</label><input type="text" data-fld="carNo" placeholder="예: 82바1234" value="'+esc(sl.carNo||'')+'"></div>';
+  h+='<div class="fld"><label>샤시</label><input type="text" data-fld="chassis" placeholder="예: 서울00가0000 · 확인중 · 수배중" value="'+esc(sl.chassis||'')+'"></div>';
   h+='<div class="fld"><label>차량 (숫자는 팔레트)</label><div class="vchips">'+vehicles().map(function(v){
     return '<button class="vbtn'+(v.id===sl.vehId?' on':'')+'" data-act="vpick" data-id="'+esc(v.id)+'">'+esc(v.name)+' <i>'+v.plt+'</i></button>';
   }).join('')+'</div></div>';
@@ -1469,12 +1548,12 @@ function updateSlotRemHint(){
 }
 function readSlot(){
   var sh=$('#sheet');
-  return {routeId:$('[data-fld="routeId"]',sh).value,carNo:$('[data-fld="carNo"]',sh).value.trim(),vehId:ctx.veh||'',driver:$('[data-fld="driver"]',sh).value.trim(),
+  return {routeId:$('[data-fld="routeId"]',sh).value,carNo:$('[data-fld="carNo"]',sh).value.trim(),chassis:($('[data-fld="chassis"]',sh)||{value:''}).value.trim(),vehId:ctx.veh||'',driver:$('[data-fld="driver"]',sh).value.trim(),
     tel:$('[data-fld="tel"]',sh).value.trim(),prog:num($('#pv',sh).textContent)};
 }
 function putSlot(o,extra){
   var d=dayOf(viewDate), cur=d.slots[ctx.d][ctx.i];
-  cur.routeId=o.routeId;cur.carNo=o.carNo||'';cur.vehId=o.vehId;cur.driver=o.driver;cur.tel=o.tel;cur.prog=o.prog;
+  cur.routeId=o.routeId;cur.carNo=o.carNo||'';cur.chassis=o.chassis||'';cur.vehId=o.vehId;cur.driver=o.driver;cur.tel=o.tel;cur.prog=o.prog;
   if(extra)Object.keys(extra).forEach(function(k){cur[k]=extra[k]});
   save();return cur;
 }
@@ -2126,6 +2205,289 @@ function assignPool(dock){
   save();closeSheet();render();toast('도크 '+target.d+' · '+(target.i+1)+'번 칸에 배정');
 }
 
+/* ══════════ 상차 배정표 → 도크 자동 배정 ══════════ */
+/* 비공개 피클 미니앱(index.html)에만 들어가는 오늘(12/22) 배정표 실자료.
+   공개 웹 빌드(build.py --public)는 아래 시작/끝 표시 사이를 통째로 TODAY_DISPATCH=null 로 바꾼다. */
+var TODAY_DISPATCH=null;
+
+/* 공개 웹에도 들어가는 가상 예시 1세트 (실제 전화번호·차량·샤시 아님) */
+var DISP_SAMPLE_TSV=[
+'시간\t슈트 4\t슈트 3\t슈트 2\t슈트 1',
+'17\t용인) 1001\t청원)\t곤지암) 3003\t곤지암) 4004',
+'샤시\t확인중\t갈담/터미널\t서울00가0001\t서울00가0002',
+'연락처\t010-0000-0001\t010-0000-0002\t010-0000-0003\t010-0000-0004',
+'19\t용인) 1001\t청원) 2002\t곤지암) 3003\t안성) 5005',
+'샤시\t확인중\t서울00가0003\t서울00가0004\t서울00가0005',
+'연락처\t010-0000-0001\t010-0000-0002\t010-0000-0003\t010-0000-0005',
+'21\t대전) 6006\t청원) 11톤\t곤지암) 3003\t안성) 5005',
+'샤시\t서울00가0006\t수배중\t서울00가0007\t서울00가0008',
+'연락처\t010-0000-0006\t\t010-0000-0003\t010-0000-0005'
+].join('\n');
+if(typeof TODAY_DISPATCH==='undefined') var TODAY_DISPATCH=null;
+
+var dispCtx=null;
+function dispClean(v){return String(v==null?'':v).replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim()}
+function dispSplitLine(line){
+  if(line.indexOf('\t')>=0) return line.split('\t');
+  if(line.indexOf(',')>=0){
+    var out=[],cur='',q=false,i,c;
+    for(i=0;i<line.length;i++){
+      c=line.charAt(i);
+      if(q){ if(c==='"'){ if(line.charAt(i+1)==='"'){cur+='"';i++} else q=false } else cur+=c }
+      else if(c==='"') q=true;
+      else if(c===','){out.push(cur);cur=''}
+      else cur+=c;
+    }
+    out.push(cur);return out;
+  }
+  return [line];
+}
+function dispTimeLabel(v){
+  var s=dispClean(v); if(!s)return'';
+  var m=s.match(/^(\d{1,2})\s*(?:시|:\s*\d{2})?$/);
+  if(!m) return '';
+  var n=parseInt(m[1],10);
+  return (n>=0&&n<=29)?(n+'시'):'';
+}
+function dispSuitHeader(cell){
+  var s=dispClean(cell).replace(/\s+/g,'').toLowerCase();
+  var m=s.match(/^(?:슈트|슈|도크|dock|shoot|d)([1-4])$/);
+  return m?parseInt(m[1],10):0;
+}
+function dispEntry(block,suit,routeRaw,chsRaw,telRaw){
+  var raw=dispClean(routeRaw), route='', carNo='', vehHint='', rest='', m, i;
+  var pm=raw.match(/^(.*?)[)）]\s*(.*)$/);
+  if(pm){ route=pm[1]; rest=pm[2]; }
+  else if(raw){
+    var names=routes().map(function(x){return x.name}).slice().sort(function(a,b){return b.length-a.length});
+    for(i=0;i<names.length;i++){ if(names[i] && raw.indexOf(names[i])===0){ route=names[i]; rest=raw.slice(names[i].length); break; } }
+    if(!route){ m=raw.match(/^(\S+)\s+(.+)$/); if(m){route=m[1];rest=m[2]} else {route=raw;rest=''} }
+  }
+  route=dispClean(route).replace(/[)）]+$/,'').trim();
+  rest=dispClean(rest);
+  if(rest){
+    var rn=rest.replace(/\s+/g,'');
+    if(/11\s*톤/.test(rn)) vehHint='11톤';
+    else if(/컨테이너|컨테이?박스|^컨$/.test(rn)) vehHint='컨테이너';
+    else if(/^\d+(\.\d+)?\s*톤$/.test(rn)) vehHint='';
+    else carNo=rest;
+  }
+  var chs=dispClean(chsRaw), tel=digits(telRaw), telStr=tel.length>=9?telFmt(tel):'';
+  var notes=[];
+  if(/^확인\s*중$/.test(chs)) notes.push('샤시 확인중');
+  else if(/^수배\s*중$/.test(chs)) notes.push('샤시 수배중');
+  else if(/갈담|터미널/.test(chs)) notes.push('샤시 '+chs);
+  if(!carNo && !vehHint) notes.push('차량번호 미정');
+  if(!telStr) notes.push('연락처 없음');
+  return {dock:suit,slot:block.slot,time:block.time||'',route:route,carNo:carNo,chassis:chs,tel:telStr,vehHint:vehHint,note:notes.join(' · '),raw:raw};
+}
+function dispParse(text){
+  var res={entries:[],warnings:[],blocks:0,hasHeader:false};
+  var lines=String(text==null?'':text).replace(/\r\n?/g,'\n').split('\n');
+  var aoa=[],i;
+  for(i=0;i<lines.length;i++){
+    if(lines[i].trim()==='')continue;
+    aoa.push(dispSplitLine(lines[i]).map(dispClean));
+  }
+  if(!aoa.length)return res;
+  var suitCols=[],hdr=-1,r,c;
+  for(r=0;r<Math.min(6,aoa.length);r++){
+    var tmp=[],hit=0;
+    for(c=0;c<aoa[r].length;c++){var sn=dispSuitHeader(aoa[r][c]);if(sn){tmp.push({col:c,suit:sn});hit++}}
+    if(hit>=2){hdr=r;suitCols=tmp.sort(function(a,b){return a.suit-b.suit});res.hasHeader=true;break}
+  }
+  if(!res.hasHeader){
+    var maxCols=0; aoa.forEach(function(row){if(row.length>maxCols)maxCols=row.length});
+    if(maxCols>=5){ suitCols=[{col:1,suit:4},{col:2,suit:3},{col:3,suit:2},{col:4,suit:1}]; }
+    else if(maxCols===4){ suitCols=[{col:0,suit:4},{col:1,suit:3},{col:2,suit:2},{col:3,suit:1}]; }
+    else return res;
+  }
+  var body=aoa.slice(hdr+1);
+  if(!body.length)return res;
+  var hasLabels=body.some(function(row){var v=dispClean(row[0]).replace(/\s+/g,'');return /^샤시(번호|NO)?$|^차대번호$|^연락처$|^전화(번호)?$|^휴대폰$|^tel$/i.test(v)});
+  var hasTime=body.some(function(row){return dispTimeLabel(row[0])!==''});
+  var blocks=[],cur=null,slotSeq=0;
+  function newBlock(time){cur={time:time||'',slot:slotSeq,val:{},chs:{},tel:{}};slotSeq++;blocks.push(cur);return cur}
+  function putSuit(map,row){
+    for(var q=0;q<suitCols.length;q++){
+      var sc=suitCols[q], v=dispClean(row[sc.col]);
+      if(v!=='')map[sc.suit]=v;
+    }
+  }
+  if(hasLabels||hasTime){
+    for(r=0;r<body.length;r++){
+      var row=body[r], c0=dispClean(row[0]), c0n=c0.replace(/\s+/g,'');
+      if(!c0 && row.every(function(x){return dispClean(x)===''})) continue;
+      if(/^시간/.test(c0n)) continue;
+      if(/^샤시|^차대번호/.test(c0n)){ if(cur) putSuit(cur.chs,row); continue; }
+      if(/^(연락처|전화|전화번호|휴대폰|핸드폰|tel|모바일)/i.test(c0n)){ if(cur){ putSuit(cur.tel,row); cur=null; } continue; }
+      var tl=dispTimeLabel(c0);
+      if(tl){ var b=newBlock(tl); putSuit(b.val,row); }
+      else if(!cur||Object.keys(cur.val).length){ var b2=newBlock(''); putSuit(b2.val,row); }
+      else putSuit(cur.val,row);
+    }
+  }else{
+    for(r=0;r<body.length;r+=3){
+      var b3=newBlock('');
+      if(body[r]) putSuit(b3.val,body[r]);
+      if(body[r+1]) putSuit(b3.chs,body[r+1]);
+      if(body[r+2]) putSuit(b3.tel,body[r+2]);
+    }
+  }
+  res.blocks=blocks.length;
+  blocks.forEach(function(b,bj){
+    suitCols.forEach(function(sc){
+      var routeRaw=b.val[sc.suit]||'', chsRaw=b.chs[sc.suit]||'', telRaw=b.tel[sc.suit]||'';
+      if(!routeRaw && !chsRaw && !telRaw) return;
+      res.entries.push(dispEntry(b,sc.suit,routeRaw,chsRaw,telRaw));
+    });
+  });
+  return res;
+}
+function dispVehId(e,defKind){
+  var k=(e&&e.vehHint)||defKind||'컨테이너';
+  var id=vehIdByName(k);
+  if(!id) id=vehIdByName(k.indexOf('11')>=0?'11톤':'컨테이너');
+  return id||((vehicles()[0]||{}).id||'');
+}
+function dispPreviewState(e,c){
+  if(!e.route) return {ok:false,cls:'bad',label:'노선 없음 · 건너뜀'};
+  if(!(e.dock>=1&&e.dock<=S.settings.docks&&e.slot>=0&&e.slot<S.settings.slots)) return {ok:false,cls:'bad',label:'도크 칸 범위 밖 · 건너뜀'};
+  var d=dayOf(viewDate), cur=d.slots[e.dock][e.slot];
+  if(cur&&cur.routeId){
+    if(c.mode==='empty') return {ok:false,cls:'off',label:'이미 찬 칸 · 건너뜀',old:cur};
+    return {ok:true,cls:'warn',label:'덮어씀',old:cur};
+  }
+  return {ok:true,cls:'go',label:'배정'};
+}
+function dispPreviewInner(c){
+  var p=dispParse(c.text||'');
+  if(!p.entries.length) return '<div class="dhint">붙여넣으면 여기에 배정 미리보기가 나옵니다.<br>엑셀 「상차 배정표」에서 <b>시간·슈트·샤시·연락처</b>가 든 범위를 그대로 복사해 위에 붙여넣으세요.</div>';
+  var ok=0, skip=0, ov=0, withCar=0, noCar=0, hintN=0, withTel=0, trs='';
+  p.entries.forEach(function(e){
+    var st=dispPreviewState(e,c);
+    if(st.ok) ok++; else skip++;
+    if(st.cls==='warn') ov++;
+    if(e.carNo) withCar++; else if(e.vehHint) hintN++; else noCar++;
+    if(e.tel) withTel++;
+    var vid=dispVehId(e,c.defKind), vn=vehName(vid)||c.defKind;
+    var stTxt=st.label;
+    if(st.old) stTxt+=' ('+(routeName(st.old.routeId)||'노선')+(st.old.carNo?' '+st.old.carNo:'')+')';
+    trs+='<tr class="dr-'+st.cls+'">'
+      +'<td class="dk">'+circ(e.dock)+'<small>슈트'+e.dock+'</small></td>'
+      +'<td class="sl">'+(e.slot+1)+'<small>'+esc(e.time||'—')+'</small></td>'
+      +'<td class="rt">'+esc(e.route||'—')+'</td>'
+      +'<td>'+esc(e.carNo||'미정')+'</td>'
+      +'<td class="ch">'+esc(e.chassis||'—')+'</td>'
+      +'<td class="ph">'+esc(e.tel||'—')+'</td>'
+      +'<td>'+esc(vn+' '+vehPlt(vid)+'p')+'</td>'
+      +'<td class="nt">'+esc(e.note||'')+'</td>'
+      +'<td><span class="st">'+esc(stTxt)+'</span></td></tr>';
+  });
+  var h='<div class="dsum"><b>'+p.entries.length+'칸</b> (차량번호 <b>'+withCar+'</b>'
+    +(hintN?' · 차종표기 '+hintN:'')
+    +(noCar?' · 차량 미정 '+noCar:'')
+    +' · 연락처 <b>'+withTel+'</b>) · <span class="go">배정 '+ok+'칸</span>'
+    +(ov?' <span class="off">(덮어쓰기 '+ov+'칸)</span>':'')
+    +(skip?' <span class="off">· 건너뜀 '+skip+'칸</span>':'')
+    +'<div style="font-weight:700;color:#7c8794;font-size:10.5px">대상 날짜 '+dayLabel(viewDate)+' · 배정 판정은 지금 도크 상태 기준입니다</div></div>';
+  h+='<div class="dprevwrap"><table class="dprev"><thead><tr><th>도크</th><th>칸</th><th>노선</th><th>차량번호</th><th>샤시</th><th>연락처</th><th>차종</th><th>비고</th><th>배정</th></tr></thead><tbody>'+trs+'</tbody></table></div>';
+  return h;
+}
+function renderDispatchSheet(){
+  var c=dispCtx||(dispCtx={text:'',defKind:'컨테이너',mode:'empty'});
+  var h='';
+  h+='<div class="dsec"><div class="dlb">엑셀 「상차 배정표」 복사 → 붙여넣기</div>';
+  h+='<textarea id="dispText" class="dta" rows="5" spellcheck="false" autocomplete="off" placeholder="'+esc('시간\t슈트 4\t슈트 3\t슈트 2\t슈트 1\n17\t용인) 1001\t청원) 2002\t곤지암) 3003\t곤지암) 4004\n샤시\t확인중\t서울00가0001\t서울00가0002\t서울00가0003\n연락처\t010-0000-0001\t...')+'">'+esc(c.text)+'</textarea>';
+  h+='<div class="dbtns">';
+  if(TODAY_DISPATCH) h+='<button class="dark" data-act="dispToday">'+esc(TODAY_DISPATCH.label)+'</button>';
+  h+='<button data-act="dispPick">CSV·엑셀 파일</button><button data-act="dispSample">예시 보기</button></div></div>';
+  h+='<div class="dsec"><div class="dlb">기본 차종 <small>배정표에 차종 표기가 없을 때</small></div><div class="seg">'
+    +'<button data-act="dispKind" data-v="컨테이너" class="'+(c.defKind==='컨테이너'?'on':'')+'">컨테이너 22p</button>'
+    +'<button data-act="dispKind" data-v="11톤" class="'+(c.defKind==='11톤'?'on':'')+'">11톤 18p</button></div></div>';
+  h+='<div class="dsec"><div class="dlb">배정 방식</div><div class="seg">'
+    +'<button data-act="dispMode" data-v="empty" class="'+(c.mode==='empty'?'on':'')+'">빈 칸만 채우기</button>'
+    +'<button data-act="dispMode" data-v="overwrite" class="'+(c.mode==='overwrite'?'on':'')+'">기존 도크 덮어쓰기</button></div></div>';
+  h+='<div id="dispPrev">'+dispPreviewInner(c)+'</div>';
+  openSheet(wrap('배정표 자동 배정',h,'<button class="ghost" data-act="close">취소</button><button class="dark wide" data-act="dispApply">도크에 자동 배정</button>'));
+}
+function refreshDispatchPreview(){
+  var el=document.getElementById('dispPrev');
+  if(el&&dispCtx) el.innerHTML=dispPreviewInner(dispCtx);
+}
+function openDispatch(){
+  dispCtx={text:'',defKind:'컨테이너',mode:'empty'};
+  renderDispatchSheet();
+}
+function applyDispatch(){
+  if(!dispCtx) return;
+  var p=dispParse(dispCtx.text||'');
+  if(!p.entries.length){toast('붙여넣은 배정표에서 배정할 칸을 찾지 못했습니다');return;}
+  var d=dayOf(viewDate), list=[], skip=0, over=0;
+  p.entries.forEach(function(e){
+    var ok=(e.dock>=1&&e.dock<=S.settings.docks&&e.slot>=0&&e.slot<S.settings.slots&&e.route);
+    if(!ok){skip++;return;}
+    var cur=d.slots[e.dock][e.slot];
+    if(cur&&cur.routeId){ if(dispCtx.mode==='empty'){skip++;return} over++; }
+    list.push(e);
+  });
+  if(!list.length){toast(dispCtx.mode==='empty'?'배정할 빈 칸이 없습니다 — 「기존 도크 덮어쓰기」를 고르세요':'배정할 칸이 없습니다');return;}
+  var go=function(){
+    var d2=dayOf(viewDate), n=0;
+    list.forEach(function(e){
+      var vid=dispVehId(e,dispCtx.defKind);
+      d2.slots[e.dock][e.slot]={routeId:ensureRoute(e.route||''),carNo:e.carNo||'',vehId:vid,driver:'',tel:e.tel||'',prog:0,doneAt:'',calledAt:'',note:e.note||'',chassis:e.chassis||'',dockTime:e.time||''};
+      n++;
+    });
+    dispCtx=null;
+    save(); closeSheet(); TAB='dock'; render();
+    toast('도크에 '+n+'칸 배정했습니다'+(skip?' · '+skip+'칸 건너뜀':''));
+  };
+  if(over){ askConfirm('이미 차가 있는 도크 칸 '+over+'칸을 새 배정표로 덮어씁니다. 계속할까요?',go,'덮어쓰기'); return; }
+  go();
+}
+function handleDispFile(f){
+  /* CSV·TSV·TXT는 글자 인코딩을 직접 고른다: UTF-8(BOM 포함) → 실패하면 EUC-KR(엑셀 한국어 CSV) */
+  var fn=String((f&&f.name)||'').toLowerCase();
+  if(/\.(csv|tsv|txt)$/.test(fn)||(f&&f.type==='text/csv')){
+    var rd0=new FileReader();
+    rd0.onload=function(e){
+      try{
+        var u8=new Uint8Array(e.target.result), txt='';
+        try{ txt=new TextDecoder('utf-8',{fatal:true}).decode(u8); }
+        catch(e1){ try{ txt=new TextDecoder('euc-kr').decode(u8); }catch(e2){ txt=new TextDecoder('utf-8').decode(u8); } }
+        txt=txt.replace(/^\uFEFF/,'');
+        if(!dispCtx)return;
+        dispCtx.text=txt; renderDispatchSheet();
+        var p0=dispParse(txt);
+        toast(p0.entries.length?('파일에서 '+p0.entries.length+'칸을 읽었습니다'):'배정표 형식을 찾지 못했습니다');
+      }catch(err0){toast('파일을 읽지 못했습니다: '+err0.message)}
+    };
+    rd0.readAsArrayBuffer(f); return;
+  }
+  if(!window.XLSX){toast('엑셀 기능을 불러오지 못했습니다');return}
+  var rd=new FileReader();
+  rd.onload=function(e){
+    try{
+      var wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
+      var best=wb.SheetNames[0], bestScore=-1;
+      wb.SheetNames.forEach(function(nm){
+        var aoa0=XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,raw:false,defval:''});
+        var sc=0;
+        aoa0.slice(0,8).forEach(function(row){ row.forEach(function(cc){ var t0=String(cc==null?'':cc); if(/슈트|샤시|연락처|배정표/.test(t0)) sc++; }); });
+        if(sc>bestScore){bestScore=sc;best=nm}
+      });
+      var aoa=XLSX.utils.sheet_to_json(wb.Sheets[best],{header:1,raw:false,defval:''});
+      var txt=aoa.map(function(row){return row.map(function(cc){return String(cc==null?'':cc).replace(/\t/g,' ').trim()}).join('\t')}).join('\n');
+      if(!dispCtx) return;
+      dispCtx.text=txt; renderDispatchSheet();
+      var p=dispParse(txt);
+      toast(p.entries.length?('파일에서 '+p.entries.length+'칸을 읽었습니다'):'배정표 형식을 찾지 못했습니다');
+    }catch(err){toast('파일을 읽지 못했습니다: '+err.message)}
+  };
+  rd.readAsArrayBuffer(f);
+}
+
 /* 앱 안 확인 대화상자 (미니앱에서는 confirm()이 동작하지 않는다) */
 var askCb=null;
 function askConfirm(msg,cb,okLabel){
@@ -2134,8 +2496,12 @@ function askConfirm(msg,cb,okLabel){
     '<button data-act="askNo">취소</button><button class="dark wide" data-act="askYes">'+(okLabel||'확인')+'</button>'));
 }
 
-/* ══════════ 도크 칸 끌어서 옮기기 (터치·마우스) ══════════ */
-var dragSt=null, dragGhost=null, dragTgt=null, dragJustMoved=0;
+/* ══════════ 도크 칸 끌어서 옮기기 (터치·마우스) ══════════
+   - 터치(안드로이드 WebView·폰): touch 이벤트(passive:false)로 처리.
+     짧은 탭은 그대로 click → 칸 상세 시트. 250ms 길게 누르기 또는 좌우 8px 이상 끌기 = 드래그 진입.
+     세로로 먼저 움직이면 드래그하지 않고 평소 스크롤에 맡긴다. preventDefault는 드래그 진입 뒤에만.
+   - 마우스·펜(PC): pointer 이벤트. 8px 이상 끌면 드래그 진입. */
+var dragSt=null, dragGhost=null, dragTgt=null, dragJustMoved=0, tDrag=null, tTimer=null;
 function slotOfCell(c){
   if(!c)return null;
   var d=parseInt(c.dataset.d,10), i=parseInt(c.dataset.i,10);
@@ -2155,7 +2521,9 @@ function moveSlot(from,to){
   if(!a||!b)return false;
   var src=a[from.i], dst=b[to.i];
   if(!src||!src.routeId)return false;
-  var empty=!dst||!dst.routeId;
+  /* 노선만 비어 있고 차량번호·연락처 등이 적힌 칸도 덮어쓰지 않고 맞바꾼다 */
+  var dstHas=!!(dst&&(dst.routeId||dst.carNo||dst.tel||dst.chassis||dst.driver));
+  var empty=!dstHas;
   a[from.i]=empty?blankSlot():dst;
   b[to.i]=src;
   save(); render();
@@ -2163,7 +2531,44 @@ function moveSlot(from,to){
               :('도크 '+to.d+' · '+(to.i+1)+'번 칸과 자리를 바꿨습니다'));
   return true;
 }
+function dragEnter(st,x,y){
+  if(!st||st.on)return;
+  st.on=true;
+  if(st.el)st.el.classList.add('dragsrc');
+  var r=st.el.getBoundingClientRect();
+  dragGhost=st.el.cloneNode(true);
+  dragGhost.classList.remove('dragsrc','dz');
+  dragGhost.classList.add('dragghost');
+  dragGhost.removeAttribute('data-act');
+  dragGhost.style.width=r.width+'px'; dragGhost.style.height=r.height+'px';
+  dragGhost.style.left=x+'px'; dragGhost.style.top=y+'px';
+  document.body.appendChild(dragGhost);
+  try{navigator.vibrate&&navigator.vibrate(12)}catch(ev){}
+  dragAim(x,y);
+}
+function dragAim(x,y){
+  if(dragGhost){dragGhost.style.left=x+'px';dragGhost.style.top=y+'px'}
+  var under=document.elementFromPoint(x,y);
+  var tc=under&&under.closest?under.closest('.cell[data-d]'):null;
+  if(tc!==dragTgt){
+    $$('.cell.dz').forEach(function(c){c.classList.remove('dz')});
+    dragTgt=tc;
+    if(tc)tc.classList.add('dz');
+  }
+}
+function dragDrop(st,x,y){
+  var was=st.on, from={d:st.d,i:st.i};
+  var under=document.elementFromPoint(x,y);
+  var tc=under&&under.closest?under.closest('.cell[data-d]'):null;
+  var to=tc?{d:parseInt(tc.dataset.d,10),i:parseInt(tc.dataset.i,10)}:null;
+  clearDragMarks(); dragSt=null; tDrag=null;
+  if(!was)return;
+  dragJustMoved=Date.now();
+  if(to)moveSlot(from,to);
+}
+/* ── 마우스·펜 ── */
 document.addEventListener('pointerdown',function(e){
+  if(e.pointerType==='touch')return;   /* 터치는 아래 touch 이벤트로 처리 */
   if(e.button!=null&&e.button!==0)return;
   var el=e.target;
   if(el&&el.closest&&el.closest('a,button,input,select,textarea'))return;
@@ -2171,45 +2576,100 @@ document.addEventListener('pointerdown',function(e){
   if(!c)return;
   var hit=slotOfCell(c);
   if(!hit||!hit.s.routeId)return;   /* 빈 칸은 끌지 않는다 */
-  dragSt={x:e.clientX,y:e.clientY,d:hit.d,i:hit.i,el:c,on:false,pid:e.pointerId};
+  dragSt={x:e.clientX,y:e.clientY,d:hit.d,i:hit.i,el:c,on:false,pid:e.pointerId,kind:'mouse'};
 },true);
 document.addEventListener('pointermove',function(e){
-  if(!dragSt||dragSt.pid!==e.pointerId)return;
-  var dx=e.clientX-dragSt.x, dy=e.clientY-dragSt.y;
+  if(!dragSt||dragSt.kind!=='mouse'||dragSt.pid!==e.pointerId)return;
   if(!dragSt.on){
-    if(Math.abs(dx)<9&&Math.abs(dy)<9)return;
-    dragSt.on=true;
-    dragSt.el.classList.add('dragsrc');
-    var r=dragSt.el.getBoundingClientRect();
-    dragGhost=dragSt.el.cloneNode(true);
-    dragGhost.classList.add('dragghost');
-    dragGhost.style.width=r.width+'px'; dragGhost.style.height=r.height+'px';
-    dragGhost.style.left=(e.clientX)+'px'; dragGhost.style.top=(e.clientY)+'px';
-    document.body.appendChild(dragGhost);
-    try{navigator.vibrate&&navigator.vibrate(12)}catch(ev){}
+    if(Math.abs(e.clientX-dragSt.x)<8&&Math.abs(e.clientY-dragSt.y)<8)return;
+    if(!e.clientX&&!e.clientY)return;
+    dragEnter(dragSt,e.clientX,e.clientY);
   }
-  if(dragGhost){dragGhost.style.left=e.clientX+'px';dragGhost.style.top=e.clientY+'px'}
-  var under=document.elementFromPoint(e.clientX,e.clientY);
-  var tc=under&&under.closest?under.closest('.cell[data-d]'):null;
-  if(tc!==dragTgt){
-    $$('.cell.dz').forEach(function(x){x.classList.remove('dz')});
-    dragTgt=tc;
-    if(tc)tc.classList.add('dz');
-  }
-  e.preventDefault();
+  if(e.cancelable)e.preventDefault();
+  dragAim(e.clientX,e.clientY);
 },true);
 document.addEventListener('pointerup',function(e){
-  if(!dragSt||dragSt.pid!==e.pointerId)return;
-  var was=dragSt.on, from={d:dragSt.d,i:dragSt.i};
-  var under=document.elementFromPoint(e.clientX,e.clientY);
-  var tc=under&&under.closest?under.closest('.cell[data-d]'):null;
-  var to=tc?{d:parseInt(tc.dataset.d,10),i:parseInt(tc.dataset.i,10)}:null;
-  clearDragMarks(); dragSt=null;
-  if(!was)return;
-  dragJustMoved=Date.now();
-  if(to)moveSlot(from,to);
+  if(!dragSt||dragSt.kind!=='mouse'||dragSt.pid!==e.pointerId)return;
+  dragDrop(dragSt,e.clientX,e.clientY);
 },true);
-document.addEventListener('pointercancel',function(){clearDragMarks();dragSt=null},true);
+document.addEventListener('pointercancel',function(e){
+  if(dragSt&&dragSt.kind==='mouse'){clearDragMarks();dragSt=null}
+},true);
+/* ── 터치 (안드로이드 폰·피클 미니앱 WebView) ── */
+function tPoint(e){
+  if(!tDrag)return null;
+  for(var i=0;i<e.touches.length;i++){ if(e.touches[i].identifier===tDrag.id)return e.touches[i]; }
+  return null;
+}
+document.addEventListener('touchstart',function(e){
+  if(e.touches.length!==1)return;
+  var el=e.target;
+  if(el&&el.closest&&el.closest('a,button,input,select,textarea'))return;
+  var c=el&&el.closest?el.closest('.cell[data-d]'):null;
+  if(!c)return;
+  var hit=slotOfCell(c);
+  if(!hit||!hit.s.routeId)return;
+  var t=e.touches[0];
+  tDrag={x:t.clientX,y:t.clientY,d:hit.d,i:hit.i,el:c,on:false,id:t.identifier,kind:'touch'};
+  clearTimeout(tTimer);
+  tTimer=setTimeout(function(){
+    if(tDrag&&!tDrag.on)dragEnter(tDrag,tDrag.x,tDrag.y);   /* 250ms 길게 누르기 = 드래그 진입 */
+  },250);
+},{passive:true});
+document.addEventListener('touchmove',function(e){
+  if(!tDrag)return;
+  var t=tPoint(e); if(!t)return;
+  if(!tDrag.on){
+    var dx=t.clientX-tDrag.x, dy=t.clientY-tDrag.y, ax=Math.abs(dx), ay=Math.abs(dy);
+    if(ax<8&&ay<8)return;        /* 아직 판정 전 — preventDefault 하지 않는다 */
+    clearTimeout(tTimer);
+    if(ax>=8&&ax>=ay*0.5){       /* 좌우·대각선 끌기 = 바로 드래그 진입 (거의 세로 = 스크롤) */
+      dragEnter(tDrag,t.clientX,t.clientY);
+    } else {                     /* 세로로 먼저 움직임 = 평소 스크롤에 맡김 */
+      tDrag=null; return;
+    }
+  }
+  if(e.cancelable)e.preventDefault();   /* 드래그 상태에서만 페이지 스크롤을 막는다 */
+  dragAim(t.clientX,t.clientY);
+},{passive:false});
+document.addEventListener('touchend',function(e){
+  if(!tDrag)return;
+  var st=tDrag, was=st.on, t=(e.changedTouches&&e.changedTouches[0])||null;
+  clearTimeout(tTimer);
+  if(was){
+    if(e.cancelable)e.preventDefault();   /* 뒤따르는 click(칸 시트 열기)을 막는다 */
+    dragDrop(st,t?t.clientX:st.x,t?t.clientY:st.y);
+    return;
+  }
+  tDrag=null;   /* 짧은 탭 — click 이벤트가 openSlot을 연다 */
+},{passive:false});
+document.addEventListener('touchcancel',function(){
+  clearTimeout(tTimer);
+  if(tDrag&&tDrag.on){clearDragMarks();tDrag=null;}
+},{passive:true});
+/* 길게 누를 때 안드로이드 컨텍스트 메뉴·텍스트 선택이 뜨지 않게 */
+document.addEventListener('contextmenu',function(e){
+  var el=e.target; if(el&&el.closest&&el.closest('.cell[data-d]'))e.preventDefault();
+},true);
+
+/* ══════════ 칸 상세: 위치 이동 (한 손 보조 버튼) ══════════ */
+function mvPanelHtml(){
+  var cd=ctx.mvD||ctx.d, d0=dayOf(viewDate), h='', d, k, i;
+  h+='<div class="mvl">1단계 · 옮길 도크</div><div class="mvrow mv4">';
+  for(d=4;d>=1;d--){
+    if(!d0.slots[d])continue;
+    var occ=0;
+    for(k=0;k<d0.slots[d].length;k++){var s0=d0.slots[d][k]; if(s0&&(s0.routeId||s0.carNo||s0.tel||s0.chassis))occ++}
+    h+='<button data-act="mvDock" data-v="'+d+'" class="'+(d===cd?'on':'')+(d===ctx.d?' cur':'')+'"><b>'+circ(d)+'</b><small>'+occ+'대</small></button>';
+  }
+  h+='</div><div class="mvl">2단계 · 도크 '+cd+'의 칸 <small>누르면 바로 옮겨집니다</small></div><div class="mvrow mv5">';
+  for(i=0;i<(d0.slots[cd]||[]).length;i++){
+    var sl=d0.slots[cd][i], has=!!(sl&&(sl.routeId||sl.carNo||sl.tel||sl.chassis)), here=(cd===ctx.d&&i===ctx.i);
+    h+='<button data-act="mvSlot" data-v="'+i+'" class="'+(has?'occ':'')+(here?' cur':'')+'"'+(here?' disabled':'')+'><b>'+(i+1)+'</b><small>'+esc(here?'지금':has?(routeName(sl.routeId)||'차 있음'):'빈칸')+'</small></button>';
+  }
+  h+='</div><div class="mvnote">지금 <b>도크 '+ctx.d+' · '+(ctx.i+1)+'번</b> → 도크 '+cd+'의 칸을 누르면 바로 이동 · 차가 있는 칸이면 서로 <b>맞바꿈</b></div>';
+  return h;
+}
 
 /* ══════════ 이벤트 ══════════ */
 document.addEventListener('click',function(e){
@@ -2283,6 +2743,23 @@ document.addEventListener('click',function(e){
     var pc=readPool();save();
     if(!pc||!digits(pc.tel)){toast('연락처를 먼저 넣어 주세요');return}
     try{location.href='tel:'+digits(pc.tel)}catch(errp){}
+    return;
+  }
+  if(a==='moveOpen'){
+    var pn=document.getElementById('mvPanel');
+    if(pn&&ctx&&ctx.t==='slot'){ctx.mvD=ctx.mvD||ctx.d; pn.innerHTML=mvPanelHtml(); pn.hidden=false;
+      var mb=document.querySelector('#sheet [data-act="moveOpen"]'); if(mb)mb.classList.add('open');
+      try{pn.scrollIntoView({block:'nearest'})}catch(e0){}}
+    return;
+  }
+  if(a==='mvDock'){
+    if(ctx&&ctx.t==='slot'){ctx.mvD=parseInt(d.v,10); var pn2=document.getElementById('mvPanel'); if(pn2){pn2.innerHTML=mvPanelHtml(); pn2.hidden=false}}
+    return;
+  }
+  if(a==='mvSlot'){
+    if(ctx&&ctx.t==='slot'){var toI=parseInt(d.v,10), mfrom={d:ctx.d,i:ctx.i}, mto={d:ctx.mvD||ctx.d,i:toI};
+      if(mfrom.d===mto.d&&mfrom.i===mto.i)return;
+      closeSheet(); moveSlot(mfrom,mto);}
     return;
   }
   if(a==='slot'){if(Date.now()-dragJustMoved<600)return;openSlot(parseInt(d.d,10),parseInt(d.i,10));return}
@@ -2394,6 +2871,19 @@ document.addEventListener('click',function(e){
     save();openCust(id);return;
   }
   if(a==='sortCust'){custSort=(custSort==='left'?'name':'left');render();return}
+  if(a==='openDispatch'){openDispatch();return}
+  if(a==='dispToday'){
+    if(TODAY_DISPATCH){
+      if(viewDate!==TODAY_DISPATCH.date){viewDate=TODAY_DISPATCH.date;render()}
+      if(dispCtx){dispCtx.text=TODAY_DISPATCH.tsv;renderDispatchSheet()}
+    }
+    return;
+  }
+  if(a==='dispSample'){if(dispCtx){dispCtx.text=DISP_SAMPLE_TSV;renderDispatchSheet()}return}
+  if(a==='dispPick'){$('#dispFileIn').click();return}
+  if(a==='dispKind'){if(dispCtx){dispCtx.defKind=d.v;renderDispatchSheet()}return}
+  if(a==='dispMode'){if(dispCtx){dispCtx.mode=d.v;renderDispatchSheet()}return}
+  if(a==='dispApply'){applyDispatch();return}
   if(a==='pickFile'){$('#fileIn').click();return}
   if(a==='tplDoc'){tplDoc();return}
   if(a==='tplVol'){tplVol();return}
@@ -2631,6 +3121,8 @@ document.addEventListener('change',function(e){
 });
 $('#modal').addEventListener('click',function(e){if(e.target.id==='modal')closeSheet()});
 $('#fileIn').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];e.target.value='';if(f)handleFile(f)});
+$('#dispFileIn').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];e.target.value='';if(f)handleDispFile(f)});
+document.addEventListener('input',function(e){var el=e.target;if(el&&el.id==='dispText'&&dispCtx){dispCtx.text=el.value;refreshDispatchPreview()}});
 $('#jsonIn').addEventListener('change',function(e){
   var f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   var rd=new FileReader();
