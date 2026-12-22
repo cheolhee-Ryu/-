@@ -80,6 +80,18 @@
     --shadow:0 8px 28px rgb(0 0 0 / .5);
   }
 }
+
+/* ── 구분(카테고리) 5색 — 라이트·다크 배경 대비 4.5:1 이상 검증 ── */
+:root{
+  --cat-work:#1D4ED8; --cat-biz:#BE185D; --cat-self:#15803D; --cat-project:#A85B00; --cat-etc:#57606A;
+  --cat-work-on:#9DBBFF; --cat-biz-on:#FFA3C0; --cat-self-on:#8BE0A6; --cat-project-on:#F5BC6B; --cat-etc-on:#B4BCC8;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --cat-work:#8AB4FF; --cat-biz:#FF8FB1; --cat-self:#6FD08C; --cat-project:#F0B357; --cat-etc:#A3ABB8;
+    --cat-work-on:#1D4ED8; --cat-biz-on:#BE185D; --cat-self-on:#15803D; --cat-project-on:#A85B00; --cat-etc-on:#57606A;
+  }
+}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 html,body{margin:0;padding:0}
@@ -144,6 +156,11 @@ h1{margin:0; font-size:18px; font-weight:800; letter-spacing:-.01em; line-height
 .chip{flex:0 0 auto; min-height:44px; padding:0 13px; border:0; border-radius:999px; background:var(--card); color:var(--text); font-size:13px; font-weight:500; white-space:nowrap; transition:transform .12s ease-out}
 .chip:active{transform:scale(.97)}
 .chip[aria-pressed="true"]{background:var(--key); color:var(--on-key); font-weight:700}
+.chip-cat{display:inline-flex; align-items:center; gap:6px; padding:0 11px 0 10px}
+.chip-cat .cdot{display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--c, var(--cat-etc)); flex:0 0 auto}
+.chip[aria-pressed="true"] .chip-cat .cdot{background:var(--c-on, var(--c, var(--cat-etc)))}
+.chip-n{font-size:11.5px; font-weight:700; color:var(--quiet); font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"] .chip-n{color:var(--on-key); opacity:.8}
 
 /* ── 공통 작은 요소 ────────────────────────── */
 .cat{display:inline-flex; align-items:center; font-size:12px; color:var(--quiet); font-weight:500}
@@ -842,11 +859,32 @@ input[type="range"]::-moz-range-thumb{width:20px; height:20px; border-radius:50%
 var DAY = 86400000;
 var LS_IDS = 'ids';
 var LS_TASK = 'task:';
-var CATS = ['3PL/현장','급여/법령','외국인','다시봄','아웃소싱','자격증','개인/기타'];
+var CATS = ['회사업무','비즈니스','자기개발','프로젝트','개인/기타'];
+/* 구분 색 — CSS(:root / 다크 미디어쿼리)의 --cat-* 변수를 쓴다(라이트·다크 각각 4.5:1 이상) */
 var CAT_COLOR = {
-  '3PL/현장':'#3B82F6', '급여/법령':'#8B5CF6', '외국인':'#0E9F9A', '다시봄':'#E0567A',
-  '아웃소싱':'#C2801E', '자격증':'#2E9E4F', '개인/기타':'#7C8494'
+  '회사업무':'var(--cat-work)', '비즈니스':'var(--cat-biz)', '자기개발':'var(--cat-self)',
+  '프로젝트':'var(--cat-project)', '개인/기타':'var(--cat-etc)'
 };
+var CAT_KEY = { '회사업무':'work', '비즈니스':'biz', '자기개발':'self', '프로젝트':'project', '개인/기타':'etc' };
+/* 구버전(개편 전) 구분값 자동 매핑 — 기기 저장값·옛 구글 시트 행이 그대로 있어도 새 5종으로 보인다 */
+var LEGACY_CAT_MAP = {
+  '3PL/현장':'회사업무', '급여/법령':'회사업무', '외국인':'회사업무',
+  '다시봄':'비즈니스', '아웃소싱':'비즈니스', '자격증':'자기개발',
+  '개인/기타':'개인/기타'
+};
+function normCat(cat, id){
+  var c = str(cat).trim();
+  /* 옛 기본값 '개인/기타' 중 명함첩 미니앱(t06)은 '프로젝트'로 옮긴다 */
+  if(c === '개인/기타' && id === 't06') return '프로젝트';
+  if(CATS.indexOf(c) >= 0) return c;
+  if(LEGACY_CAT_MAP[c]) return LEGACY_CAT_MAP[c];
+  /* 시트에서 직접 고친 변형 문자열도 느슨하게 받아 준다 */
+  if(/다시봄|아웃소싱|비즈니스/.test(c)) return '비즈니스';
+  if(/프로젝트/.test(c)) return '프로젝트';
+  if(/자격|자기개발|공부|시험/.test(c)) return '자기개발';
+  if(/3PL|급여|법령|외국인|회사|현장|업무/.test(c)) return '회사업무';
+  return '개인/기타';
+}
 var STATUSES = ['대기','진행중','지연','완료'];
 var PRIOS = ['높음','보통','낮음'];
 var ST_CLASS = {'진행중':'st-ing','대기':'st-wait','지연':'st-late','완료':'st-done'};
@@ -860,7 +898,7 @@ var DEFAULT_PIN = '0000';
 
 /* 그리드 열 정의 — 좁은 화면은 '작업 · 업무내용' 고정 열 하나 + 날짜칸 */
 var GRID_WIDE_COLS = [
-  {k:'cat',     w:62,  label:'구분',        cls:'g-cat'},
+  {k:'cat',     w:86,  label:'구분',        cls:'g-cat'},
   {k:'task',    w:110, label:'작업',        cls:'g-taskc'},
   {k:'content', w:128, label:'업무내용',    cls:'g-content'},
   {k:'prog',    w:102, label:'진행상황',    cls:'g-prog'},
@@ -874,7 +912,7 @@ var GRID_NARROW_COLS = [ {k:'task', w:150, label:'작업 · 업무내용', cls:'
 
 var TBL_WIDE_COLS = [
   {k:'state',   w:60,  label:'상태'},
-  {k:'cat',     w:80,  label:'구분'},
+  {k:'cat',     w:94,  label:'구분'},
   {k:'task',    w:150, label:'작업'},
   {k:'content', w:200, label:'업무내용'},
   {k:'prog',    w:156, label:'진행상황'},
@@ -925,7 +963,7 @@ function mkDays(start, due, doneUntil){
 /* ── 초기 기본 데이터 (2026-12-22 기준 실제 진행 업무 10건) ──
    기존 v1 업무 10건을 BGF TF 체크리스트 구조(구분·작업·업무내용·진행상황·추가 진행상황·정·부·날짜칸·진척도·상태)로 매핑 */
 var DEFAULTS = [
-  { id:'t01', title:'동용인지사 12/17 근태일지 확인', category:'3PL/현장', status:'대기', priority:'높음', start:'2026-12-18', due:'2026-12-24', updatedAt:'2026-12-21T18:20:00+09:00',
+  { id:'t01', title:'동용인지사 12/17 근태일지 확인', category:'회사업무', status:'대기', priority:'높음', start:'2026-12-18', due:'2026-12-24', updatedAt:'2026-12-21T18:20:00+09:00',
     content:'12/17 동용인지사 출근부 사진 4장(엑셀 6시트) 검토 — 시간 불일치·판독불가·중복 건 확인',
     progressNote:'출근부 사진 4장 엑셀(6시트) 정리 완료',
     extraNote:'시간 불일치 4건, 판독불가 1건, 중복 1건 확인 대기 (성명은 상세 메모에)',
@@ -940,7 +978,7 @@ var DEFAULTS = [
       {id:'t01-2', text:'시간 불일치 4건 확인', done:false},
       {id:'t01-3', text:'판독불가 1건·중복 1건 확인', done:false}
     ]},
-  { id:'t02', title:'덕평2센터 급여 보완 방향 결정', category:'급여/법령', status:'대기', priority:'높음', start:'2026-12-15', due:'2026-12-23', updatedAt:'2026-12-21T16:05:00+09:00',
+  { id:'t02', title:'덕평2센터 급여 보완 방향 결정', category:'회사업무', status:'대기', priority:'높음', start:'2026-12-15', due:'2026-12-23', updatedAt:'2026-12-21T16:05:00+09:00',
     content:'덕평2센터 급여 보완 범위 결정 — 1단계(문구 수정) vs 2단계(야간가산 등 전면 보완)',
     progressNote:'AI 팀장 합동 검토 완료(빈틈 4건 도출)',
     extraNote:'1단계·2단계 선택 후 수정본 1원 단위 대조 검증 예정',
@@ -955,7 +993,7 @@ var DEFAULTS = [
       {id:'t02-2', text:'1단계(문구 수정) vs 2단계(야간가산 등 전면 보완) 선택', done:false},
       {id:'t02-3', text:'수정본 1원 단위 대조 검증', done:false}
     ]},
-  { id:'t03', title:'외국인 작업자 복귀 여부 확정·반영', category:'외국인', status:'진행중', priority:'높음', start:'2026-12-20', due:'2026-12-26', updatedAt:'2026-12-21T11:40:00+09:00',
+  { id:'t03', title:'외국인 작업자 복귀 여부 확정·반영', category:'회사업무', status:'진행중', priority:'높음', start:'2026-12-20', due:'2026-12-26', updatedAt:'2026-12-21T11:40:00+09:00',
     content:'외국인 작업자 잔류·퇴사 인원 확정 후 외국인 현황표·근태일지 반영 및 배치 조정',
     progressNote:'작업자 1차 면담 완료(일부 미복귀 가능성 파악)',
     extraNote:'최종 잔류·퇴사 인원 확정 → 외국인 현황표·근태일지 업데이트',
@@ -970,7 +1008,7 @@ var DEFAULTS = [
       {id:'t03-2', text:'최종 잔류·퇴사 인원 확정', done:false},
       {id:'t03-3', text:'외국인 현황표·근태일지 업데이트 및 배치 조정', done:false}
     ]},
-  { id:'t04', title:'2027 법령·요율 확정치 반영 (급여·견적기)', category:'급여/법령', status:'진행중', priority:'높음', start:'2026-12-21', due:'2026-12-31', updatedAt:'2026-12-21T09:15:00+09:00',
+  { id:'t04', title:'2027 법령·요율 확정치 반영 (급여·견적기)', category:'회사업무', status:'진행중', priority:'높음', start:'2026-12-21', due:'2026-12-31', updatedAt:'2026-12-21T09:15:00+09:00',
     content:'2027년 법령·요율 확정치를 도급비 견적기·덕평2 급여 엑셀에 반영',
     progressNote:'견적기 v2.1(산재 0.86% 행정예고안)·2027 급여 엑셀 요율 시트 갱신 완료',
     extraNote:'12/22·12/29 국회 본회의·국무회의 공포 확인 → 12/31 산재보험료율 고시 확정치 반영',
@@ -986,7 +1024,7 @@ var DEFAULTS = [
       {id:'t04-3', text:'12/22·12/29 국회 본회의·국무회의 공포 여부 확인', done:false},
       {id:'t04-4', text:'12/31 산재보험료율 고시 확정치 반영', done:false}
     ]},
-  { id:'t05', title:'남서울 통합보고서 Ver.08 마무리', category:'3PL/현장', status:'진행중', priority:'보통', start:'2026-12-16', due:'2026-12-28', updatedAt:'2026-12-20T17:30:00+09:00',
+  { id:'t05', title:'남서울 통합보고서 Ver.08 마무리', category:'회사업무', status:'진행중', priority:'보통', start:'2026-12-16', due:'2026-12-28', updatedAt:'2026-12-20T17:30:00+09:00',
     content:'남서울 운영 전반 통합보고서 Ver.08(26쪽, 병원 박스 2개 포함) 최종 확정',
     progressNote:'Ver.08(26쪽, 병원 박스 2개 포함) 작성 완료',
     extraNote:'평택권 검진 병원 후보 조사 여부 결정 → 최종 보고본 확정',
@@ -1001,7 +1039,7 @@ var DEFAULTS = [
       {id:'t05-2', text:'평택권 검진 병원 후보 조사 여부 결정', done:false},
       {id:'t05-3', text:'최종 보고본 확정', done:false}
     ]},
-  { id:'t06', title:'명함첩 미니앱 실사용·구글 드라이브 백업', category:'개인/기타', status:'진행중', priority:'보통', start:'2026-12-21', due:'2026-12-26', updatedAt:'2026-12-21T13:00:00+09:00',
+  { id:'t06', title:'명함첩 미니앱 실사용·구글 드라이브 백업', category:'프로젝트', status:'진행중', priority:'보통', start:'2026-12-21', due:'2026-12-26', updatedAt:'2026-12-21T13:00:00+09:00',
     content:'명함첩 미니앱 폰 실사용 테스트 및 구글 드라이브 백업',
     progressNote:'미니앱 제작(자동 자르기·기울기·조명 보정), 명함 2장 보정·저장 완료',
     extraNote:'폰 실사용 테스트 → 구글 드라이브 백업',
@@ -1016,7 +1054,7 @@ var DEFAULTS = [
       {id:'t06-2', text:'명함 2장 보정·저장 완료', done:true},
       {id:'t06-3', text:'폰 실사용 테스트 및 구글 드라이브 백업', done:false}
     ]},
-  { id:'t07', title:'외국인 기초안전보건교육 시행 준비', category:'외국인', status:'진행중', priority:'높음', start:'2026-12-07', due:'2027-01-08', updatedAt:'2026-12-20T10:10:00+09:00',
+  { id:'t07', title:'외국인 기초안전보건교육 시행 준비', category:'회사업무', status:'진행중', priority:'높음', start:'2026-12-07', due:'2027-01-08', updatedAt:'2026-12-20T10:10:00+09:00',
     content:'외국인 근로자 기초안전보건교육 시행 준비 — 다국어 안내서·이수 관리 양식',
     progressNote:'다국어 안내서 3종 제작, 12/18 성남 관리자 교육 발표 완료',
     extraNote:'원어민 검수 → 센터별 이수증·이력 관리 양식 확정',
@@ -1032,7 +1070,7 @@ var DEFAULTS = [
       {id:'t07-3', text:'다국어 안내서 원어민 검수', done:false},
       {id:'t07-4', text:'센터별 이수증·이력 관리 양식 확정', done:false}
     ]},
-  { id:'t08', title:'다시봄 분양형 온라인몰·신고 주체 확정', category:'다시봄', status:'대기', priority:'보통', start:'2026-12-09', due:'2026-12-30', updatedAt:'2026-12-19T15:45:00+09:00',
+  { id:'t08', title:'다시봄 분양형 온라인몰·신고 주체 확정', category:'비즈니스', status:'대기', priority:'보통', start:'2026-12-09', due:'2026-12-30', updatedAt:'2026-12-19T15:45:00+09:00',
     content:'다시봄 분양형 온라인몰 오픈 — 통신판매업 신고 주체·지점 정보 확정',
     progressNote:'브랜드 패키지 10종 및 분양형 v2 완성',
     extraNote:'통신판매업 신고 주체(본사 vs 지점) 결정 → 지점별 계좌·대표자명 수합',
@@ -1047,7 +1085,7 @@ var DEFAULTS = [
       {id:'t08-2', text:'통신판매업 신고 주체(본사 vs 지점) 결정', done:false},
       {id:'t08-3', text:'지점별 계좌·대표자명 수합', done:false}
     ]},
-  { id:'t09', title:'아웃소싱 개인사업 인트라넷 v3 준비', category:'아웃소싱', status:'대기', priority:'보통', start:'2026-12-14', due:'2027-01-15', updatedAt:'2026-12-19T09:30:00+09:00',
+  { id:'t09', title:'아웃소싱 개인사업 인트라넷 v3 준비', category:'비즈니스', status:'대기', priority:'보통', start:'2026-12-14', due:'2027-01-15', updatedAt:'2026-12-19T09:30:00+09:00',
     content:'아웃소싱 개인사업 인트라넷 v3 — 급여명세서·소득세 기능 추가 준비',
     progressNote:'v2.5(외부 근태 CSV 연동) 및 사업성 검토 완료',
     extraNote:'회사명·실제 현장·결재선 확정 → v3 급여명세서·소득세 기능 추가',
@@ -1062,7 +1100,7 @@ var DEFAULTS = [
       {id:'t09-2', text:'회사명·실제 현장·결재선 확정', done:false},
       {id:'t09-3', text:'v3 급여명세서·소득세 기능 추가', done:false}
     ]},
-  { id:'t10', title:'2027년 1회 산업안전기사 필기 준비', category:'자격증', status:'진행중', priority:'보통', start:'2026-11-14', due:'2027-01-21', updatedAt:'2026-12-21T07:10:00+09:00',
+  { id:'t10', title:'2027년 1회 산업안전기사 필기 준비', category:'자기개발', status:'진행중', priority:'보통', start:'2026-11-14', due:'2027-01-21', updatedAt:'2026-12-21T07:10:00+09:00',
     content:'2027년 1회 산업안전기사 필기 — 이론노트·매일 기출 10문항·원서접수',
     progressNote:'과목별 이론노트 5권 제작 완료, 매일 기출 10문항 풀이(39일차 진행 중)',
     extraNote:'원서접수 2027-01-18~01-21',
@@ -1126,7 +1164,7 @@ function normalizeTask(t){
     extraNote: str(t.extraNote),
     ownerMain: typeof t.ownerMain === 'string' ? t.ownerMain : '류철희',
     ownerSub: typeof t.ownerSub === 'string' ? t.ownerSub : '김 비서',
-    category: CATS.indexOf(t.category) >= 0 ? t.category : '개인/기타',
+    category: normCat(t.category, t.id),
     status: STATUSES.indexOf(t.status) >= 0 ? t.status : '대기',
     priority: PRIOS.indexOf(t.priority) >= 0 ? t.priority : '보통',
     start: typeof t.start === 'string' ? t.start : '',
@@ -1218,10 +1256,7 @@ function visibleTasks(){
   var arr = tasks.filter(function(t){
     if(state.status && effStatus(t) !== state.status) return false;
     if(state.cat && t.category !== state.cat) return false;
-    if(q){
-      var hay = [t.title, t.content, t.progressNote, t.extraNote, t.ownerMain, t.ownerSub, t.category, t.memo || ''].concat(t.items.map(function(i){ return i.text; })).join('\n').toLowerCase();
-      if(hay.indexOf(q) < 0) return false;
-    }
+    if(!taskMatches(t, q)) return false;
     return true;
   });
   var pRank = {'높음':0, '보통':1, '낮음':2};
@@ -1268,13 +1303,35 @@ function renderSummary(){
 }
 
 /* ── 렌더: 칩 ─────────────────────────────── */
+function taskMatches(t, q){
+  if(!q) return true;
+  var hay = [t.title, t.content, t.progressNote, t.extraNote, t.ownerMain, t.ownerSub, t.category, t.memo || ''].concat(t.items.map(function(i){ return i.text; })).join('\n').toLowerCase();
+  return hay.indexOf(q) >= 0;
+}
+/* 구분 칩에 붙는 건수 — 지금 걸린 상태·검색 조건 안에서 구분별 건수(구분 필터 자체는 빼고 센다) */
+function catCounts(){
+  var q = state.q.trim().toLowerCase();
+  var counts = {};
+  tasks.forEach(function(t){
+    if(state.status && effStatus(t) !== state.status) return;
+    if(!taskMatches(t, q)) return;
+    counts[t.category] = (counts[t.category] || 0) + 1;
+  });
+  return counts;
+}
 function renderChips(){
   $('statusChips').innerHTML = STATUS_CHIPS.map(function(c){
     return '<button type="button" class="chip" data-v="' + esc(c.v) + '" aria-pressed="' + (state.status === c.v) + '">' + esc(c.l) + '</button>';
   }).join('');
-  var cats = [{v:'', l:'전체'}].concat(CATS.map(function(c){ return {v:c, l:c}; }));
+  var counts = catCounts(), totalShown = 0;
+  CATS.forEach(function(c){ totalShown += (counts[c] || 0); });
+  var cats = [{v:'', l:'전체', n:totalShown}].concat(CATS.map(function(c){ return {v:c, l:c, n:(counts[c] || 0)}; }));
   $('catChips').innerHTML = cats.map(function(c){
-    return '<button type="button" class="chip" data-v="' + esc(c.v) + '" aria-pressed="' + (state.cat === c.v) + '">' + esc(c.l) + '</button>';
+    var key = c.v ? CAT_KEY[c.v] : '';
+    var style = c.v ? ' style="--c:var(--cat-' + key + ');--c-on:var(--cat-' + key + '-on)"' : '';
+    var dot = c.v ? '<i class="cdot" aria-hidden="true"></i>' : '';
+    return '<button type="button" class="chip chip-cat" data-v="' + esc(c.v) + '" aria-pressed="' + (state.cat === c.v) + '" aria-label="' + esc(c.l + ' ' + c.n + '건') + '"' + style + '>' + dot +
+      '<span>' + esc(c.l) + '</span><span class="chip-n" aria-hidden="true">' + c.n + '</span></button>';
   }).join('');
 }
 
@@ -1912,7 +1969,7 @@ function openSheet(mode, id){
   if(mode === 'add'){
     draft = normalizeTask({
       id: newTaskId(), title:'', content:'', progressNote:'', extraNote:'', ownerMain:'류철희', ownerSub:'김 비서',
-      category: (state.cat || '3PL/현장'), status:'대기', priority:'보통',
+      category: (state.cat || '회사업무'), status:'대기', priority:'보통',
       start: today, due: addDays(today, 7), memo:'', items:[], manualProgress:null, scheduleDays:{},
       createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
     });
@@ -2050,7 +2107,7 @@ function bind(){
   $('tabGrid').addEventListener('click', function(){ setView('grid'); });
   $('tabTable').addEventListener('click', function(){ setView('table'); });
   $('tabTl').addEventListener('click', function(){ setView('timeline'); });
-  $('q').addEventListener('input', function(e){ state.q = e.target.value; renderView(); });
+  $('q').addEventListener('input', function(e){ state.q = e.target.value; renderChips(); renderView(); });
   $('sort').addEventListener('change', function(e){ state.sort = e.target.value; renderView(); });
   function resetFilters(){
     state.q = ''; state.status = ''; state.cat = '';
