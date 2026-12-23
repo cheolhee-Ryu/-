@@ -27,7 +27,8 @@ b,td,th{font-variant-numeric:tabular-nums}
 .top .r1{display:flex;align-items:center;gap:6px}
 .top h1{margin:0;font-size:16.5px;font-weight:900;letter-spacing:-.5px;white-space:nowrap}
 .top .adm{font-size:10px;font-weight:800;color:#cfe0f2;border:1px solid rgba(255,255,255,.35);border-radius:4px;padding:1px 4px;white-space:nowrap}
-.top .hdev{font-size:10.5px;font-weight:800;color:#e6eff9;white-space:nowrap;letter-spacing:-.2px}
+.top .hdev{display:inline-flex;align-items:center;height:21px;padding:0 6px 0 7px;border:1px solid rgba(137,175,213,.5);border-radius:999px;background:rgba(127,166,207,.14);font-size:9.5px;font-weight:900;color:#f4f8fc;white-space:nowrap;letter-spacing:1.4px;line-height:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.top .hdev i{font-style:normal;color:#6fc3c6}
 .top .r2{display:flex;align-items:center;gap:5px;margin-top:5px;font-size:11px;color:#c2d0e0;white-space:nowrap;overflow:hidden}
 .dtb{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff;height:28px;min-width:30px;border-radius:6px;font-size:12px;font-weight:800;padding:0 6px}
 #hDate{color:#fff;font-weight:900;font-size:12.5px;min-width:62px;text-align:center}
@@ -436,20 +437,30 @@ input[type=range]{width:100%;height:42px;accent-color:#1f3550}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:200;background:#16202e;color:#fff;padding:10px 14px;border-radius:9px;font-size:13px;font-weight:700;opacity:0;transition:opacity .18s;pointer-events:none;max-width:90vw;text-align:center;line-height:1.4}
 .toast.on{opacity:1}
 
-/* 개발자 표기 */
-.foot{margin-top:16px;text-align:center;font-size:11px;font-weight:800;color:#96a1ad;letter-spacing:-.2px;line-height:1.5}
-.foot b{color:#4f5b69;font-weight:900}
-.devline{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line2);border-left:4px solid var(--navy);padding:7px 9px;margin-bottom:7px;font-size:12.5px;font-weight:900;color:#31465c}
-.devline b{color:var(--navy)}
-.devline span{margin-left:auto;font-size:10.5px;font-weight:800;color:#8a97a6}
+/* 개발자 표기 — D.RYU (Director Ryu) */
+.foot{margin-top:18px;padding-top:11px;border-top:1px solid #dbe1e9;text-align:center;font-size:10.5px;font-weight:700;color:#5f6b79;letter-spacing:-.1px;line-height:1.45}
+.foot .fm{margin-left:3px;color:#25344a;font-weight:900;letter-spacing:1.3px;font-size:11px}
+.foot .fm i{font-style:normal;color:#2e8b8b}
+.foot .fs{display:block;margin-top:2px;font-size:8.5px;font-weight:800;color:#5f6b79;letter-spacing:1.9px;padding-left:1.9px}
+.devline{display:flex;align-items:center;gap:7px;background:linear-gradient(135deg,#20395a 0%,#16233a 100%);border:1px solid #16233a;border-radius:7px;padding:8px 10px;margin-bottom:8px;font-size:11.5px;font-weight:800;color:#d9e5f2;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.devline .dlname{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.devline .dlmark{flex:0 0 auto;display:inline-flex;align-items:center;height:20px;padding:0 6px 0 7px;border:1px solid rgba(127,166,207,.55);border-radius:999px;background:rgba(127,166,207,.14);font-size:9.5px;font-weight:900;color:#fff;letter-spacing:1.4px;line-height:1}
+.devline .dlmark i{font-style:normal;color:#6fc3c6}
+.devline .dlwarn{margin-left:auto;flex:0 0 auto;font-size:9.5px;font-weight:800;color:#8fa3ba;letter-spacing:-.2px}
 
 /* PIN */
 .lock{position:fixed;inset:0;z-index:300;background:#1f3550;display:flex;align-items:center;justify-content:center;padding:20px}
 .lock[hidden]{display:none}
 .lockbox{background:#fff;border-radius:14px;padding:18px 16px;width:100%;max-width:320px;text-align:center}
 .lockbox .lt{font-size:15.5px;font-weight:900}
-.lockbox .ldev{font-size:12px;font-weight:900;color:#3d4a58;margin-top:3px;letter-spacing:-.2px}
-.lockbox .ls{font-size:12px;font-weight:700;color:#6b7785;margin:4px 0 12px}
+.lockbox .ldev{margin:7px 0 0;line-height:1}
+.lockbox .ldev .lw{display:flex;align-items:center;justify-content:center;gap:8px}
+.lockbox .ldev .lr{flex:1 1 auto;height:1px;background:linear-gradient(90deg,rgba(31,53,80,0),#c3cdd9)}
+.lockbox .ldev .lr.r{background:linear-gradient(90deg,#c3cdd9,rgba(31,53,80,0))}
+.lockbox .ldev b{font-size:13px;font-weight:900;color:var(--navy);letter-spacing:2.6px;padding-left:2.6px;line-height:1}
+.lockbox .ldev b i{font-style:normal;color:#2e8b8b}
+.lockbox .ldev small{display:block;margin-top:5px;font-size:8px;font-weight:800;color:#5f6b79;letter-spacing:2.2px;padding-left:2.2px;line-height:1}
+.lockbox .ls{font-size:12px;font-weight:700;color:#6b7785;margin:11px 0 12px}
 .pinin{width:100%;height:58px;text-align:center;font-size:30px;font-weight:900;letter-spacing:12px;border:1px solid var(--line2);border-radius:9px;padding-left:12px}
 .pinin:focus{outline:2px solid #7fa7d4;border-color:#7fa7d4}
 .lockbox button{margin-top:9px;width:100%;height:50px;border:0;border-radius:9px;background:var(--navy);color:#fff;font-size:16px;font-weight:900}
@@ -627,7 +638,7 @@ input[type=range]{width:100%;height:42px;accent-color:#1f3550}
     <h1>제니엘 시스템 상차 관리</h1>
     <span class="adm">관리자용</span>
     <span class="sp"></span>
-    <span class="hdev">개발자 류철희</span>
+    <span class="hdev" aria-label="Director Ryu">D<i>.</i>RYU</span>
     <button class="dtb" data-act="gotoSet">설정</button>
   </div>
   <div class="r2">
@@ -684,14 +695,14 @@ input[type=range]{width:100%;height:42px;accent-color:#1f3550}
     <button data-act="img">이미지</button>
     <button data-act="exportXlsx" class="dark">엑셀</button>
   </div>
-  <div class="foot no-print">제니엘 시스템 상차 관리 · <b>개발: 류철희</b></div>
+  <div class="foot no-print">제니엘 시스템 상차 관리 · <b class="fm">D<i>.</i>RYU</b><span class="fs">DIRECTOR RYU</span></div>
   <div class="printfoot" id="pf"></div>
 </main>
 
 <div class="lock" id="lock" hidden>
   <div class="lockbox">
     <div class="lt">제니엘 시스템 상차 관리</div>
-    <div class="ldev">개발: 류철희</div>
+    <div class="ldev"><span class="lw"><i class="lr"></i><b>D<i>.</i>RYU</b><i class="lr r"></i></span><small>DIRECTOR RYU</small></div>
     <div class="ls">관리자 PIN 4자리</div>
     <input class="pinin" id="pinIn" type="tel" inputmode="numeric" maxlength="4" autocomplete="off">
     <button id="pinGo">열기</button>
@@ -1388,7 +1399,7 @@ function render(){
   }
   renderCur(); renderS3(); renderS4(); renderS5();
   applyTab();
-  $('#pf').textContent='제니엘 시스템 상차 관리 · 개발: 류철희  |  터미널 잔류 '+comma(o.curQ)+' · 입고예정 '+comma(o.expQ)+' · 합계 '+comma(o.pallet)+' · 잔류 예상 '+(o.remain>0?'+':'')+comma(o.remain)
+  $('#pf').textContent='제니엘 시스템 상차 관리 · D.RYU (Director Ryu)  |  터미널 잔류 '+comma(o.curQ)+' · 입고예정 '+comma(o.expQ)+' · 합계 '+comma(o.pallet)+' · 잔류 예상 '+(o.remain>0?'+':'')+comma(o.remain)
     +'  |  출력 '+ymd(new Date())+' '+nowHM()+' · 관리자용';
   $('#phSub').textContent=dayLabel(viewDate)+' · 관리자용 · '+nowHM()+' 출력';
 }
@@ -1620,7 +1631,7 @@ function openPin(mode){
 function renderS5(){
   var st=S.settings, h='';
   h+='<div class="sect" id="setTop"><h2>설정</h2><span class="n">관리자용</span></div>';
-  h+='<div class="devline">제니엘 시스템 상차 관리 — <b>개발: 류철희</b><span>무단 복제·공유 금지</span></div>';
+  h+='<div class="devline"><span class="dlname">제니엘 시스템 상차 관리</span><b class="dlmark">D<i>.</i>RYU</b><span class="dlwarn">무단 복제·공유 금지</span></div>';
   h+='<div class="setblk"><h3>차량 종류 · 적재 팔레트</h3>';
   st.vehicles.forEach(function(v){
     h+='<div class="line"><span class="k">'+esc(v.name)+'</span><span class="v">'+comma(v.plt)+'</span><button class="sm" data-act="editVeh" data-id="'+esc(v.id)+'">수정</button></div>';
@@ -1728,8 +1739,16 @@ function buildReportCanvas(){
   rr(pad+374,22,88,32,6,null,'rgba(255,255,255,0.45)',1.5);
   x.fillStyle='#cfe0f2'; x.font='800 18px '+F; x.textAlign='center';
   x.fillText('관리자용',pad+418,44);
-  x.fillStyle='#e6eff9'; x.font='800 20px '+F; x.textAlign='right';
-  x.fillText('개발자 류철희',W-pad,48);
+  x.save();
+  x.font='900 18px '+F; x.textAlign='left';
+  if('letterSpacing' in x) x.letterSpacing='1.6px';
+  var dryuW=Math.ceil(x.measureText('D.RYU').width), dryuPw=dryuW+34, dryuX=W-pad-dryuPw;
+  rr(dryuX,19,dryuPw,32,16,'rgba(127,166,207,0.15)','rgba(150,190,230,0.62)',1.5);
+  x.fillStyle='#5db8bd'; x.beginPath(); x.arc(dryuX+13,35,2.6,0,Math.PI*2); x.fill();
+  x.fillStyle='#f4f8fd'; x.font='900 18px '+F;
+  x.fillText('D.RYU',dryuX+21,41);
+  if('letterSpacing' in x) x.letterSpacing='0px';
+  x.restore();
   x.fillStyle='#c2d0e0'; x.font='800 22px '+F; x.textAlign='left';
   x.fillText(dayLabel(viewDate)+' · '+nowHM()+' 출력',pad,94);
 
@@ -1907,8 +1926,18 @@ function buildReportCanvas(){
   x.fillStyle='#31465c'; x.font='900 20px '+F; x.textAlign='left';
   x.fillText('총 '+comma(o.expAuto)+' plt',pad+c1w+c2w+14,ty+30);
 
-  x.fillStyle='#6b7785'; x.font='700 17px '+F; x.textAlign='center';
-  x.fillText('제니엘 시스템 상차 관리 · 개발: 류철희 · '+ymd(new Date())+' '+nowHM(),W/2,H-18);
+  (function(){
+    var fY=H-18, ff='700 17px '+F, fb='900 17px '+F;
+    var p1='제니엘 시스템 상차 관리 · ', p2='D.RYU', p3=' (Director Ryu) · '+ymd(new Date())+' '+nowHM();
+    x.font=ff; var w1=x.measureText(p1).width;
+    x.font=fb; var w2=x.measureText(p2).width;
+    x.font=ff; var w3=x.measureText(p3).width;
+    var sx=W/2-(w1+w2+w3)/2;
+    x.textAlign='left';
+    x.font=ff; x.fillStyle='#6b7785'; x.fillText(p1,sx,fY);
+    x.font=fb; x.fillStyle='#1f3550'; x.fillText(p2,sx+w1,fY);
+    x.font=ff; x.fillStyle='#6b7785'; x.fillText(p3,sx+w1+w2,fY);
+  })();
   return cv;
 }
 function canvasToPdfDataUrl(cv){
