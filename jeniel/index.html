@@ -189,6 +189,10 @@ table.gx tbody tr:last-child td{border-bottom:0}
 .cell.ht{background:#fdecea} .cell.ht .r{color:#8f1f1f} .cell.ht .s{background:var(--red);color:#fff}
 .cell.cl{background:#e9f0f7} .cell.cl .s{background:#2b4a6c;color:#fff}
 .cell.dn{background:#f1faf4} .cell.dn .r{color:#1b7a3e} .cell.dn .s{background:#dcf2e4;color:#1b7a3e}
+/* 배차취소 — 도크엔 남되 수량 계산에서는 빠진 칸 */
+.cell.canceled{background:#f4f5f7;border:1px dashed #d8b4b4}
+.cell.canceled .r,.cell.canceled .cn,.cell.canceled .m,.cell.canceled .chs{opacity:.72;text-decoration:line-through;color:#7c8794}
+.cell.canceled .s{background:#fdecec;color:#b91c1c;opacity:.96}
 .cell:active{filter:brightness(.96)}
 .cell.em{display:flex;align-items:center;justify-content:center;color:#c9d2dc;font-size:11px;font-weight:900;background:#fcfdfe}
 .cell.em:active{background:#eef4fb}
@@ -425,6 +429,16 @@ input[type=range]{width:100%;height:42px;accent-color:#1f3550}
 /* 배차취소 */
 .bcancel{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:46px;margin:7px 0 2px;border:1.5px solid #e3b7b4;border-radius:9px;background:#fff;color:#a01f1f;font-size:14px;font-weight:900;letter-spacing:-.3px;touch-action:manipulation}
 .bcancel:active{background:#fdecea;transform:translateY(1px)}
+/* 배차취소된 칸 시트 */
+.cnlbanner{margin:0 0 8px;padding:9px 11px;border:1px solid #e3b7b4;border-left:4px solid #b91c1c;border-radius:8px;background:#fdecec;color:#8f1f1f;font-size:12.5px;font-weight:800;line-height:1.45;word-break:keep-all}
+.cnlbanner b{font-size:14px;font-weight:900;color:#b91c1c}
+.cnlinfo{border:1px solid var(--line);border-radius:8px;background:#f8fafc;padding:3px 10px;margin-bottom:4px}
+.cnlinfo>div{display:flex;align-items:baseline;gap:8px;padding:5px 0;border-bottom:1px dashed #e2e7ee;font-size:12.5px}
+.cnlinfo>div:last-child{border-bottom:0}
+.cnlinfo span{flex:0 0 72px;font-size:11px;font-weight:800;color:#6b7785}
+.cnlinfo b{flex:1;min-width:0;font-size:13px;font-weight:900;color:#2a3644;word-break:keep-all}
+.cnlhint{margin:4px 0 2px;font-size:11.5px;font-weight:700;color:#6b7785;line-height:1.45;word-break:keep-all}
+.cnlhint b{color:#31465c}
 .msgbox{margin-top:9px;background:#f7f9fc;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .msgbox .mt{font-size:11px;font-weight:900;color:#31465c;margin-bottom:3px}
 .msgbox .mp{font-size:12.5px;font-weight:700;color:#3d4a58;line-height:1.45;word-break:keep-all}
@@ -616,6 +630,9 @@ input[type=range]{width:100%;height:42px;accent-color:#1f3550}
   .cell.ht{background:#fdecea!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .cell.ld{background:#fffaf0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .cell.dn{background:#f1faf4!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cell.canceled{background:#f4f5f7!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;border:1px dashed #d8b4b4!important}
+  .cell.canceled .r,.cell.canceled .cn,.cell.canceled .m{text-decoration:line-through}
+  .cell.canceled .s{background:#fdecec!important;color:#b91c1c!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .cell.em{color:#bbb}
   .side{border:1pt solid #000}
   .side .hd{background:#e9edf2!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;border-color:#000;font-size:6pt;padding:.5mm}
@@ -897,12 +914,12 @@ function paintSaveTag(){
   el.textContent='저장됨 '+hh+':'+mm+' · 자동 저장 켜짐';
 }
 
-function blankSlot(){return {routeId:'',vehId:'',driver:'',tel:'',prog:0,doneAt:'',calledAt:'',note:'',chassis:'',dockTime:''}}
+function blankSlot(){return {routeId:'',vehId:'',driver:'',tel:'',prog:0,doneAt:'',calledAt:'',note:'',chassis:'',dockTime:'',canceledAt:''}}
 function shape(d){
   if(!d.slots) d.slots={};
   for(var i=1;i<=S.settings.docks;i++){
     var a=d.slots[i]||(d.slots[i]=[]);
-    for(var k=0;k<S.settings.slots;k++) if(!a[k]) a[k]=blankSlot();
+    for(var k=0;k<S.settings.slots;k++){ if(!a[k]) a[k]=blankSlot(); else if(a[k].canceledAt==null) a[k].canceledAt=''; }
   }
   if(!d.rows) d.rows=[];
   if(!d.targets) d.targets={};
@@ -942,11 +959,13 @@ function ensureVehicle(name){name=String(name==null?'':name).trim();if(!name)ret
 /* ══════════ 계산 ══════════ */
 function rowState(r){var e=num(r.expected),a=num(r.arrived);if(a<=0)return'none';if(e<=0)return'done';return a>=e?'done':'part'}
 function rowPlan(r){if(r.planned!==''&&r.planned!=null&&isFinite(parseFloat(r.planned)))return num(r.planned);return Math.max(0,num(r.expected)-num(r.arrived))}
-function slotState(s){if(s.doneAt)return'done';if(s.loadingOv)return'loading';if(num(s.prog)>0)return'loading';return'wait'}
-function slotLabel(s){var st=slotState(s);return st==='done'?'상차완료':st==='loading'?'상차중 '+Math.round(num(s.prog))+'%':'대기'}
+function slotState(s){if(s.canceledAt)return'canceled';if(s.doneAt)return'done';if(s.loadingOv)return'loading';if(num(s.prog)>0)return'loading';return'wait'}
+function slotLabel(s){var st=slotState(s);return st==='canceled'?('배차취소'+(s.canceledAt?' '+s.canceledAt:'')):st==='done'?'상차완료':st==='loading'?'상차중 '+Math.round(num(s.prog))+'%':'대기'}
+function slotPrevLabel(s){if(s.doneAt)return'상차완료';if(s.loadingOv||num(s.prog)>0)return'상차중 '+Math.round(num(s.prog))+'%';return'대기'}
 function slotRemPlt(s){
   if(!s||!s.routeId)return 0;
   var cap=vehPlt(s.vehId), st=slotState(s);
+  if(st==='canceled')return 0;
   if(st==='done')return 0;
   if(st==='loading')return Math.max(0,Math.round(cap*(100-Math.min(100,Math.max(0,num(s.prog))))/100));
   return cap;
@@ -992,15 +1011,16 @@ function overview(){
   var d=dayOf(viewDate), rc=routeCalc();
   var o={exp:0,got:0,loaded:0,space:0,waitCap:0,waitN:0,used:0,capAll:0,pallet:0,total:0,stock:0,inb:0,
     poolN:0,poolCap:0,dockCap:0,dockWait:0,doneCars:0,loadingCars:0,totalCars:0,undockedCars:0,
-    metroPlt:0,localPlt:0,etcPlt:0,waitByVeh:{},waitPlt:0,loadPlt:0};
+    metroPlt:0,localPlt:0,etcPlt:0,waitByVeh:{},waitPlt:0,loadPlt:0,canceledCars:0};
   (d.rows||[]).forEach(function(r){o.exp+=num(r.expected);o.got+=num(r.arrived)});
   var dockRemCap=0, dockDone=0, dockLoading=0;
   for(var i=1;i<=S.settings.docks;i++)for(var k=0;k<S.settings.slots;k++){
     var s=d.slots[i][k]; if(!s||!s.routeId) continue;
+    var st0=slotState(s);
+    if(st0==='canceled'){ o.canceledCars++; continue; }   /* 배차취소 — 도크엔 남지만 모든 수량 계산에서 제외 */
     o.used++; o.capAll+=vehPlt(s.vehId);
     var remS=slotRemPlt(s);
     dockRemCap+=remS;
-    var st0=slotState(s);
     if(st0==='done') dockDone++;
     else{
       if(st0==='loading'){ dockLoading++; o.loadPlt+=remS; }
@@ -1057,8 +1077,9 @@ function routeCalc(){
     slots:0,dockWait:0,dockWaitCap:0,poolN:0,poolCap:0,waitN:0,waitCap:0};return by[rid]}
   for(var i=1;i<=S.settings.docks;i++)for(var k=0;k<S.settings.slots;k++){
     var s=d.slots[i][k]; if(!s||!s.routeId) continue;
-    var m=g(s.routeId), c=vehPlt(s.vehId); m.slots++; m.capAll+=c;
     var st=slotState(s);
+    if(st==='canceled') continue;   /* 배차취소 — 노선별 수량 계산에서 제외 */
+    var m=g(s.routeId), c=vehPlt(s.vehId); m.slots++; m.capAll+=c;
     if(st==='done'){ m.loaded+=c; continue }
     if(st==='loading'){ var pr=Math.min(100,Math.max(0,num(s.prog))); m.loaded+=Math.round(c*pr/100); m.space+=Math.round(c*(100-pr)/100);
       m.loads.push({d:i,no:k+1,prog:Math.round(pr)}); continue }
@@ -1107,9 +1128,10 @@ function dockOrder(){
   return a;
 }
 function dockStat(i){
-  var d=dayOf(viewDate), n=S.settings.slots, o={used:0,cap:0,hot:-1,hotPct:0,load:-1,loadPct:0,wait:0,done:0};
+  var d=dayOf(viewDate), n=S.settings.slots, o={used:0,cap:0,hot:-1,hotPct:0,load:-1,loadPct:0,wait:0,done:0,canceled:0};
   for(var k=0;k<n;k++){
     var s=d.slots[i][k]; if(!s||!s.routeId)continue;
+    if(slotState(s)==='canceled'){o.canceled++;continue}
     o.used++; o.cap+=slotRemPlt(s);
     if(s.doneAt){o.done++;continue}
     var p=num(s.prog);
@@ -1241,12 +1263,20 @@ function renderStrip(o){
 /* 같은 도크에서 이 칸 뒤에 있는 다음 차 (없으면 null) */
 function nextSlotIn(dock,i){
   var arr=(dayOf(viewDate).slots||{})[dock]||[];
-  for(var k=i+1;k<arr.length;k++) if(arr[k]&&arr[k].routeId) return {i:k,s:arr[k]};
+  for(var k=i+1;k<arr.length;k++) if(arr[k]&&arr[k].routeId&&slotState(arr[k])!=='canceled') return {i:k,s:arr[k]};
   return null;
 }
 function cellHTML(dock,i,s){
   if(!s.routeId) return '<div class="cell em" data-act="slot" data-d="'+dock+'" data-i="'+i+'">＋</div>';
   var st=slotState(s), p=Math.round(num(s.prog)), rem=slotRemPlt(s);
+  if(st==='canceled'){
+    var cN=s.carNo?'<div class="cn">'+esc(s.carNo)+'</div>':'';
+    var cM=vehName(s.vehId)?'<div class="m">'+esc(vehName(s.vehId))+'</div>':'';
+    return '<div class="cell canceled" data-act="slot" data-d="'+dock+'" data-i="'+i+'" title="배차취소'+(s.canceledAt?' '+esc(s.canceledAt):'')+'">'
+     +'<div class="r">'+esc(routeName(s.routeId)||'노선없음')+'</div>'
+     +cN+cM
+     +'<div class="s">취소'+(s.canceledAt?' '+esc(s.canceledAt):'')+'</div></div>';
+  }
   var cls=st==='done'?'dn':(p>=80?'ht':(p>0?'ld':'wt'));
   var bd=st==='done'?'상차완료':(st==='loading'?('상차중 '+p+'%·'+rem+'p'):('대기·'+rem+'p'));
   var mm=[]; if(vehName(s.vehId))mm.push(vehName(s.vehId)); if(s.driver)mm.push(s.driver);
@@ -1417,7 +1447,7 @@ function tabGo(t){
 function render(){
   var o=overview();
   $('#hDate').textContent=dayLabel(viewDate);
-  $('#hSum').textContent=o.used+'/'+o.totalSlots+'칸 · 미접안 '+o.poolN;
+  $('#hSum').textContent=o.used+'/'+o.totalSlots+'칸 · 미접안 '+o.poolN+(o.canceledCars?' · 취소 '+o.canceledCars:'');
   renderSum(o); renderStrip(o);
   $('#gridx').innerHTML=renderGrid();
   renderSide(o); renderCalc(o);
@@ -1548,6 +1578,24 @@ function openSlot(d,i,kind){
   ctx={t:'slot',d:d,i:i,veh:sl.vehId,msg:kind,mvD:d};
   var nxt=(kind==='eighty')?nextSlotIn(d,i):null;
   ctx.nextI=nxt?nxt.i:null;
+  if(st==='canceled'){
+    var hC='';
+    hC+='<div class="cnlbanner"><b>배차취소됨</b> (취소 '+(sl.canceledAt?esc(sl.canceledAt):'--:--')+') · 상차가능 수량에서 제외됨</div>';
+    hC+='<div class="cnlinfo">'
+      +'<div><span>노선</span><b>'+esc(routeName(sl.routeId)||'노선없음')+'</b></div>'
+      +(vehName(sl.vehId)?'<div><span>차량</span><b>'+esc(vehName(sl.vehId))+' · '+vehPlt(sl.vehId)+'plt</b></div>':'')
+      +(sl.carNo?'<div><span>차량번호</span><b>'+esc(sl.carNo)+'</b></div>':'')
+      +(sl.chassis?'<div><span>샤시</span><b>'+esc(sl.chassis)+'</b></div>':'')
+      +(sl.driver?'<div><span>기사</span><b>'+esc(sl.driver)+'</b></div>':'')
+      +(digits(sl.tel)?'<div><span>연락처</span><b>'+esc(telFmt(sl.tel))+'</b></div>':'')
+      +(sl.note?'<div><span>메모</span><b>'+esc(sl.note)+'</b></div>':'')
+      +'<div><span>되돌리면</span><b>'+esc(slotPrevLabel(sl))+'</b></div>'
+      +'</div>';
+    hC+='<button class="brev" data-act="slotUncancel">↩ 배차취소 되돌리기</button>';
+    hC+='<div class="cnlhint">되돌리면 이 배차의 팔레트·대수가 상차가능 수량과 권역 합계에 바로 다시 잡힙니다. 도크에서 완전히 지우려면 아래 <b>비우기</b>를 누르세요.</div>';
+    openSheet(wrap('도크 '+d+' · '+(i+1)+'번 칸',hC,'<button class="ghost" data-act="slotClear">비우기</button><button class="dark wide" data-act="close">닫기</button>'));
+    return;
+  }
   var callTel=sl.tel, callNote='';
   if(kind==='eighty'){
     if(nxt){callTel=nxt.s.tel;
@@ -1717,7 +1765,7 @@ function addWaitCar(rid,vid){
   if(!best){toast('빈 칸이 없습니다 — 도크 칸 수를 늘리세요');return false}
   var a=d.slots[best.dock];
   for(var k2=0;k2<S.settings.slots;k2++){
-    if(!a[k2].routeId){a[k2]={routeId:rid,vehId:vid,driver:'',tel:'',prog:0,doneAt:'',calledAt:'',note:''};save();return true}
+    if(!a[k2].routeId){a[k2]={routeId:rid,vehId:vid,driver:'',tel:'',prog:0,doneAt:'',calledAt:'',note:'',canceledAt:''};save();return true}
   }
   return false;
 }
@@ -1837,7 +1885,7 @@ function buildReportCanvas(){
   x.fillStyle='#31465c'; x.font='900 20px '+F; x.textAlign='left';
   x.fillText('잔여 차량 대수',pad+18,y1+158);
   x.textAlign='right'; x.fillStyle='#4f5b69'; x.font='800 18px '+F;
-  x.fillText('상차가능 '+comma(o.carCap)+'p  (수도권 '+comma(o.metroPlt)+'p · 지방권 '+comma(o.localPlt)+'p)',pad+inner-18,y1+158);
+  x.fillText('상차가능 '+comma(o.carCap)+'p  (수도권 '+comma(o.metroPlt)+'p · 지방권 '+comma(o.localPlt)+'p)'+(o.canceledCars?' · 배차취소 '+comma(o.canceledCars)+'대 제외':''),pad+inner-18,y1+158);
   var ryl=y1+188;
   x.fillStyle='#9a5b00'; x.font='900 20px '+F; x.textAlign='left';
   x.fillText('상차중',pad+18,ryl);
@@ -2267,7 +2315,7 @@ function assignPool(dock){
     if(best) for(k=0;k<S.settings.slots;k++) if(!d.slots[best.d][k].routeId){target={d:best.d,i:k};break}
   }
   if(!target){toast('빈 칸이 없습니다 — 칸을 비우거나 도크 칸 수를 늘리세요');return}
-  d.slots[target.d][target.i]={routeId:p.routeId,carNo:p.carNo||'',vehId:p.vehId,driver:p.driver,tel:p.tel,prog:0,doneAt:'',calledAt:'',note:''};
+  d.slots[target.d][target.i]={routeId:p.routeId,carNo:p.carNo||'',vehId:p.vehId,driver:p.driver,tel:p.tel,prog:0,doneAt:'',calledAt:'',note:'',canceledAt:''};
   var a=pool();
   for(var q=0;q<a.length;q++) if(a[q].id===p.id){a.splice(q,1);break}
   save();closeSheet();render();toast('도크 '+target.d+' · '+(target.i+1)+'번 칸에 배정');
@@ -2504,7 +2552,7 @@ function applyDispatch(){
     var d2=dayOf(viewDate), n=0;
     list.forEach(function(e){
       var vid=dispVehId(e,dispCtx.defKind);
-      d2.slots[e.dock][e.slot]={routeId:ensureRoute(e.route||''),carNo:e.carNo||'',vehId:vid,driver:'',tel:e.tel||'',prog:0,doneAt:'',calledAt:'',note:e.note||'',chassis:e.chassis||'',dockTime:e.time||''};
+      d2.slots[e.dock][e.slot]={routeId:ensureRoute(e.route||''),carNo:e.carNo||'',vehId:vid,driver:'',tel:e.tel||'',prog:0,doneAt:'',calledAt:'',note:e.note||'',chassis:e.chassis||'',dockTime:e.time||'',canceledAt:''};
       n++;
     });
     dispCtx=null;
@@ -2914,10 +2962,23 @@ document.addEventListener('click',function(e){
     var ddC=ctx.d, iiC=ctx.i;
     var slC=(dayOf(viewDate).slots[ddC]||[])[iiC];
     if(!slC||!slC.routeId){toast('취소할 배차가 없습니다');return}
-    askConfirm('이 배차를 취소할까요? 상차가능 수량에서 제외됩니다.',function(){
-      dayOf(viewDate).slots[ddC][iiC]=blankSlot();
-      save();render();toast('배차가 취소되어 가능수량에서 빠졌습니다');
+    if(slC.canceledAt){toast('이미 배차취소된 칸입니다');return}
+    askConfirm('이 배차를 취소할까요? 도크에 취소 표시로 남고 상차가능 수량에서 제외됩니다.',function(){
+      var slNow=(dayOf(viewDate).slots[ddC]||[])[iiC];
+      if(!slNow||!slNow.routeId)return;
+      slNow.canceledAt=nowHM();   /* 칸 정보는 그대로 두고 취소 시각만 남긴다 — 도크엔 취소 표시로 남는다 */
+      save();render();toast('배차가 취소되었습니다 (도크에 취소 표시·가능수량 제외)');
     },'배차취소');
+    return;
+  }
+  if(a==='slotUncancel'){
+    if(!ctx||ctx.t!=='slot')return;
+    var ddU=ctx.d, iiU=ctx.i;
+    var slU=(dayOf(viewDate).slots[ddU]||[])[iiU];
+    if(!slU||!slU.canceledAt)return;
+    slU.canceledAt='';   /* canceledAt만 지우면 doneAt·loadingOv·prog에 따라 원래 상태로 돌아간다 */
+    save();closeSheet();render();
+    toast('배차취소를 되돌렸습니다');
     return;
   }
   if(a==='wplus'){poolAdd(d.rid,d.vid);render();return}
